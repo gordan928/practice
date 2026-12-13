@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>國一練習入口</title>
+<style>
+  :root{color-scheme:light dark;--bg:#f6f3ec;--card:#fffdf8;--ink:#243044;--muted:#687386;--line:#e5ddcf}
+  @media(prefers-color-scheme:dark){:root{--bg:#171a21;--card:#222733;--ink:#f2f0e9;--muted:#aab2c0;--line:#343b4a}}
+  *{box-sizing:border-box} body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--ink)}
+  main{max-width:720px;margin:0 auto;padding:40px 20px 56px}
+  h1{font-size:34px;margin:0 0 8px;letter-spacing:.02em} .sub{color:var(--muted);margin:0 0 28px;line-height:1.6}
+  a.subject{display:flex;align-items:center;gap:16px;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin:14px 0;box-shadow:0 8px 24px rgba(36,48,68,.06)}
+  a.subject:active{transform:scale(.99)} .icon{font-size:34px;width:58px;height:58px;display:grid;place-items:center;border-radius:16px;background:var(--bg);flex:0 0 auto}
+  .name{font-size:22px;font-weight:700;margin-bottom:4px}.desc{color:var(--muted);line-height:1.5}.arrow{margin-left:auto;font-size:24px;color:var(--muted)}
+  .tip{margin-top:28px;border-left:4px solid #d99a3d;padding:4px 0 4px 16px;line-height:1.7;color:var(--muted)}
+  .tip strong{color:var(--ink)}
+</style>
+</head>
+<body>
+<main>
+  <h1>國一練習入口</h1>
+  <p class="sub">選一科開始。答題時記得標信心：用猜的就老實標，系統才知道哪裡要再練。</p>
+
+  <a class="subject" href="chinese-practice.html">
+    <div class="icon">📖</div>
+    <div><div class="name">國文</div><div class="desc">翰林版國一上・逐課練習</div></div>
+    <div class="arrow">›</div>
+  </a>
+
+  <a class="subject" href="math-practice.html">
+    <div class="icon">🧮</div>
+    <div><div class="name">數學</div><div class="desc">南一版國一上・逐小節練習</div></div>
+    <div class="arrow">›</div>
+  </a>
+
+  <a class="subject" href="social-practice.html">
+    <div class="icon">🌏</div>
+    <div><div class="name">社會</div><div class="desc">翰林版國一・歷史／地理／公民</div></div>
+    <div class="arrow">›</div>
+  </a>
+
+  <a class="subject" href="science-practice.html">
+    <div class="icon">🔬</div>
+    <div><div class="name">自然</div><div class="desc">南一版國一上・逐小節練習</div></div>
+    <div class="arrow">›</div>
+  </a>
+
+  <a class="subject" href="english-practice.html">
+    <div class="icon">🔤</div>
+    <div><div class="name">英文</div><div class="desc">翰林版國一上・逐課練習</div></div>
+    <div class="arrow">›</div>
+  </a>
+
+  <p class="tip"><strong>練習小提醒：</strong>答對看過的題不算學會，換個問法、隔天還答得出來才算。錯題先看提示想一想，再看解析。</p>
+</main>
+</body>
+</html>

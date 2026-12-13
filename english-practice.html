@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>國一英文考題練習網站（翰林版國一上）</title>
+<style>*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;background:#f6f3ec;color:#263238}
+header{background:linear-gradient(135deg,#175e63,#2a9d8f);color:#fff;padding:28px 18px}
+.wrap{max-width:960px;margin:0 auto;padding:0 16px}header h1{margin:0 0 6px;font-size:30px}header p{margin:0;opacity:.92}
+main{padding:20px 0 48px}.card{background:#fff;border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:12px 16px;background:#175e63;color:#fff;font-weight:700}
+button.secondary{background:#e8f0ee;color:#175e63}button.warn{background:#b3261e}button:disabled{opacity:.45;cursor:not-allowed}
+.mode{width:100%;text-align:left;background:#fff;color:#263238;border:2px solid #d8e6e2;padding:16px}
+.mode b{font-size:18px;color:#175e63}.mode span{display:block;font-weight:400;color:#607d8b;margin-top:4px}
+.unit{width:100%;text-align:left;background:#fff;color:#263238;border:1px solid #e0e7e4;padding:14px}
+.unit b{color:#175e63}.bar{height:8px;background:#e8f0ee;border-radius:99px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:#2a9d8f}
+.stats{display:flex;gap:12px;flex-wrap:wrap}.stat{flex:1;min-width:130px;background:#eef6f4;border-radius:12px;padding:14px;text-align:center}
+.stat b{font-size:26px;color:#175e63;display:block}.badge{display:inline-block;background:#fff3cd;color:#7a5b00;border-radius:99px;padding:3px 10px;font-size:13px;font-weight:700}
+.opt{display:block;width:100%;text-align:left;background:#fff;color:#263238;border:2px solid #d8e6e2;margin:10px 0;padding:14px;font-weight:500}
+.opt.sel{border-color:#175e63;background:#e8f0ee}.opt.right{border-color:#2e7d32;background:#e6f4ea}.opt.wrong{border-color:#b3261e;background:#fdecea}
+.passage{background:#fff8e1;border-left:5px solid #f2c94c;padding:14px;border-radius:8px;line-height:1.8}
+.hint{background:#fff3cd;padding:12px;border-radius:10px;margin:12px 0}.exp{background:#e6f4ea;padding:12px;border-radius:10px;margin:12px 0;line-height:1.7}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.muted{color:#607d8b}.big{font-size:44px;font-weight:800;color:#175e63}
+.conf button{background:#e8f0ee;color:#175e63}.conf button.sel{background:#175e63;color:#fff}
+table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #eee;text-align:left}
+details{margin:8px 0}summary{cursor:pointer;font-weight:700;color:#175e63}code{background:#eceff1;padding:2px 6px;border-radius:6px;word-break:break-all}
+@media(max-width:640px){header h1{font-size:24px}.big{font-size:36px}}
+
+.weak{border:1px solid #e0e7e4;border-left:5px solid #e76f51;border-radius:12px;padding:14px;margin:12px 0}
+.weak ol{line-height:1.8;margin:8px 0;padding-left:22px}
+textarea{width:100%;margin-top:12px;padding:12px;border:1px solid #cfd8dc;border-radius:12px;font:inherit;line-height:1.6;background:#fcfcf8}
+select{font:inherit;padding:10px;border-radius:10px;border:1px solid #cfd8dc;background:#fff}
+h3{color:#175e63}
+@media print{button,select{display:none}}
+/* 按鈕可按性修正：觸控目標、按下回饋、頁面內提示與確認框 */
+button{min-height:44px;touch-action:manipulation;-webkit-tap-highlight-color:rgba(23,94,99,.18)}
+button:active{transform:scale(.98);filter:brightness(1.12)}
+button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #f2c94c;outline-offset:2px}
+.btnlike{display:inline-flex;align-items:center;min-height:44px;border-radius:12px;padding:12px 16px;background:#e8f0ee;color:#175e63;font-weight:700;cursor:pointer;touch-action:manipulation}
+.btnlike:active{transform:scale(.98)}
+.fileHidden{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.needMsg{background:#fdecea;border:2px solid #b3261e;color:#7a1a14;border-radius:10px;padding:12px;margin:12px 0;font-weight:700;line-height:1.6}
+.flash{outline:3px solid #e76f51;outline-offset:4px;border-radius:12px;animation:flashPulse .5s ease-in-out 3}
+@keyframes flashPulse{50%{outline-color:#f2c94c}}
+.tableWrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tableWrap table{min-width:520px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);max-width:min(92vw,560px);background:#263238;color:#fff;padding:14px 18px;border-radius:12px;font-weight:700;line-height:1.5;box-shadow:0 6px 24px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:60;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#modal{display:none;position:fixed;inset:0;background:rgba(38,50,56,.55);z-index:70;padding:20px}
+#modal.show{display:flex;align-items:center;justify-content:center}
+.modalCard{background:#fff;border-radius:16px;padding:20px;max-width:480px;width:100%;box-shadow:0 10px 36px rgba(0,0,0,.3);line-height:1.7}
+.modalCard p{margin-top:0;font-weight:700}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>國一英文考題練習</h1>
+<p>翰林版國一上・逐課練習・變式複習・測理解不測記憶</p>
+</div></header>
+<main class="wrap" id="app"></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="modal" aria-hidden="true"></div>
+<script>
+const CONFIG={subject:"英文",GOOGLE_SHEET_URL:"https://script.google.com/macros/s/AKfycbzH5hx88Onv0XBbX9jNTB5swbhMSsg8ukk8F_dnTFMrdkVNz_drSIYOU9RbLSsfEXWK/exec"};
+const UNITS=[{"id": "su", "title": "Starter Unit 打招呼與自我介紹", "author": "主格／所有格・be 動詞・What／How old", "exam": 1}, {"id": "u1", "title": "Unit 1 Who's That Handsome Boy?", "author": "be 動詞句型・形容詞・Who 問句", "exam": 1}, {"id": "u2", "title": "Unit 2 What Are Those?", "author": "指示詞・名詞複數・Where 問句", "exam": 1}, {"id": "u3", "title": "Unit 3 Open the Magic Door", "author": "祈使句・Let's・can・受格代名詞", "exam": 2}, {"id": "u4", "title": "Unit 4 What Time Is the Concert?", "author": "星期／時間・現在進行式", "exam": 2}, {"id": "u5", "title": "Unit 5 What's the Date?", "author": "日期／序數・When・時間介系詞", "exam": 3}, {"id": "u6", "title": "Unit 6 There Are Some Elephants over There", "author": "There is／are・some／any・位置介系詞", "exam": 3}];
+const QUESTIONS=[{"id": "su-01", "unit": "su", "cat": "文法句型", "concept": "su-Starter 主格代名詞與 be 動詞", "label": "Starter 主格代名詞與 be 動詞", "q": "I ___ a student.", "options": ["is", "be", "are", "am"], "ans": 3, "exp": "主詞 I 搭配 am。", "hint1": "I am、you/we/they are、he/she/it is。", "hint2": "先看主詞是誰、單數還是複數。", "passage": null, "variant": false}, {"id": "su-02", "unit": "su", "cat": "文法句型", "concept": "su-Starter 主格代名詞與 be 動詞", "label": "Starter 主格代名詞與 be 動詞", "q": "She ___ my English teacher.", "options": ["are", "is", "be", "am"], "ans": 1, "exp": "主詞 She 是單數第三人稱，用 is。", "hint1": "I am、you/we/they are、he/she/it is。", "hint2": "先看主詞是誰、單數還是複數。", "passage": null, "variant": false}, {"id": "su-03", "unit": "su", "cat": "文法句型", "concept": "su-Starter 主格代名詞與 be 動詞", "label": "Starter 主格代名詞與 be 動詞", "q": "Tom and I ___ good friends.", "options": ["is", "be", "are", "am"], "ans": 2, "exp": "Tom and I 等於 we（複數），用 are。", "hint1": "I am、you/we/they are、he/she/it is。", "hint2": "先看主詞是誰、單數還是複數。", "passage": null, "variant": false}, {"id": "su-04", "unit": "su", "cat": "文法句型", "concept": "su-Starter 主格代名詞與 be 動詞", "label": "Starter 主格代名詞與 be 動詞", "q": "It ___ a cute dog.", "options": ["are", "be", "is", "am"], "ans": 2, "exp": "主詞 It 用 is。", "hint1": "I am、you/we/they are、he/she/it is。", "hint2": "先看主詞是誰、單數還是複數。", "passage": null, "variant": false}, {"id": "su-05", "unit": "su", "cat": "找錯修正", "concept": "su-Starter 主格代名詞與 be 動詞", "label": "Starter 主格代名詞與 be 動詞", "q": "下列哪一句正確？", "options": ["They be my classmates.", "They am my classmates.", "They are my classmates.", "They is my classmates."], "ans": 2, "exp": "They 是複數主詞，be 動詞用 are。", "hint1": "I am、you/we/they are、he/she/it is。", "hint2": "先看主詞是誰、單數還是複數。", "passage": null, "variant": false}, {"id": "su-06", "unit": "su", "cat": "文法句型", "concept": "su-Starter 主格代名詞與 be 動詞", "label": "Starter 主格代名詞與 be 動詞", "q": "（換個主詞）My brother and sister ___ at home.", "options": ["are", "am", "be", "is"], "ans": 0, "exp": "哥哥和姊姊是兩個人（複數），用 are。", "hint1": "I am、you/we/they are、he/she/it is。", "hint2": "先看主詞是誰、單數還是複數。", "passage": null, "variant": true}, {"id": "su-07", "unit": "su", "cat": "文法句型", "concept": "su-Starter 所有格 my／your／his／her", "label": "Starter 所有格 my／your／his／her", "q": "This is ___ book.（我的）", "options": ["me", "mine", "my", "I"], "ans": 2, "exp": "名詞 book 前面用所有格 my。", "hint1": "所有格放在名詞前面：my book、her name。", "hint2": "先想「是誰的」，再選所有格。", "passage": null, "variant": false}, {"id": "su-08", "unit": "su", "cat": "文法句型", "concept": "su-Starter 所有格 my／your／his／her", "label": "Starter 所有格 my／your／his／her", "q": "What is ___ name?（你的）", "options": ["you", "me", "yours", "your"], "ans": 3, "exp": "name 前面用 your。", "hint1": "所有格放在名詞前面：my book、her name。", "hint2": "先想「是誰的」，再選所有格。", "passage": null, "variant": false}, {"id": "su-09", "unit": "su", "cat": "文法句型", "concept": "su-Starter 所有格 my／your／his／her", "label": "Starter 所有格 my／your／his／her", "q": "Mary is a teacher. ___ students are nice.", "options": ["Her", "Hers", "She", "His"], "ans": 0, "exp": "Mary 的學生，用 Her。", "hint1": "所有格放在名詞前面：my book、her name。", "hint2": "先想「是誰的」，再選所有格。", "passage": null, "variant": false}, {"id": "su-10", "unit": "su", "cat": "文法句型", "concept": "su-Starter 所有格 my／your／his／her", "label": "Starter 所有格 my／your／his／her", "q": "John is tall. ___ father is tall, too.", "options": ["Him", "He", "Her", "His"], "ans": 3, "exp": "John 是男生，他的爸爸用 His。", "hint1": "所有格放在名詞前面：my book、her name。", "hint2": "先想「是誰的」，再選所有格。", "passage": null, "variant": false}, {"id": "su-11", "unit": "su", "cat": "文法句型", "concept": "su-Starter 所有格 my／your／his／her", "label": "Starter 所有格 my／your／his／her", "q": "We are in Class 701. ___ teacher is Ms. Lin.", "options": ["Us", "We", "Their", "Our"], "ans": 3, "exp": "我們的老師用 Our。", "hint1": "所有格放在名詞前面：my book、her name。", "hint2": "先想「是誰的」，再選所有格。", "passage": null, "variant": false}, {"id": "su-12", "unit": "su", "cat": "文法句型", "concept": "su-Starter 所有格 my／your／his／her", "label": "Starter 所有格 my／your／his／her", "q": "（換個人）The dog is cute. ___ name is Lucky.", "options": ["It's", "It", "Their", "Its"], "ans": 3, "exp": "狗的名字用 Its（注意不是 It's＝It is）。", "hint1": "所有格放在名詞前面：my book、her name。", "hint2": "先想「是誰的」，再選所有格。", "passage": null, "variant": true}, {"id": "su-13", "unit": "su", "cat": "對話應答", "concept": "su-Starter 問名字與電話", "label": "Starter 問名字與電話", "q": "A: What is your name? B: ___", "options": ["I am Amy.", "Yes, I am.", "I am twelve.", "I am fine."], "ans": 0, "exp": "問名字，回答 I am＋名字。", "hint1": "What is your name?／What's your phone number?", "hint2": "What 問「什麼」，回答是名字或號碼。", "passage": null, "variant": false}, {"id": "su-14", "unit": "su", "cat": "對話應答", "concept": "su-Starter 問名字與電話", "label": "Starter 問名字與電話", "q": "A: What's your phone number? B: ___", "options": ["I'm thirteen.", "I'm fine, thank you.", "It's 0912-345-678.", "I'm Amy."], "ans": 2, "exp": "問電話號碼，回答號碼。", "hint1": "What is your name?／What's your phone number?", "hint2": "What 問「什麼」，回答是名字或號碼。", "passage": null, "variant": false}, {"id": "su-15", "unit": "su", "cat": "文法句型", "concept": "su-Starter 問名字與電話", "label": "Starter 問名字與電話", "q": "___ is your name?", "options": ["What", "How", "Where", "Who"], "ans": 0, "exp": "問名字用 What is your name?", "hint1": "What is your name?／What's your phone number?", "hint2": "What 問「什麼」，回答是名字或號碼。", "passage": null, "variant": false}, {"id": "su-16", "unit": "su", "cat": "找錯修正", "concept": "su-Starter 問名字與電話", "label": "Starter 問名字與電話", "q": "下列哪一句正確？", "options": ["What your name is?", "What name you?", "What's your name?", "Your name what?"], "ans": 2, "exp": "問句語序：What is（What's）＋your name。", "hint1": "What is your name?／What's your phone number?", "hint2": "What 問「什麼」，回答是名字或號碼。", "passage": null, "variant": false}, {"id": "su-17", "unit": "su", "cat": "對話應答", "concept": "su-Starter 問名字與電話", "label": "Starter 問名字與電話", "q": "A: Hello, I'm Ken. B: Hi, Ken. ___", "options": ["How old are you?", "Good night.", "Nice to meet you.", "See you tomorrow."], "ans": 2, "exp": "初次見面介紹自己後說 Nice to meet you.", "hint1": "What is your name?／What's your phone number?", "hint2": "What 問「什麼」，回答是名字或號碼。", "passage": null, "variant": false}, {"id": "su-18", "unit": "su", "cat": "對話應答", "concept": "su-Starter 問名字與電話", "label": "Starter 問名字與電話", "q": "（換個情境）A: What's her name? B: ___", "options": ["Yes, she is.", "She is twelve.", "Her name is Lily.", "She is fine."], "ans": 2, "exp": "問她的名字，回答 Her name is Lily.", "hint1": "What is your name?／What's your phone number?", "hint2": "What 問「什麼」，回答是名字或號碼。", "passage": null, "variant": true}, {"id": "su-19", "unit": "su", "cat": "對話應答", "concept": "su-Starter How old 與數字年齡", "label": "Starter How old 與數字年齡", "q": "A: How old are you? B: ___", "options": ["I am a student.", "I am thirteen.", "I am Amy.", "I am fine."], "ans": 1, "exp": "問年齡，回答數字。", "hint1": "How old are you? — I am twelve (years old).", "hint2": "How old 問年齡，回答用數字。", "passage": null, "variant": false}, {"id": "su-20", "unit": "su", "cat": "文法句型", "concept": "su-Starter How old 與數字年齡", "label": "Starter How old 與數字年齡", "q": "How old ___ your sister?", "options": ["be", "am", "is", "are"], "ans": 2, "exp": "your sister 是單數，用 is。", "hint1": "How old are you? — I am twelve (years old).", "hint2": "How old 問年齡，回答用數字。", "passage": null, "variant": false}, {"id": "su-21", "unit": "su", "cat": "單字詞彙", "concept": "su-Starter How old 與數字年齡", "label": "Starter How old 與數字年齡", "q": "「十五」的英文是 ___。", "options": ["five", "fiveteen", "fifty", "fifteen"], "ans": 3, "exp": "15 是 fifteen；50 是 fifty，不要混淆。", "hint1": "How old are you? — I am twelve (years old).", "hint2": "How old 問年齡，回答用數字。", "passage": null, "variant": false}, {"id": "su-22", "unit": "su", "cat": "單字詞彙", "concept": "su-Starter How old 與數字年齡", "label": "Starter How old 與數字年齡", "q": "「二十」的英文是 ___。", "options": ["twenty", "twoty", "twelve", "two"], "ans": 0, "exp": "20 是 twenty；12 是 twelve。", "hint1": "How old are you? — I am twelve (years old).", "hint2": "How old 問年齡，回答用數字。", "passage": null, "variant": false}, {"id": "su-23", "unit": "su", "cat": "對話應答", "concept": "su-Starter How old 與數字年齡", "label": "Starter How old 與數字年齡", "q": "A: How old is your brother? B: ___", "options": ["He is ten years old.", "His name is Tom.", "He is a student.", "He is fine."], "ans": 0, "exp": "問哥哥幾歲，回答年齡。", "hint1": "How old are you? — I am twelve (years old).", "hint2": "How old 問年齡，回答用數字。", "passage": null, "variant": false}, {"id": "su-24", "unit": "su", "cat": "對話應答", "concept": "su-Starter How old 與數字年齡", "label": "Starter How old 與數字年齡", "q": "（換個人）A: How old are they? B: ___", "options": ["Yes, they are.", "They are students.", "They are fine.", "They are fourteen."], "ans": 3, "exp": "問他們幾歲，回答 They are＋數字。", "hint1": "How old are you? — I am twelve (years old).", "hint2": "How old 問年齡，回答用數字。", "passage": null, "variant": true}, {"id": "su-25", "unit": "su", "cat": "對話應答", "concept": "su-Starter 打招呼與介紹對話", "label": "Starter 打招呼與介紹對話", "q": "早上到學校遇到老師，你說：___", "options": ["Good night, Ms. Lin.", "Good evening, Ms. Lin.", "Good morning, Ms. Lin.", "Goodbye, Ms. Lin."], "ans": 2, "exp": "早上打招呼用 Good morning。", "hint1": "Good morning／afternoon／evening；This is my friend.", "hint2": "先看時間和情境，再選招呼語。", "passage": null, "variant": false}, {"id": "su-26", "unit": "su", "cat": "對話應答", "concept": "su-Starter 打招呼與介紹對話", "label": "Starter 打招呼與介紹對話", "q": "A: How are you? B: ___", "options": ["I'm fine, thank you.", "I'm a student.", "I'm Amy.", "I'm twelve."], "ans": 0, "exp": "How are you 問近況，回答 I'm fine.", "hint1": "Good morning／afternoon／evening；This is my friend.", "hint2": "先看時間和情境，再選招呼語。", "passage": null, "variant": false}, {"id": "su-27", "unit": "su", "cat": "對話應答", "concept": "su-Starter 打招呼與介紹對話", "label": "Starter 打招呼與介紹對話", "q": "介紹朋友給媽媽認識：Mom, ___ my friend, Lisa.", "options": ["this is", "her name", "she is", "it is"], "ans": 0, "exp": "介紹人用 This is＋人名。", "hint1": "Good morning／afternoon／evening；This is my friend.", "hint2": "先看時間和情境，再選招呼語。", "passage": null, "variant": false}, {"id": "su-28", "unit": "su", "cat": "對話應答", "concept": "su-Starter 打招呼與介紹對話", "label": "Starter 打招呼與介紹對話", "q": "晚上睡覺前對家人說：___", "options": ["Good night.", "Nice to meet you.", "Good morning.", "How are you?"], "ans": 0, "exp": "睡前說 Good night。", "hint1": "Good morning／afternoon／evening；This is my friend.", "hint2": "先看時間和情境，再選招呼語。", "passage": null, "variant": false}, {"id": "su-29", "unit": "su", "cat": "單字詞彙", "concept": "su-Starter 打招呼與介紹對話", "label": "Starter 打招呼與介紹對話", "q": "「謝謝你」的英文是 ___。", "options": ["Excuse me.", "Please.", "Thank you.", "Sorry."], "ans": 2, "exp": "Thank you 是謝謝；Please 是請；Sorry 是對不起。", "hint1": "Good morning／afternoon／evening；This is my friend.", "hint2": "先看時間和情境，再選招呼語。", "passage": null, "variant": false}, {"id": "su-30", "unit": "su", "cat": "對話應答", "concept": "su-Starter 打招呼與介紹對話", "label": "Starter 打招呼與介紹對話", "q": "（換個時間）下午三點遇到鄰居，你說：___", "options": ["Good night.", "Good morning.", "Good afternoon.", "Goodbye."], "ans": 2, "exp": "下午打招呼用 Good afternoon。", "hint1": "Good morning／afternoon／evening；This is my friend.", "hint2": "先看時間和情境，再選招呼語。", "passage": null, "variant": true}, {"id": "su-31", "unit": "su", "cat": "文法句型", "concept": "su-Starter a／an 與身分單字", "label": "Starter a／an 與身分單字", "q": "I am ___ student.", "options": ["an", "is", "a", "the"], "ans": 2, "exp": "student 是子音開頭，用 a。", "hint1": "母音開頭用 an：an apple、an English teacher。", "hint2": "聽第一個音：母音用 an，子音用 a。", "passage": null, "variant": false}, {"id": "su-32", "unit": "su", "cat": "文法句型", "concept": "su-Starter a／an 與身分單字", "label": "Starter a／an 與身分單字", "q": "She is ___ English teacher.", "options": ["is", "the", "an", "a"], "ans": 2, "exp": "English 是母音開頭，用 an。", "hint1": "母音開頭用 an：an apple、an English teacher。", "hint2": "聽第一個音：母音用 an，子音用 a。", "passage": null, "variant": false}, {"id": "su-33", "unit": "su", "cat": "單字詞彙", "concept": "su-Starter a／an 與身分單字", "label": "Starter a／an 與身分單字", "q": "「老師」的英文是 ___。", "options": ["student", "doctor", "nurse", "teacher"], "ans": 3, "exp": "teacher 是老師；student 是學生。", "hint1": "母音開頭用 an：an apple、an English teacher。", "hint2": "聽第一個音：母音用 an，子音用 a。", "passage": null, "variant": false}, {"id": "su-34", "unit": "su", "cat": "文法句型", "concept": "su-Starter a／an 與身分單字", "label": "Starter a／an 與身分單字", "q": "He is ___ doctor.", "options": ["a", "the", "is", "an"], "ans": 0, "exp": "doctor 子音開頭，用 a。", "hint1": "母音開頭用 an：an apple、an English teacher。", "hint2": "聽第一個音：母音用 an，子音用 a。", "passage": null, "variant": false}, {"id": "su-35", "unit": "su", "cat": "單字詞彙", "concept": "su-Starter a／an 與身分單字", "label": "Starter a／an 與身分單字", "q": "「護士」的英文是 ___。", "options": ["singer", "nurse", "teacher", "doctor"], "ans": 1, "exp": "nurse 是護士；doctor 是醫生。", "hint1": "母音開頭用 an：an apple、an English teacher。", "hint2": "聽第一個音：母音用 an，子音用 a。", "passage": null, "variant": false}, {"id": "su-36", "unit": "su", "cat": "文法句型", "concept": "su-Starter a／an 與身分單字", "label": "Starter a／an 與身分單字", "q": "（換個單字）That is ___ umbrella.", "options": ["is", "a", "the", "an"], "ans": 3, "exp": "umbrella 母音開頭，用 an。", "hint1": "母音開頭用 an：an apple、an English teacher。", "hint2": "聽第一個音：母音用 an，子音用 a。", "passage": null, "variant": true}, {"id": "u1-01", "unit": "u1", "cat": "文法句型", "concept": "u1-Unit 1 be 動詞直述與否定句", "label": "Unit 1 be 動詞直述與否定句", "q": "He ___ a singer. He is a teacher.", "options": ["is not", "not is", "am not", "are not"], "ans": 0, "exp": "He 是單數，否定用 is not（isn't）。", "hint1": "否定：is not＝isn't、are not＝aren't、I am not。", "hint2": "先找主詞，再決定 is／are 和否定形式。", "passage": null, "variant": false}, {"id": "u1-02", "unit": "u1", "cat": "文法句型", "concept": "u1-Unit 1 be 動詞直述與否定句", "label": "Unit 1 be 動詞直述與否定句", "q": "They ___ my brothers. They are my cousins.", "options": ["not are", "am not", "isn't", "aren't"], "ans": 3, "exp": "They 是複數，否定用 aren't。", "hint1": "否定：is not＝isn't、are not＝aren't、I am not。", "hint2": "先找主詞，再決定 is／are 和否定形式。", "passage": null, "variant": false}, {"id": "u1-03", "unit": "u1", "cat": "文法句型", "concept": "u1-Unit 1 be 動詞直述與否定句", "label": "Unit 1 be 動詞直述與否定句", "q": "I ___ hungry. I am full.", "options": ["aren't", "isn't", "not am", "am not"], "ans": 3, "exp": "I 的否定是 am not，沒有縮寫。", "hint1": "否定：is not＝isn't、are not＝aren't、I am not。", "hint2": "先找主詞，再決定 is／are 和否定形式。", "passage": null, "variant": false}, {"id": "u1-04", "unit": "u1", "cat": "找錯修正", "concept": "u1-Unit 1 be 動詞直述與否定句", "label": "Unit 1 be 動詞直述與否定句", "q": "下列哪一句正確？", "options": ["She am not happy today.", "She aren't happy today.", "She isn't happy today.", "She not is happy today."], "ans": 2, "exp": "She 用 is，否定縮寫 isn't。", "hint1": "否定：is not＝isn't、are not＝aren't、I am not。", "hint2": "先找主詞，再決定 is／are 和否定形式。", "passage": null, "variant": false}, {"id": "u1-05", "unit": "u1", "cat": "文法句型", "concept": "u1-Unit 1 be 動詞直述與否定句", "label": "Unit 1 be 動詞直述與否定句", "q": "My father ___ a doctor. He is a cook.", "options": ["isn't", "am not", "not", "aren't"], "ans": 0, "exp": "My father 單數，否定用 isn't。", "hint1": "否定：is not＝isn't、are not＝aren't、I am not。", "hint2": "先找主詞，再決定 is／are 和否定形式。", "passage": null, "variant": false}, {"id": "u1-06", "unit": "u1", "cat": "文法句型", "concept": "u1-Unit 1 be 動詞直述與否定句", "label": "Unit 1 be 動詞直述與否定句", "q": "（換個主詞）We ___ late. We are early.", "options": ["aren't", "am not", "isn't", "not is"], "ans": 0, "exp": "We 是複數，否定用 aren't。", "hint1": "否定：is not＝isn't、are not＝aren't、I am not。", "hint2": "先找主詞，再決定 is／are 和否定形式。", "passage": null, "variant": true}, {"id": "u1-07", "unit": "u1", "cat": "文法句型", "concept": "u1-Unit 1 be 動詞 Yes／No 問句與簡答", "label": "Unit 1 be 動詞 Yes／No 問句與簡答", "q": "___ she your sister?", "options": ["Am", "Are", "Be", "Is"], "ans": 3, "exp": "she 是單數，問句開頭用 Is。", "hint1": "問句把 be 動詞放前面：Is he...? — Yes, he is.", "hint2": "簡答的主詞要和問句一致，be 動詞不能縮寫結尾。", "passage": null, "variant": false}, {"id": "u1-08", "unit": "u1", "cat": "對話應答", "concept": "u1-Unit 1 be 動詞 Yes／No 問句與簡答", "label": "Unit 1 be 動詞 Yes／No 問句與簡答", "q": "A: Is Tom a student? B: Yes, ___", "options": ["he's.", "he are.", "he is.", "Tom is student."], "ans": 2, "exp": "簡答 Yes, he is.（結尾不能用 he's）", "hint1": "問句把 be 動詞放前面：Is he...? — Yes, he is.", "hint2": "簡答的主詞要和問句一致，be 動詞不能縮寫結尾。", "passage": null, "variant": false}, {"id": "u1-09", "unit": "u1", "cat": "對話應答", "concept": "u1-Unit 1 be 動詞 Yes／No 問句與簡答", "label": "Unit 1 be 動詞 Yes／No 問句與簡答", "q": "A: Are you busy now? B: No, ___", "options": ["you aren't.", "I isn't.", "I'm not.", "I aren't."], "ans": 2, "exp": "回答自己用 I'm not。", "hint1": "問句把 be 動詞放前面：Is he...? — Yes, he is.", "hint2": "簡答的主詞要和問句一致，be 動詞不能縮寫結尾。", "passage": null, "variant": false}, {"id": "u1-10", "unit": "u1", "cat": "文法句型", "concept": "u1-Unit 1 be 動詞 Yes／No 問句與簡答", "label": "Unit 1 be 動詞 Yes／No 問句與簡答", "q": "___ they your classmates?", "options": ["Are", "Am", "Is", "Be"], "ans": 0, "exp": "they 是複數，問句開頭用 Are。", "hint1": "問句把 be 動詞放前面：Is he...? — Yes, he is.", "hint2": "簡答的主詞要和問句一致，be 動詞不能縮寫結尾。", "passage": null, "variant": false}, {"id": "u1-11", "unit": "u1", "cat": "找錯修正", "concept": "u1-Unit 1 be 動詞 Yes／No 問句與簡答", "label": "Unit 1 be 動詞 Yes／No 問句與簡答", "q": "下列哪一句正確？", "options": ["Am we late?", "We are late?", "Is we late?", "Are we late?"], "ans": 3, "exp": "Yes／No 問句：be 動詞移到主詞前面，we 用 Are。", "hint1": "問句把 be 動詞放前面：Is he...? — Yes, he is.", "hint2": "簡答的主詞要和問句一致，be 動詞不能縮寫結尾。", "passage": null, "variant": false}, {"id": "u1-12", "unit": "u1", "cat": "對話應答", "concept": "u1-Unit 1 be 動詞 Yes／No 問句與簡答", "label": "Unit 1 be 動詞 Yes／No 問句與簡答", "q": "（換個人）A: Is your mother a nurse? B: No, ___", "options": ["she not.", "she isn't.", "she aren't.", "her isn't."], "ans": 1, "exp": "your mother 用 she，否定簡答 she isn't。", "hint1": "問句把 be 動詞放前面：Is he...? — Yes, he is.", "hint2": "簡答的主詞要和問句一致，be 動詞不能縮寫結尾。", "passage": null, "variant": true}, {"id": "u1-13", "unit": "u1", "cat": "對話應答", "concept": "u1-Unit 1 Who 問句", "label": "Unit 1 Who 問句", "q": "A: Who is that handsome boy? B: ___", "options": ["He is my brother.", "Yes, he is.", "He is fine.", "He is twelve."], "ans": 0, "exp": "Who 問是誰，回答 He is＋身分。", "hint1": "Who is that boy? — He is my brother.", "hint2": "Who 問「誰」，回答是人。", "passage": null, "variant": false}, {"id": "u1-14", "unit": "u1", "cat": "文法句型", "concept": "u1-Unit 1 Who 問句", "label": "Unit 1 Who 問句", "q": "Who ___ those girls?", "options": ["is", "am", "are", "be"], "ans": 2, "exp": "those girls 是複數，用 are。", "hint1": "Who is that boy? — He is my brother.", "hint2": "Who 問「誰」，回答是人。", "passage": null, "variant": false}, {"id": "u1-15", "unit": "u1", "cat": "對話應答", "concept": "u1-Unit 1 Who 問句", "label": "Unit 1 Who 問句", "q": "A: Who is she? B: ___", "options": ["She is thirteen.", "She is my aunt.", "She is at home.", "She is happy."], "ans": 1, "exp": "Who 問身分，回答 She is my aunt.", "hint1": "Who is that boy? — He is my brother.", "hint2": "Who 問「誰」，回答是人。", "passage": null, "variant": false}, {"id": "u1-16", "unit": "u1", "cat": "找錯修正", "concept": "u1-Unit 1 Who 問句", "label": "Unit 1 Who 問句", "q": "下列哪一句正確？", "options": ["Your English teacher who?", "Who are your English teacher?", "Who is your English teacher?", "Who your English teacher is?"], "ans": 2, "exp": "Who 問句：Who is＋名詞，teacher 單數用 is。", "hint1": "Who is that boy? — He is my brother.", "hint2": "Who 問「誰」，回答是人。", "passage": null, "variant": false}, {"id": "u1-17", "unit": "u1", "cat": "對話應答", "concept": "u1-Unit 1 Who 問句", "label": "Unit 1 Who 問句", "q": "A: Who are they? B: ___", "options": ["They are at school.", "Yes, they are.", "They are fine.", "They are my cousins."], "ans": 3, "exp": "Who are they 問他們是誰，回答身分。", "hint1": "Who is that boy? — He is my brother.", "hint2": "Who 問「誰」，回答是人。", "passage": null, "variant": false}, {"id": "u1-18", "unit": "u1", "cat": "對話應答", "concept": "u1-Unit 1 Who 問句", "label": "Unit 1 Who 問句", "q": "（換個情境）A: Who is that man? B: ___", "options": ["He is tall.", "He is at the park.", "He is Mr. Chen, our teacher.", "He is forty."], "ans": 2, "exp": "Who 問是誰，要回答身分，不是外貌或地點。", "hint1": "Who is that boy? — He is my brother.", "hint2": "Who 問「誰」，回答是人。", "passage": null, "variant": true}, {"id": "u1-19", "unit": "u1", "cat": "文法句型", "concept": "u1-Unit 1 形容詞用法", "label": "Unit 1 形容詞用法", "q": "The girl is ___.", "options": ["cute", "cutes", "cutely", "a cute"], "ans": 0, "exp": "be 動詞後面直接加形容詞 cute。", "hint1": "形容詞放 be 動詞後面，或名詞前面：She is cute.／a cute girl。", "hint2": "形容詞不加 s，也不放名詞後面。", "passage": null, "variant": false}, {"id": "u1-20", "unit": "u1", "cat": "單字詞彙", "concept": "u1-Unit 1 形容詞用法", "label": "Unit 1 形容詞用法", "q": "「英俊的」的英文是 ___。", "options": ["beautiful", "young", "kind", "handsome"], "ans": 3, "exp": "handsome 多形容男生英俊；beautiful 形容女生美麗。", "hint1": "形容詞放 be 動詞後面，或名詞前面：She is cute.／a cute girl。", "hint2": "形容詞不加 s，也不放名詞後面。", "passage": null, "variant": false}, {"id": "u1-21", "unit": "u1", "cat": "文法句型", "concept": "u1-Unit 1 形容詞用法", "label": "Unit 1 形容詞用法", "q": "He is a ___ boy.", "options": ["tall is", "tall", "talls", "tallly"], "ans": 1, "exp": "形容詞 tall 放名詞 boy 前面。", "hint1": "形容詞放 be 動詞後面，或名詞前面：She is cute.／a cute girl。", "hint2": "形容詞不加 s，也不放名詞後面。", "passage": null, "variant": false}, {"id": "u1-22", "unit": "u1", "cat": "單字詞彙", "concept": "u1-Unit 1 形容詞用法", "label": "Unit 1 形容詞用法", "q": "My grandmother is ___, but she is healthy.（年老的）", "options": ["old", "young", "tall", "new"], "ans": 0, "exp": "old 是年老的；young 是年輕的。", "hint1": "形容詞放 be 動詞後面，或名詞前面：She is cute.／a cute girl。", "hint2": "形容詞不加 s，也不放名詞後面。", "passage": null, "variant": false}, {"id": "u1-23", "unit": "u1", "cat": "找錯修正", "concept": "u1-Unit 1 形容詞用法", "label": "Unit 1 形容詞用法", "q": "下列哪一句正確？", "options": ["They are happy.", "They is happy.", "They are happys.", "They happy are."], "ans": 0, "exp": "形容詞 happy 不加 s，they 用 are。", "hint1": "形容詞放 be 動詞後面，或名詞前面：She is cute.／a cute girl。", "hint2": "形容詞不加 s，也不放名詞後面。", "passage": null, "variant": false}, {"id": "u1-24", "unit": "u1", "cat": "文法句型", "concept": "u1-Unit 1 形容詞用法", "label": "Unit 1 形容詞用法", "q": "（換個句子）Ms. Lin is a ___ teacher.（親切的）", "options": ["kind", "kinds", "kind is", "kindly"], "ans": 0, "exp": "kind 是形容詞，放名詞 teacher 前。", "hint1": "形容詞放 be 動詞後面，或名詞前面：She is cute.／a cute girl。", "hint2": "形容詞不加 s，也不放名詞後面。", "passage": null, "variant": true}, {"id": "u1-25", "unit": "u1", "cat": "單字詞彙", "concept": "u1-Unit 1 家人單字與名詞所有格", "label": "Unit 1 家人單字與名詞所有格", "q": "我爸爸的姊妹是我的 ___。", "options": ["cousin", "aunt", "uncle", "sister"], "ans": 1, "exp": "aunt 是阿姨／姑姑；uncle 是叔叔／舅舅。", "hint1": "家人：father／mother／brother／sister／uncle／aunt／cousin；所有格 Tom's book。", "hint2": "'s 放在人名後面表示「……的」。", "passage": null, "variant": false}, {"id": "u1-26", "unit": "u1", "cat": "單字詞彙", "concept": "u1-Unit 1 家人單字與名詞所有格", "label": "Unit 1 家人單字與名詞所有格", "q": "「表（堂）兄弟姊妹」的英文是 ___。", "options": ["cousin", "brother", "sister", "uncle"], "ans": 0, "exp": "cousin 是表／堂兄弟姊妹。", "hint1": "家人：father／mother／brother／sister／uncle／aunt／cousin；所有格 Tom's book。", "hint2": "'s 放在人名後面表示「……的」。", "passage": null, "variant": false}, {"id": "u1-27", "unit": "u1", "cat": "文法句型", "concept": "u1-Unit 1 家人單字與名詞所有格", "label": "Unit 1 家人單字與名詞所有格", "q": "This is ___ bag.（Tom 的）", "options": ["Tom's", "Tom", "Tom is", "Toms"], "ans": 0, "exp": "人名＋'s 表示所有：Tom's bag。", "hint1": "家人：father／mother／brother／sister／uncle／aunt／cousin；所有格 Tom's book。", "hint2": "'s 放在人名後面表示「……的」。", "passage": null, "variant": false}, {"id": "u1-28", "unit": "u1", "cat": "文法句型", "concept": "u1-Unit 1 家人單字與名詞所有格", "label": "Unit 1 家人單字與名詞所有格", "q": "___ mother is a doctor.（Amy 的）", "options": ["Amy is", "Amy's", "Amy", "Amys"], "ans": 1, "exp": "Amy's mother＝Amy 的媽媽。", "hint1": "家人：father／mother／brother／sister／uncle／aunt／cousin；所有格 Tom's book。", "hint2": "'s 放在人名後面表示「……的」。", "passage": null, "variant": false}, {"id": "u1-29", "unit": "u1", "cat": "單字詞彙", "concept": "u1-Unit 1 家人單字與名詞所有格", "label": "Unit 1 家人單字與名詞所有格", "q": "My mother's father is my ___.", "options": ["grandmother", "father", "grandfather", "uncle"], "ans": 2, "exp": "媽媽的爸爸是外公 grandfather。", "hint1": "家人：father／mother／brother／sister／uncle／aunt／cousin；所有格 Tom's book。", "hint2": "'s 放在人名後面表示「……的」。", "passage": null, "variant": false}, {"id": "u1-30", "unit": "u1", "cat": "文法句型", "concept": "u1-Unit 1 家人單字與名詞所有格", "label": "Unit 1 家人單字與名詞所有格", "q": "（換個人）That is ___ dog.（我姊姊的）", "options": ["my sister is", "my sisters", "my sister's", "my sister"], "ans": 2, "exp": "my sister's dog＝我姊姊的狗。", "hint1": "家人：father／mother／brother／sister／uncle／aunt／cousin；所有格 Tom's book。", "hint2": "'s 放在人名後面表示「……的」。", "passage": null, "variant": true}, {"id": "u1-31", "unit": "u1", "cat": "閱讀理解", "concept": "u1-Unit 1 介紹家人閱讀理解", "label": "Unit 1 介紹家人閱讀理解", "q": "Who is Kevin?", "options": ["Lisa's brother", "Lisa's cousin", "Lisa's teacher", "Lisa's father"], "ans": 0, "exp": "文章說 Kevin is my brother。", "hint1": "先圈人名和身分，再對照選項找證據。", "hint2": "每個選項都問：文章哪一句支持它？", "passage": "Hi, I am Lisa. This is my family. My father is a cook, and my mother is a nurse. Kevin is my brother. He is tall and handsome. My sister, Emma, is cute. She is ten years old.", "variant": false}, {"id": "u1-32", "unit": "u1", "cat": "閱讀理解", "concept": "u1-Unit 1 介紹家人閱讀理解", "label": "Unit 1 介紹家人閱讀理解", "q": "What is Lisa's mother?", "options": ["A teacher", "A doctor", "A cook", "A nurse"], "ans": 3, "exp": "文章說 my mother is a nurse。", "hint1": "先圈人名和身分，再對照選項找證據。", "hint2": "每個選項都問：文章哪一句支持它？", "passage": "Hi, I am Lisa. This is my family. My father is a cook, and my mother is a nurse. Kevin is my brother. He is tall and handsome. My sister, Emma, is cute. She is ten years old.", "variant": false}, {"id": "u1-33", "unit": "u1", "cat": "閱讀理解", "concept": "u1-Unit 1 介紹家人閱讀理解", "label": "Unit 1 介紹家人閱讀理解", "q": "How old is Emma?", "options": ["Seven", "Twelve", "Thirteen", "Ten"], "ans": 3, "exp": "文章說 She is ten years old。", "hint1": "先圈人名和身分，再對照選項找證據。", "hint2": "每個選項都問：文章哪一句支持它？", "passage": "Hi, I am Lisa. This is my family. My father is a cook, and my mother is a nurse. Kevin is my brother. He is tall and handsome. My sister, Emma, is cute. She is ten years old.", "variant": false}, {"id": "u1-34", "unit": "u1", "cat": "閱讀理解", "concept": "u1-Unit 1 介紹家人閱讀理解", "label": "Unit 1 介紹家人閱讀理解", "q": "Kevin is ___.", "options": ["old and kind", "tall and handsome", "short and cute", "young and busy"], "ans": 1, "exp": "文章說 He is tall and handsome。", "hint1": "先圈人名和身分，再對照選項找證據。", "hint2": "每個選項都問：文章哪一句支持它？", "passage": "Hi, I am Lisa. This is my family. My father is a cook, and my mother is a nurse. Kevin is my brother. He is tall and handsome. My sister, Emma, is cute. She is ten years old.", "variant": false}, {"id": "u1-35", "unit": "u1", "cat": "閱讀理解", "concept": "u1-Unit 1 介紹家人閱讀理解", "label": "Unit 1 介紹家人閱讀理解", "q": "下列敘述何者正確？", "options": ["Emma is Kevin's mother.", "Lisa is ten years old.", "Lisa's father is a nurse.", "Lisa's father is a cook."], "ans": 3, "exp": "文章說 My father is a cook，其餘都與文章不符。", "hint1": "先圈人名和身分，再對照選項找證據。", "hint2": "每個選項都問：文章哪一句支持它？", "passage": "Hi, I am Lisa. This is my family. My father is a cook, and my mother is a nurse. Kevin is my brother. He is tall and handsome. My sister, Emma, is cute. She is ten years old.", "variant": false}, {"id": "u1-36", "unit": "u1", "cat": "閱讀理解", "concept": "u1-Unit 1 介紹家人閱讀理解", "label": "Unit 1 介紹家人閱讀理解", "q": "（換一篇）Who is Ben?", "options": ["Sam's cousin", "Sam's father", "Sam's brother", "Sam's uncle"], "ans": 0, "exp": "文章說 Ben is my cousin。", "hint1": "先圈人名和身分，再對照選項找證據。", "hint2": "每個選項都問：文章哪一句支持它？", "passage": "Hello, I am Sam. That boy is Ben. He is my cousin. He is short, but he is strong. His sister, Mia, is a student. She is kind and pretty.", "variant": true}, {"id": "u2-01", "unit": "u2", "cat": "文法句型", "concept": "u2-Unit 2 this／that 單數指示詞", "label": "Unit 2 this／that 單數指示詞", "q": "___ is my book.（近的）", "options": ["This", "That", "Those", "These"], "ans": 0, "exp": "近的單數用 This。", "hint1": "this＝近的這個，that＝遠的那個；都接單數名詞。", "hint2": "先判斷距離近還是遠、單數還是複數。", "passage": null, "variant": false}, {"id": "u2-02", "unit": "u2", "cat": "文法句型", "concept": "u2-Unit 2 this／that 單數指示詞", "label": "Unit 2 this／that 單數指示詞", "q": "___ is your teacher over there.（遠的）", "options": ["Those", "These", "This", "That"], "ans": 3, "exp": "遠的單數用 That。", "hint1": "this＝近的這個，that＝遠的那個；都接單數名詞。", "hint2": "先判斷距離近還是遠、單數還是複數。", "passage": null, "variant": false}, {"id": "u2-03", "unit": "u2", "cat": "對話應答", "concept": "u2-Unit 2 this／that 單數指示詞", "label": "Unit 2 this／that 單數指示詞", "q": "A: Is that your bag? B: Yes, ___", "options": ["that is.", "it is.", "they are.", "this is."], "ans": 1, "exp": "簡答用 it is 代替 that bag。", "hint1": "this＝近的這個，that＝遠的那個；都接單數名詞。", "hint2": "先判斷距離近還是遠、單數還是複數。", "passage": null, "variant": false}, {"id": "u2-04", "unit": "u2", "cat": "找錯修正", "concept": "u2-Unit 2 this／that 單數指示詞", "label": "Unit 2 this／that 單數指示詞", "q": "下列哪一句正確？", "options": ["That is a nice watch.", "That is nice watches.", "Those is a nice watch.", "That are a nice watch."], "ans": 0, "exp": "That 是單數，用 is＋單數名詞。", "hint1": "this＝近的這個，that＝遠的那個；都接單數名詞。", "hint2": "先判斷距離近還是遠、單數還是複數。", "passage": null, "variant": false}, {"id": "u2-05", "unit": "u2", "cat": "文法句型", "concept": "u2-Unit 2 this／that 單數指示詞", "label": "Unit 2 this／that 單數指示詞", "q": "___ boy is my brother.（那個男孩）", "options": ["These", "That", "They", "Those"], "ans": 1, "exp": "That＋單數名詞 boy。", "hint1": "this＝近的這個，that＝遠的那個；都接單數名詞。", "hint2": "先判斷距離近還是遠、單數還是複數。", "passage": null, "variant": false}, {"id": "u2-06", "unit": "u2", "cat": "文法句型", "concept": "u2-Unit 2 this／that 單數指示詞", "label": "Unit 2 this／that 單數指示詞", "q": "（換個距離）___ is my phone in my hand.（手上的）", "options": ["These", "That", "Those", "This"], "ans": 3, "exp": "手上近的東西用 This。", "hint1": "this＝近的這個，that＝遠的那個；都接單數名詞。", "hint2": "先判斷距離近還是遠、單數還是複數。", "passage": null, "variant": true}, {"id": "u2-07", "unit": "u2", "cat": "文法句型", "concept": "u2-Unit 2 these／those 複數指示詞", "label": "Unit 2 these／those 複數指示詞", "q": "___ are my books.（近的）", "options": ["These", "Those", "This", "That"], "ans": 0, "exp": "近的複數用 These。", "hint1": "these＝近的這些，those＝遠的那些；接複數名詞＋are。", "hint2": "複數指示詞後面名詞要加 s，be 動詞用 are。", "passage": null, "variant": false}, {"id": "u2-08", "unit": "u2", "cat": "文法句型", "concept": "u2-Unit 2 these／those 複數指示詞", "label": "Unit 2 these／those 複數指示詞", "q": "___ are elephants over there.（遠的）", "options": ["These", "Those", "This", "That"], "ans": 1, "exp": "遠的複數用 Those。", "hint1": "these＝近的這些，those＝遠的那些；接複數名詞＋are。", "hint2": "複數指示詞後面名詞要加 s，be 動詞用 are。", "passage": null, "variant": false}, {"id": "u2-09", "unit": "u2", "cat": "文法句型", "concept": "u2-Unit 2 these／those 複數指示詞", "label": "Unit 2 these／those 複數指示詞", "q": "These ___ my classmates.", "options": ["am", "are", "be", "is"], "ans": 1, "exp": "These 是複數，用 are。", "hint1": "these＝近的這些，those＝遠的那些；接複數名詞＋are。", "hint2": "複數指示詞後面名詞要加 s，be 動詞用 are。", "passage": null, "variant": false}, {"id": "u2-10", "unit": "u2", "cat": "找錯修正", "concept": "u2-Unit 2 these／those 複數指示詞", "label": "Unit 2 these／those 複數指示詞", "q": "下列哪一句正確？", "options": ["Those are nice shoe.", "Those are nice shoes.", "Those is nice shoes.", "That are nice shoes."], "ans": 1, "exp": "Those＋are＋複數名詞 shoes。", "hint1": "these＝近的這些，those＝遠的那些；接複數名詞＋are。", "hint2": "複數指示詞後面名詞要加 s，be 動詞用 are。", "passage": null, "variant": false}, {"id": "u2-11", "unit": "u2", "cat": "對話應答", "concept": "u2-Unit 2 these／those 複數指示詞", "label": "Unit 2 these／those 複數指示詞", "q": "A: Are these your keys? B: Yes, ___", "options": ["these are.", "they are.", "it is.", "these is."], "ans": 1, "exp": "簡答用 they are 代替 these keys。", "hint1": "these＝近的這些，those＝遠的那些；接複數名詞＋are。", "hint2": "複數指示詞後面名詞要加 s，be 動詞用 are。", "passage": null, "variant": false}, {"id": "u2-12", "unit": "u2", "cat": "文法句型", "concept": "u2-Unit 2 these／those 複數指示詞", "label": "Unit 2 these／those 複數指示詞", "q": "（換個距離）___ girls are my sisters.（遠處的）", "options": ["Those", "These", "That", "This"], "ans": 0, "exp": "遠處的複數女孩用 Those girls。", "hint1": "these＝近的這些，those＝遠的那些；接複數名詞＋are。", "hint2": "複數指示詞後面名詞要加 s，be 動詞用 are。", "passage": null, "variant": true}, {"id": "u2-13", "unit": "u2", "cat": "單字詞彙", "concept": "u2-Unit 2 名詞複數規則", "label": "Unit 2 名詞複數規則", "q": "box 的複數是 ___。", "options": ["boxes", "box", "boxs", "boxies"], "ans": 0, "exp": "x 結尾加 es：boxes。", "hint1": "一般加 s；s／x／ch／sh 結尾加 es；子音＋y 改 ies。", "hint2": "先看字尾，再決定加 s、es 還是 ies。", "passage": null, "variant": false}, {"id": "u2-14", "unit": "u2", "cat": "單字詞彙", "concept": "u2-Unit 2 名詞複數規則", "label": "Unit 2 名詞複數規則", "q": "baby 的複數是 ___。", "options": ["babyes", "babies", "babys", "babie"], "ans": 1, "exp": "子音＋y：去 y 加 ies，babies。", "hint1": "一般加 s；s／x／ch／sh 結尾加 es；子音＋y 改 ies。", "hint2": "先看字尾，再決定加 s、es 還是 ies。", "passage": null, "variant": false}, {"id": "u2-15", "unit": "u2", "cat": "單字詞彙", "concept": "u2-Unit 2 名詞複數規則", "label": "Unit 2 名詞複數規則", "q": "watch 的複數是 ___。", "options": ["watch", "watchs", "watchies", "watches"], "ans": 3, "exp": "ch 結尾加 es：watches。", "hint1": "一般加 s；s／x／ch／sh 結尾加 es；子音＋y 改 ies。", "hint2": "先看字尾，再決定加 s、es 還是 ies。", "passage": null, "variant": false}, {"id": "u2-16", "unit": "u2", "cat": "單字詞彙", "concept": "u2-Unit 2 名詞複數規則", "label": "Unit 2 名詞複數規則", "q": "key 的複數是 ___。", "options": ["keys", "keyes", "keies", "key"], "ans": 0, "exp": "母音＋y 直接加 s：keys。", "hint1": "一般加 s；s／x／ch／sh 結尾加 es；子音＋y 改 ies。", "hint2": "先看字尾，再決定加 s、es 還是 ies。", "passage": null, "variant": false}, {"id": "u2-17", "unit": "u2", "cat": "單字詞彙", "concept": "u2-Unit 2 名詞複數規則", "label": "Unit 2 名詞複數規則", "q": "child 的複數是 ___。", "options": ["childes", "childrens", "childs", "children"], "ans": 3, "exp": "child 是不規則複數 children。", "hint1": "一般加 s；s／x／ch／sh 結尾加 es；子音＋y 改 ies。", "hint2": "先看字尾，再決定加 s、es 還是 ies。", "passage": null, "variant": false}, {"id": "u2-18", "unit": "u2", "cat": "單字詞彙", "concept": "u2-Unit 2 名詞複數規則", "label": "Unit 2 名詞複數規則", "q": "（換個單字）tomato 的複數是 ___。", "options": ["tomatoes", "tomato", "tomatos", "tomatoies"], "ans": 0, "exp": "tomato 加 es：tomatoes。", "hint1": "一般加 s；s／x／ch／sh 結尾加 es；子音＋y 改 ies。", "hint2": "先看字尾，再決定加 s、es 還是 ies。", "passage": null, "variant": true}, {"id": "u2-19", "unit": "u2", "cat": "對話應答", "concept": "u2-Unit 2 What is this／What are these", "label": "Unit 2 What is this／What are these", "q": "A: What is this? B: ___", "options": ["It is a key.", "They are keys.", "Yes, it is.", "It is fine."], "ans": 0, "exp": "What is this 回答 It is a＋單數名詞。", "hint1": "單數 What is this? 複數 What are these?", "hint2": "先看 this／these，再決定 is／are。", "passage": null, "variant": false}, {"id": "u2-20", "unit": "u2", "cat": "對話應答", "concept": "u2-Unit 2 What is this／What are these", "label": "Unit 2 What is this／What are these", "q": "A: What are those? B: ___", "options": ["It is a box.", "They are boxes.", "Yes, they are.", "Those is boxes."], "ans": 1, "exp": "What are those 回答 They are＋複數名詞。", "hint1": "單數 What is this? 複數 What are these?", "hint2": "先看 this／these，再決定 is／are。", "passage": null, "variant": false}, {"id": "u2-21", "unit": "u2", "cat": "文法句型", "concept": "u2-Unit 2 What is this／What are these", "label": "Unit 2 What is this／What are these", "q": "What ___ these?", "options": ["am", "be", "is", "are"], "ans": 3, "exp": "these 是複數，用 are。", "hint1": "單數 What is this? 複數 What are these?", "hint2": "先看 this／these，再決定 is／are。", "passage": null, "variant": false}, {"id": "u2-22", "unit": "u2", "cat": "對話應答", "concept": "u2-Unit 2 What is this／What are these", "label": "Unit 2 What is this／What are these", "q": "A: What is that? B: ___", "options": ["Yes, it is.", "It's an umbrella.", "That is fine.", "They're umbrellas."], "ans": 1, "exp": "單數回答 It's an umbrella。", "hint1": "單數 What is this? 複數 What are these?", "hint2": "先看 this／these，再決定 is／are。", "passage": null, "variant": false}, {"id": "u2-23", "unit": "u2", "cat": "找錯修正", "concept": "u2-Unit 2 What is this／What are these", "label": "Unit 2 What is this／What are these", "q": "下列哪一句正確？", "options": ["What these are?", "What is these?", "What are these?", "What are this?"], "ans": 2, "exp": "these 配 are，語序 What are these?", "hint1": "單數 What is this? 複數 What are these?", "hint2": "先看 this／these，再決定 is／are。", "passage": null, "variant": false}, {"id": "u2-24", "unit": "u2", "cat": "對話應答", "concept": "u2-Unit 2 What is this／What are these", "label": "Unit 2 What is this／What are these", "q": "（換個物品）A: What are these in your bag? B: ___", "options": ["They are fine.", "It is a book.", "Yes, they are.", "They are books."], "ans": 3, "exp": "複數物品回答 They are books。", "hint1": "單數 What is this? 複數 What are these?", "hint2": "先看 this／these，再決定 is／are。", "passage": null, "variant": true}, {"id": "u2-25", "unit": "u2", "cat": "對話應答", "concept": "u2-Unit 2 Where 問句與地點", "label": "Unit 2 Where 問句與地點", "q": "A: Where is your father? B: ___", "options": ["He is fine.", "He is forty.", "He is in the kitchen.", "He is a cook."], "ans": 2, "exp": "Where 問地點，回答 in the kitchen。", "hint1": "Where is...? 問地點，回答 He is in the kitchen.", "hint2": "Where 問地點，回答要有地點詞。", "passage": null, "variant": false}, {"id": "u2-26", "unit": "u2", "cat": "文法句型", "concept": "u2-Unit 2 Where 問句與地點", "label": "Unit 2 Where 問句與地點", "q": "Where ___ my shoes?", "options": ["am", "be", "are", "is"], "ans": 2, "exp": "shoes 是複數，用 are。", "hint1": "Where is...? 問地點，回答 He is in the kitchen.", "hint2": "Where 問地點，回答要有地點詞。", "passage": null, "variant": false}, {"id": "u2-27", "unit": "u2", "cat": "對話應答", "concept": "u2-Unit 2 Where 問句與地點", "label": "Unit 2 Where 問句與地點", "q": "A: Where are the students? B: ___", "options": ["They are in the classroom.", "Yes, they are.", "They are happy.", "They are twelve."], "ans": 0, "exp": "Where 問地點，回答 in the classroom。", "hint1": "Where is...? 問地點，回答 He is in the kitchen.", "hint2": "Where 問地點，回答要有地點詞。", "passage": null, "variant": false}, {"id": "u2-28", "unit": "u2", "cat": "單字詞彙", "concept": "u2-Unit 2 Where 問句與地點", "label": "Unit 2 Where 問句與地點", "q": "「廚房」的英文是 ___。", "options": ["living room", "kitchen", "bathroom", "bedroom"], "ans": 1, "exp": "kitchen 是廚房；bathroom 是浴室。", "hint1": "Where is...? 問地點，回答 He is in the kitchen.", "hint2": "Where 問地點，回答要有地點詞。", "passage": null, "variant": false}, {"id": "u2-29", "unit": "u2", "cat": "找錯修正", "concept": "u2-Unit 2 Where 問句與地點", "label": "Unit 2 Where 問句與地點", "q": "下列哪一句正確？", "options": ["Where your mother is?", "Where is your mother?", "Where are your mother?", "Your mother where?"], "ans": 1, "exp": "Where 問句語序：Where is＋主詞。", "hint1": "Where is...? 問地點，回答 He is in the kitchen.", "hint2": "Where 問地點，回答要有地點詞。", "passage": null, "variant": false}, {"id": "u2-30", "unit": "u2", "cat": "對話應答", "concept": "u2-Unit 2 Where 問句與地點", "label": "Unit 2 Where 問句與地點", "q": "（換個地點）A: Where is the cat? B: ___", "options": ["It is cute.", "It is under the table.", "Yes, it is.", "It is a cat."], "ans": 1, "exp": "Where 問地點，回答 under the table。", "hint1": "Where is...? 問地點，回答 He is in the kitchen.", "hint2": "Where 問地點，回答要有地點詞。", "passage": null, "variant": true}, {"id": "u2-31", "unit": "u2", "cat": "文法句型", "concept": "u2-Unit 2 冠詞 a／an／the", "label": "Unit 2 冠詞 a／an／the", "q": "This is ___ eraser.", "options": ["the", "is", "an", "a"], "ans": 2, "exp": "eraser 母音開頭，用 an。", "hint1": "第一次提到用 a／an；雙方都知道的那個用 the。", "hint2": "先想：是「一個」還是「那個特定的」。", "passage": null, "variant": false}, {"id": "u2-32", "unit": "u2", "cat": "文法句型", "concept": "u2-Unit 2 冠詞 a／an／the", "label": "Unit 2 冠詞 a／an／the", "q": "___ sun is big and hot.", "options": ["An", "Is", "The", "A"], "ans": 2, "exp": "太陽只有一個特定的，用 The。", "hint1": "第一次提到用 a／an；雙方都知道的那個用 the。", "hint2": "先想：是「一個」還是「那個特定的」。", "passage": null, "variant": false}, {"id": "u2-33", "unit": "u2", "cat": "文法句型", "concept": "u2-Unit 2 冠詞 a／an／the", "label": "Unit 2 冠詞 a／an／the", "q": "I see ___ dog in the park.（一隻）", "options": ["a", "is", "an", "the"], "ans": 0, "exp": "第一次提到一隻狗，用 a。", "hint1": "第一次提到用 a／an；雙方都知道的那個用 the。", "hint2": "先想：是「一個」還是「那個特定的」。", "passage": null, "variant": false}, {"id": "u2-34", "unit": "u2", "cat": "對話應答", "concept": "u2-Unit 2 冠詞 a／an／the", "label": "Unit 2 冠詞 a／an／the", "q": "A: Where is ___ book? B: It's on the desk.（我們都知道的那本）", "options": ["a", "the", "an", "is"], "ans": 1, "exp": "特定的那本書用 the。", "hint1": "第一次提到用 a／an；雙方都知道的那個用 the。", "hint2": "先想：是「一個」還是「那個特定的」。", "passage": null, "variant": false}, {"id": "u2-35", "unit": "u2", "cat": "找錯修正", "concept": "u2-Unit 2 冠詞 a／an／the", "label": "Unit 2 冠詞 a／an／the", "q": "下列哪一句正確？", "options": ["She artist is.", "She is an artist.", "She is artist.", "She is a artist."], "ans": 1, "exp": "artist 母音開頭，前面用 an。", "hint1": "第一次提到用 a／an；雙方都知道的那個用 the。", "hint2": "先想：是「一個」還是「那個特定的」。", "passage": null, "variant": false}, {"id": "u2-36", "unit": "u2", "cat": "文法句型", "concept": "u2-Unit 2 冠詞 a／an／the", "label": "Unit 2 冠詞 a／an／the", "q": "（換個單字）That is ___ hour.（一小時）", "options": ["a", "is", "the", "an"], "ans": 3, "exp": "hour 的 h 不發音，母音開頭用 an。", "hint1": "第一次提到用 a／an；雙方都知道的那個用 the。", "hint2": "先想：是「一個」還是「那個特定的」。", "passage": null, "variant": true}, {"id": "u3-01", "unit": "u3", "cat": "文法句型", "concept": "u3-Unit 3 祈使句肯定句", "label": "Unit 3 祈使句肯定句", "q": "___ the door, please.", "options": ["To open", "Open", "Opening", "Opens"], "ans": 1, "exp": "祈使句用原形動詞 Open 開頭。", "hint1": "祈使句用原形動詞開頭：Open the door.／Be quiet.", "hint2": "祈使句沒有主詞，動詞用原形。", "passage": null, "variant": false}, {"id": "u3-02", "unit": "u3", "cat": "文法句型", "concept": "u3-Unit 3 祈使句肯定句", "label": "Unit 3 祈使句肯定句", "q": "___ careful! The floor is wet.", "options": ["Being", "Is", "Be", "Are"], "ans": 2, "exp": "形容詞前面祈使句用 Be：Be careful。", "hint1": "祈使句用原形動詞開頭：Open the door.／Be quiet.", "hint2": "祈使句沒有主詞，動詞用原形。", "passage": null, "variant": false}, {"id": "u3-03", "unit": "u3", "cat": "對話應答", "concept": "u3-Unit 3 祈使句肯定句", "label": "Unit 3 祈使句肯定句", "q": "老師說：___ down, please.（坐下）", "options": ["Sit", "Sitting", "To sit", "Sits"], "ans": 0, "exp": "祈使句用原形 Sit。", "hint1": "祈使句用原形動詞開頭：Open the door.／Be quiet.", "hint2": "祈使句沒有主詞，動詞用原形。", "passage": null, "variant": false}, {"id": "u3-04", "unit": "u3", "cat": "找錯修正", "concept": "u3-Unit 3 祈使句肯定句", "label": "Unit 3 祈使句肯定句", "q": "下列哪一句正確？", "options": ["You listen to me please is.", "Listens to me, please.", "Listen to me, please.", "Listening to me, please."], "ans": 2, "exp": "祈使句原形動詞 Listen 開頭。", "hint1": "祈使句用原形動詞開頭：Open the door.／Be quiet.", "hint2": "祈使句沒有主詞，動詞用原形。", "passage": null, "variant": false}, {"id": "u3-05", "unit": "u3", "cat": "文法句型", "concept": "u3-Unit 3 祈使句肯定句", "label": "Unit 3 祈使句肯定句", "q": "___ quiet in the library.", "options": ["Be", "Are", "Do", "Is"], "ans": 0, "exp": "Be quiet 是安靜的祈使句。", "hint1": "祈使句用原形動詞開頭：Open the door.／Be quiet.", "hint2": "祈使句沒有主詞，動詞用原形。", "passage": null, "variant": false}, {"id": "u3-06", "unit": "u3", "cat": "文法句型", "concept": "u3-Unit 3 祈使句肯定句", "label": "Unit 3 祈使句肯定句", "q": "（換個情境）___ your homework now.", "options": ["To do", "Does", "Doing", "Do"], "ans": 3, "exp": "祈使句用原形 Do。", "hint1": "祈使句用原形動詞開頭：Open the door.／Be quiet.", "hint2": "祈使句沒有主詞，動詞用原形。", "passage": null, "variant": true}, {"id": "u3-07", "unit": "u3", "cat": "文法句型", "concept": "u3-Unit 3 祈使句否定句 Don't", "label": "Unit 3 祈使句否定句 Don't", "q": "Don't ___ the picture.", "options": ["to touch", "touch", "touches", "touching"], "ans": 1, "exp": "Don't＋原形動詞 touch。", "hint1": "否定祈使句：Don't＋原形動詞。", "hint2": "Don't 後面一定接原形動詞。", "passage": null, "variant": false}, {"id": "u3-08", "unit": "u3", "cat": "文法句型", "concept": "u3-Unit 3 祈使句否定句 Don't", "label": "Unit 3 祈使句否定句 Don't", "q": "___ run in the classroom.", "options": ["No", "Don't", "Doesn't", "Not"], "ans": 1, "exp": "否定祈使句用 Don't 開頭。", "hint1": "否定祈使句：Don't＋原形動詞。", "hint2": "Don't 後面一定接原形動詞。", "passage": null, "variant": false}, {"id": "u3-09", "unit": "u3", "cat": "找錯修正", "concept": "u3-Unit 3 祈使句否定句 Don't", "label": "Unit 3 祈使句否定句 Don't", "q": "下列哪一句正確？", "options": ["Not be late.", "Don't is late.", "Don't late.", "Don't be late."], "ans": 3, "exp": "Don't＋be＋形容詞：Don't be late。", "hint1": "否定祈使句：Don't＋原形動詞。", "hint2": "Don't 後面一定接原形動詞。", "passage": null, "variant": false}, {"id": "u3-10", "unit": "u3", "cat": "對話應答", "concept": "u3-Unit 3 祈使句否定句 Don't", "label": "Unit 3 祈使句否定句 Don't", "q": "圖書館裡應該說：___", "options": ["Not talk loudly.", "Talk loudly, please.", "Don't talk loudly.", "Don't talks loudly."], "ans": 2, "exp": "Don't＋原形 talk。", "hint1": "否定祈使句：Don't＋原形動詞。", "hint2": "Don't 後面一定接原形動詞。", "passage": null, "variant": false}, {"id": "u3-11", "unit": "u3", "cat": "文法句型", "concept": "u3-Unit 3 祈使句否定句 Don't", "label": "Unit 3 祈使句否定句 Don't", "q": "Please don't ___ here.", "options": ["smoke", "smokes", "smoking", "to smoke"], "ans": 0, "exp": "don't 後面接原形 smoke。", "hint1": "否定祈使句：Don't＋原形動詞。", "hint2": "Don't 後面一定接原形動詞。", "passage": null, "variant": false}, {"id": "u3-12", "unit": "u3", "cat": "文法句型", "concept": "u3-Unit 3 祈使句否定句 Don't", "label": "Unit 3 祈使句否定句 Don't", "q": "（換個情境）Don't ___ the window. It's cold.", "options": ["opens", "open", "to open", "opening"], "ans": 1, "exp": "Don't＋原形 open。", "hint1": "否定祈使句：Don't＋原形動詞。", "hint2": "Don't 後面一定接原形動詞。", "passage": null, "variant": true}, {"id": "u3-13", "unit": "u3", "cat": "文法句型", "concept": "u3-Unit 3 Let's 建議句型", "label": "Unit 3 Let's 建議句型", "q": "Let's ___ to the park.", "options": ["going", "goes", "to go", "go"], "ans": 3, "exp": "Let's＋原形動詞 go。", "hint1": "Let's＋原形動詞＝我們一起……吧。", "hint2": "Let's 後面接原形，回答常用 Sounds good／OK。", "passage": null, "variant": false}, {"id": "u3-14", "unit": "u3", "cat": "對話應答", "concept": "u3-Unit 3 Let's 建議句型", "label": "Unit 3 Let's 建議句型", "q": "A: Let's play basketball. B: ___", "options": ["No, it isn't.", "Yes, I am.", "Sounds good.", "I'm fine."], "ans": 2, "exp": "接受建議說 Sounds good。", "hint1": "Let's＋原形動詞＝我們一起……吧。", "hint2": "Let's 後面接原形，回答常用 Sounds good／OK。", "passage": null, "variant": false}, {"id": "u3-15", "unit": "u3", "cat": "文法句型", "concept": "u3-Unit 3 Let's 建議句型", "label": "Unit 3 Let's 建議句型", "q": "Let's ___ lunch together.", "options": ["has", "having", "to have", "have"], "ans": 3, "exp": "Let's＋原形 have。", "hint1": "Let's＋原形動詞＝我們一起……吧。", "hint2": "Let's 後面接原形，回答常用 Sounds good／OK。", "passage": null, "variant": false}, {"id": "u3-16", "unit": "u3", "cat": "找錯修正", "concept": "u3-Unit 3 Let's 建議句型", "label": "Unit 3 Let's 建議句型", "q": "下列哪一句正確？", "options": ["Let's are friends.", "Let's is friends.", "Let's friends be.", "Let's be friends."], "ans": 3, "exp": "Let's＋be＋名詞：Let's be friends。", "hint1": "Let's＋原形動詞＝我們一起……吧。", "hint2": "Let's 後面接原形，回答常用 Sounds good／OK。", "passage": null, "variant": false}, {"id": "u3-17", "unit": "u3", "cat": "對話應答", "concept": "u3-Unit 3 Let's 建議句型", "label": "Unit 3 Let's 建議句型", "q": "A: Let's watch a movie tonight. B: Sorry, ___.", "options": ["it is good", "I'm fine", "I'm busy", "I am a student"], "ans": 2, "exp": "拒絕建議可說 Sorry, I'm busy。", "hint1": "Let's＋原形動詞＝我們一起……吧。", "hint2": "Let's 後面接原形，回答常用 Sounds good／OK。", "passage": null, "variant": false}, {"id": "u3-18", "unit": "u3", "cat": "文法句型", "concept": "u3-Unit 3 Let's 建議句型", "label": "Unit 3 Let's 建議句型", "q": "（換個活動）Let's ___ English together.", "options": ["to study", "studies", "studying", "study"], "ans": 3, "exp": "Let's＋原形 study。", "hint1": "Let's＋原形動詞＝我們一起……吧。", "hint2": "Let's 後面接原形，回答常用 Sounds good／OK。", "passage": null, "variant": true}, {"id": "u3-19", "unit": "u3", "cat": "文法句型", "concept": "u3-Unit 3 can 能力直述與否定", "label": "Unit 3 can 能力直述與否定", "q": "She can ___ very well.", "options": ["sings", "singing", "to sing", "sing"], "ans": 3, "exp": "can＋原形動詞 sing。", "hint1": "can＋原形動詞＝會／能；否定 can't。", "hint2": "can 後面接原形，主詞第三人稱也不加 s。", "passage": null, "variant": false}, {"id": "u3-20", "unit": "u3", "cat": "文法句型", "concept": "u3-Unit 3 can 能力直述與否定", "label": "Unit 3 can 能力直述與否定", "q": "He ___ swim. He is afraid of water.", "options": ["can", "don't", "can't", "isn't"], "ans": 2, "exp": "不會游泳用 can't＋原形。", "hint1": "can＋原形動詞＝會／能；否定 can't。", "hint2": "can 後面接原形，主詞第三人稱也不加 s。", "passage": null, "variant": false}, {"id": "u3-21", "unit": "u3", "cat": "找錯修正", "concept": "u3-Unit 3 can 能力直述與否定", "label": "Unit 3 can 能力直述與否定", "q": "下列哪一句正確？", "options": ["Tom cans play the piano.", "Tom can plays the piano.", "Tom can play the piano.", "Tom can to play the piano."], "ans": 2, "exp": "can 不加 s，後面接原形 play。", "hint1": "can＋原形動詞＝會／能；否定 can't。", "hint2": "can 後面接原形，主詞第三人稱也不加 s。", "passage": null, "variant": false}, {"id": "u3-22", "unit": "u3", "cat": "單字詞彙", "concept": "u3-Unit 3 can 能力直述與否定", "label": "Unit 3 can 能力直述與否定", "q": "「煮飯」的英文是 ___。", "options": ["sing", "draw", "cook", "dance"], "ans": 2, "exp": "cook 是煮飯；draw 是畫畫。", "hint1": "can＋原形動詞＝會／能；否定 can't。", "hint2": "can 後面接原形，主詞第三人稱也不加 s。", "passage": null, "variant": false}, {"id": "u3-23", "unit": "u3", "cat": "文法句型", "concept": "u3-Unit 3 can 能力直述與否定", "label": "Unit 3 can 能力直述與否定", "q": "Birds can ___.", "options": ["fly", "flying", "flies", "to fly"], "ans": 0, "exp": "can＋原形 fly。", "hint1": "can＋原形動詞＝會／能；否定 can't。", "hint2": "can 後面接原形，主詞第三人稱也不加 s。", "passage": null, "variant": false}, {"id": "u3-24", "unit": "u3", "cat": "文法句型", "concept": "u3-Unit 3 can 能力直述與否定", "label": "Unit 3 can 能力直述與否定", "q": "（換個主詞）My sister can ___ a bike.", "options": ["ride", "to ride", "riding", "rides"], "ans": 0, "exp": "can＋原形 ride。", "hint1": "can＋原形動詞＝會／能；否定 can't。", "hint2": "can 後面接原形，主詞第三人稱也不加 s。", "passage": null, "variant": true}, {"id": "u3-25", "unit": "u3", "cat": "對話應答", "concept": "u3-Unit 3 can 問句與簡答", "label": "Unit 3 can 問句與簡答", "q": "A: Can you cook? B: Yes, ___", "options": ["I do.", "I can.", "you can.", "I am."], "ans": 1, "exp": "Can 問句簡答 Yes, I can。", "hint1": "Can you...? — Yes, I can.／No, I can't.", "hint2": "can 問句把 can 放前面，簡答用 can／can't。", "passage": null, "variant": false}, {"id": "u3-26", "unit": "u3", "cat": "文法句型", "concept": "u3-Unit 3 can 問句與簡答", "label": "Unit 3 can 問句與簡答", "q": "___ he speak English?", "options": ["Are", "Does", "Is", "Can"], "ans": 3, "exp": "問能力用 Can 開頭。", "hint1": "Can you...? — Yes, I can.／No, I can't.", "hint2": "can 問句把 can 放前面，簡答用 can／can't。", "passage": null, "variant": false}, {"id": "u3-27", "unit": "u3", "cat": "對話應答", "concept": "u3-Unit 3 can 問句與簡答", "label": "Unit 3 can 問句與簡答", "q": "A: Can she dance? B: No, ___", "options": ["her can't.", "she can't.", "she isn't.", "she don't."], "ans": 1, "exp": "否定簡答 she can't。", "hint1": "Can you...? — Yes, I can.／No, I can't.", "hint2": "can 問句把 can 放前面，簡答用 can／can't。", "passage": null, "variant": false}, {"id": "u3-28", "unit": "u3", "cat": "對話應答", "concept": "u3-Unit 3 can 問句與簡答", "label": "Unit 3 can 問句與簡答", "q": "A: What can you do? B: ___", "options": ["I am a student.", "I am fine.", "Yes, I can.", "I can draw."], "ans": 3, "exp": "What can you do 問會做什麼，回答 I can＋動詞。", "hint1": "Can you...? — Yes, I can.／No, I can't.", "hint2": "can 問句把 can 放前面，簡答用 can／can't。", "passage": null, "variant": false}, {"id": "u3-29", "unit": "u3", "cat": "找錯修正", "concept": "u3-Unit 3 can 問句與簡答", "label": "Unit 3 can 問句與簡答", "q": "下列哪一句正確？", "options": ["They can swim?", "Can they swim?", "Can they swims?", "Are they can swim?"], "ans": 1, "exp": "Can＋主詞＋原形動詞。", "hint1": "Can you...? — Yes, I can.／No, I can't.", "hint2": "can 問句把 can 放前面，簡答用 can／can't。", "passage": null, "variant": false}, {"id": "u3-30", "unit": "u3", "cat": "對話應答", "concept": "u3-Unit 3 can 問句與簡答", "label": "Unit 3 can 問句與簡答", "q": "（換個人）A: Can your brother drive a car? B: No, ___", "options": ["he can't.", "him can't.", "he don't.", "he isn't."], "ans": 0, "exp": "your brother 用 he，簡答 he can't。", "hint1": "Can you...? — Yes, I can.／No, I can't.", "hint2": "can 問句把 can 放前面，簡答用 can／can't。", "passage": null, "variant": true}, {"id": "u3-31", "unit": "u3", "cat": "文法句型", "concept": "u3-Unit 3 受格代名詞", "label": "Unit 3 受格代名詞", "q": "Please help ___.（我）", "options": ["my", "I", "mine", "me"], "ans": 3, "exp": "help 後面用受格 me。", "hint1": "動詞後面用受格：help me／him／her／us／them。", "hint2": "先分主格（句首）和受格（動詞後）。", "passage": null, "variant": false}, {"id": "u3-32", "unit": "u3", "cat": "文法句型", "concept": "u3-Unit 3 受格代名詞", "label": "Unit 3 受格代名詞", "q": "I know ___. She is my classmate.", "options": ["hers", "she", "her", "his"], "ans": 2, "exp": "know 後面用受格 her。", "hint1": "動詞後面用受格：help me／him／her／us／them。", "hint2": "先分主格（句首）和受格（動詞後）。", "passage": null, "variant": false}, {"id": "u3-33", "unit": "u3", "cat": "文法句型", "concept": "u3-Unit 3 受格代名詞", "label": "Unit 3 受格代名詞", "q": "Look at ___. They are my friends.", "options": ["they", "their", "theirs", "them"], "ans": 3, "exp": "look at 後面用受格 them。", "hint1": "動詞後面用受格：help me／him／her／us／them。", "hint2": "先分主格（句首）和受格（動詞後）。", "passage": null, "variant": false}, {"id": "u3-34", "unit": "u3", "cat": "找錯修正", "concept": "u3-Unit 3 受格代名詞", "label": "Unit 3 受格代名詞", "q": "下列哪一句正確？", "options": ["People can see us.", "Us can see people.", "People can see our.", "People can see we."], "ans": 0, "exp": "see 後面用受格 us。", "hint1": "動詞後面用受格：help me／him／her／us／them。", "hint2": "先分主格（句首）和受格（動詞後）。", "passage": null, "variant": false}, {"id": "u3-35", "unit": "u3", "cat": "文法句型", "concept": "u3-Unit 3 受格代名詞", "label": "Unit 3 受格代名詞", "q": "This gift is for ___.（他）", "options": ["her", "him", "he", "his"], "ans": 1, "exp": "for 後面用受格 him。", "hint1": "動詞後面用受格：help me／him／her／us／them。", "hint2": "先分主格（句首）和受格（動詞後）。", "passage": null, "variant": false}, {"id": "u3-36", "unit": "u3", "cat": "文法句型", "concept": "u3-Unit 3 受格代名詞", "label": "Unit 3 受格代名詞", "q": "（換個人）Can you help ___? We are lost.", "options": ["us", "our", "ours", "we"], "ans": 0, "exp": "help 後面用受格 us（我們）。", "hint1": "動詞後面用受格：help me／him／her／us／them。", "hint2": "先分主格（句首）和受格（動詞後）。", "passage": null, "variant": true}, {"id": "u4-01", "unit": "u4", "cat": "對話應答", "concept": "u4-Unit 4 星期單字與 What day", "label": "Unit 4 星期單字與 What day", "q": "A: What day is it today? B: ___", "options": ["It's fine.", "It's Friday.", "It's seven o'clock.", "It's May 5."], "ans": 1, "exp": "What day 問星期幾。", "hint1": "What day is it today? — It's Monday.", "hint2": "What day 問星期，回答 It's＋星期。", "passage": null, "variant": false}, {"id": "u4-02", "unit": "u4", "cat": "單字詞彙", "concept": "u4-Unit 4 星期單字與 What day", "label": "Unit 4 星期單字與 What day", "q": "一週的第一天（星期日）的英文是 ___。", "options": ["Saturday", "Friday", "Sunday", "Monday"], "ans": 2, "exp": "Sunday 是星期日；Saturday 是星期六。", "hint1": "What day is it today? — It's Monday.", "hint2": "What day 問星期，回答 It's＋星期。", "passage": null, "variant": false}, {"id": "u4-03", "unit": "u4", "cat": "文法句型", "concept": "u4-Unit 4 星期單字與 What day", "label": "Unit 4 星期單字與 What day", "q": "What day ___ the concert?", "options": ["be", "are", "am", "is"], "ans": 3, "exp": "the concert 單數，用 is。", "hint1": "What day is it today? — It's Monday.", "hint2": "What day 問星期，回答 It's＋星期。", "passage": null, "variant": false}, {"id": "u4-04", "unit": "u4", "cat": "對話應答", "concept": "u4-Unit 4 星期單字與 What day", "label": "Unit 4 星期單字與 What day", "q": "A: What day is the game? B: ___", "options": ["It's fine.", "It's in May.", "It's on Saturday.", "It's at seven."], "ans": 2, "exp": "問比賽星期幾，回答 on Saturday。", "hint1": "What day is it today? — It's Monday.", "hint2": "What day 問星期，回答 It's＋星期。", "passage": null, "variant": false}, {"id": "u4-05", "unit": "u4", "cat": "單字詞彙", "concept": "u4-Unit 4 星期單字與 What day", "label": "Unit 4 星期單字與 What day", "q": "「星期三」的英文是 ___。", "options": ["Tuesday", "Wednesday", "Thursday", "Monday"], "ans": 1, "exp": "Wednesday 是星期三。", "hint1": "What day is it today? — It's Monday.", "hint2": "What day 問星期，回答 It's＋星期。", "passage": null, "variant": false}, {"id": "u4-06", "unit": "u4", "cat": "對話應答", "concept": "u4-Unit 4 星期單字與 What day", "label": "Unit 4 星期單字與 What day", "q": "（換個活動）A: What day is your English class? B: ___", "options": ["It's on Tuesday.", "It's fine.", "It's on May 5.", "It's at nine."], "ans": 0, "exp": "問星期，回答 on Tuesday。", "hint1": "What day is it today? — It's Monday.", "hint2": "What day 問星期，回答 It's＋星期。", "passage": null, "variant": true}, {"id": "u4-07", "unit": "u4", "cat": "對話應答", "concept": "u4-Unit 4 時間說法 What time", "label": "Unit 4 時間說法 What time", "q": "A: What time is it? B: ___", "options": ["It's eight o'clock.", "It's fine.", "It's Monday.", "It's May 5."], "ans": 0, "exp": "What time 問時間。", "hint1": "What time is it? — It's seven thirty.", "hint2": "What time 問幾點，回答 It's＋時間。", "passage": null, "variant": false}, {"id": "u4-08", "unit": "u4", "cat": "文法句型", "concept": "u4-Unit 4 時間說法 What time", "label": "Unit 4 時間說法 What time", "q": "The concert is ___ seven thirty.", "options": ["on", "at", "in", "to"], "ans": 1, "exp": "幾點幾分前面用 at。", "hint1": "What time is it? — It's seven thirty.", "hint2": "What time 問幾點，回答 It's＋時間。", "passage": null, "variant": false}, {"id": "u4-09", "unit": "u4", "cat": "對話應答", "concept": "u4-Unit 4 時間說法 What time", "label": "Unit 4 時間說法 What time", "q": "A: What time is the movie? B: ___", "options": ["It's fine.", "It's in June.", "It's at six thirty.", "It's on Friday."], "ans": 2, "exp": "問電影幾點，回答 at＋時間。", "hint1": "What time is it? — It's seven thirty.", "hint2": "What time 問幾點，回答 It's＋時間。", "passage": null, "variant": false}, {"id": "u4-10", "unit": "u4", "cat": "單字詞彙", "concept": "u4-Unit 4 時間說法 What time", "label": "Unit 4 時間說法 What time", "q": "「七點半」可以說 ___。", "options": ["thirty seven", "seven thirty", "seven three", "seven thirteen"], "ans": 1, "exp": "7:30 是 seven thirty；thirteen 是 13。", "hint1": "What time is it? — It's seven thirty.", "hint2": "What time 問幾點，回答 It's＋時間。", "passage": null, "variant": false}, {"id": "u4-11", "unit": "u4", "cat": "找錯修正", "concept": "u4-Unit 4 時間說法 What time", "label": "Unit 4 時間說法 What time", "q": "下列哪一句正確？", "options": ["What time it is now?", "What time are it now?", "Time what is now?", "What time is it now?"], "ans": 3, "exp": "What time is it 是固定問法。", "hint1": "What time is it? — It's seven thirty.", "hint2": "What time 問幾點，回答 It's＋時間。", "passage": null, "variant": false}, {"id": "u4-12", "unit": "u4", "cat": "對話應答", "concept": "u4-Unit 4 時間說法 What time", "label": "Unit 4 時間說法 What time", "q": "（換個情境）A: What time is lunch? B: ___", "options": ["It's at twelve o'clock.", "It's fine.", "It's on Sunday.", "It's in May."], "ans": 0, "exp": "問午餐幾點，回答 at twelve o'clock。", "hint1": "What time is it? — It's seven thirty.", "hint2": "What time 問幾點，回答 It's＋時間。", "passage": null, "variant": true}, {"id": "u4-13", "unit": "u4", "cat": "文法句型", "concept": "u4-Unit 4 現在進行式肯定句", "label": "Unit 4 現在進行式肯定句", "q": "She is ___ a book now.", "options": ["reads", "read", "reading", "to read"], "ans": 2, "exp": "is＋V-ing：is reading。", "hint1": "be 動詞＋V-ing＝正在做：She is reading.", "hint2": "先找主詞決定 is／are，再加 V-ing。", "passage": null, "variant": false}, {"id": "u4-14", "unit": "u4", "cat": "文法句型", "concept": "u4-Unit 4 現在進行式肯定句", "label": "Unit 4 現在進行式肯定句", "q": "They ___ playing basketball.", "options": ["am", "is", "be", "are"], "ans": 3, "exp": "They 是複數，進行式用 are playing。", "hint1": "be 動詞＋V-ing＝正在做：She is reading.", "hint2": "先找主詞決定 is／are，再加 V-ing。", "passage": null, "variant": false}, {"id": "u4-15", "unit": "u4", "cat": "文法句型", "concept": "u4-Unit 4 現在進行式肯定句", "label": "Unit 4 現在進行式肯定句", "q": "Look! The baby is ___.", "options": ["sleeps", "sleeping", "to sleep", "sleep"], "ans": 1, "exp": "is＋sleeping 表示正在睡。", "hint1": "be 動詞＋V-ing＝正在做：She is reading.", "hint2": "先找主詞決定 is／are，再加 V-ing。", "passage": null, "variant": false}, {"id": "u4-16", "unit": "u4", "cat": "找錯修正", "concept": "u4-Unit 4 現在進行式肯定句", "label": "Unit 4 現在進行式肯定句", "q": "下列哪一句正確？", "options": ["I studying English.", "I am study English.", "I am studying English.", "I is studying English."], "ans": 2, "exp": "進行式：I am＋studying。", "hint1": "be 動詞＋V-ing＝正在做：She is reading.", "hint2": "先找主詞決定 is／are，再加 V-ing。", "passage": null, "variant": false}, {"id": "u4-17", "unit": "u4", "cat": "對話應答", "concept": "u4-Unit 4 現在進行式肯定句", "label": "Unit 4 現在進行式肯定句", "q": "A: What are you doing? B: ___", "options": ["I am a cook.", "I can cook.", "I am cooking.", "Yes, I am."], "ans": 2, "exp": "What are you doing 回答 I am＋V-ing。", "hint1": "be 動詞＋V-ing＝正在做：She is reading.", "hint2": "先找主詞決定 is／are，再加 V-ing。", "passage": null, "variant": false}, {"id": "u4-18", "unit": "u4", "cat": "文法句型", "concept": "u4-Unit 4 現在進行式肯定句", "label": "Unit 4 現在進行式肯定句", "q": "（換個主詞）My brother is ___ TV now.", "options": ["watch", "watching", "to watch", "watches"], "ans": 1, "exp": "is＋watching。", "hint1": "be 動詞＋V-ing＝正在做：She is reading.", "hint2": "先找主詞決定 is／are，再加 V-ing。", "passage": null, "variant": true}, {"id": "u4-19", "unit": "u4", "cat": "文法句型", "concept": "u4-Unit 4 現在進行式否定與問句", "label": "Unit 4 現在進行式否定與問句", "q": "He ___ not listening to the teacher.", "options": ["be", "am", "are", "is"], "ans": 3, "exp": "He 用 is，否定 is not listening。", "hint1": "否定 be＋not＋V-ing；問句 be 放前面。", "hint2": "簡答用 be 動詞：Yes, I am.／No, he isn't。", "passage": null, "variant": false}, {"id": "u4-20", "unit": "u4", "cat": "對話應答", "concept": "u4-Unit 4 現在進行式否定與問句", "label": "Unit 4 現在進行式否定與問句", "q": "A: Are you reading? B: Yes, ___", "options": ["I am.", "I do.", "you are.", "I can."], "ans": 0, "exp": "進行式問句簡答 Yes, I am。", "hint1": "否定 be＋not＋V-ing；問句 be 放前面。", "hint2": "簡答用 be 動詞：Yes, I am.／No, he isn't。", "passage": null, "variant": false}, {"id": "u4-21", "unit": "u4", "cat": "文法句型", "concept": "u4-Unit 4 現在進行式否定與問句", "label": "Unit 4 現在進行式否定與問句", "q": "___ she singing now?", "options": ["Is", "Are", "Am", "Does"], "ans": 0, "exp": "she 單數，問句開頭用 Is。", "hint1": "否定 be＋not＋V-ing；問句 be 放前面。", "hint2": "簡答用 be 動詞：Yes, I am.／No, he isn't。", "passage": null, "variant": false}, {"id": "u4-22", "unit": "u4", "cat": "對話應答", "concept": "u4-Unit 4 現在進行式否定與問句", "label": "Unit 4 現在進行式否定與問句", "q": "A: Is Tom playing games? B: No, ___", "options": ["him isn't.", "he can't.", "he isn't.", "he doesn't."], "ans": 2, "exp": "否定簡答 he isn't。", "hint1": "否定 be＋not＋V-ing；問句 be 放前面。", "hint2": "簡答用 be 動詞：Yes, I am.／No, he isn't。", "passage": null, "variant": false}, {"id": "u4-23", "unit": "u4", "cat": "找錯修正", "concept": "u4-Unit 4 現在進行式否定與問句", "label": "Unit 4 現在進行式否定與問句", "q": "下列哪一句正確？", "options": ["They aren't sleep now.", "They not sleeping now.", "They aren't sleeping now.", "They isn't sleeping now."], "ans": 2, "exp": "They 用 aren't＋sleeping。", "hint1": "否定 be＋not＋V-ing；問句 be 放前面。", "hint2": "簡答用 be 動詞：Yes, I am.／No, he isn't。", "passage": null, "variant": false}, {"id": "u4-24", "unit": "u4", "cat": "對話應答", "concept": "u4-Unit 4 現在進行式否定與問句", "label": "Unit 4 現在進行式否定與問句", "q": "（換個人）A: Are they dancing? B: No, ___", "options": ["they don't.", "they aren't.", "they isn't.", "them aren't."], "ans": 1, "exp": "they 的否定簡答 they aren't。", "hint1": "否定 be＋not＋V-ing；問句 be 放前面。", "hint2": "簡答用 be 動詞：Yes, I am.／No, he isn't。", "passage": null, "variant": true}, {"id": "u4-25", "unit": "u4", "cat": "單字詞彙", "concept": "u4-Unit 4 V-ing 拼字規則", "label": "Unit 4 V-ing 拼字規則", "q": "make 的 V-ing 是 ___。", "options": ["makes", "makeing", "making", "makking"], "ans": 2, "exp": "去 e 加 ing：making。", "hint1": "去 e 加 ing：make→making；短母音重複字尾：run→running。", "hint2": "先看字尾：有 e 去 e，短母音＋子音重複字尾。", "passage": null, "variant": false}, {"id": "u4-26", "unit": "u4", "cat": "單字詞彙", "concept": "u4-Unit 4 V-ing 拼字規則", "label": "Unit 4 V-ing 拼字規則", "q": "run 的 V-ing 是 ___。", "options": ["runeing", "runing", "running", "runs"], "ans": 2, "exp": "短母音＋n，重複 n：running。", "hint1": "去 e 加 ing：make→making；短母音重複字尾：run→running。", "hint2": "先看字尾：有 e 去 e，短母音＋子音重複字尾。", "passage": null, "variant": false}, {"id": "u4-27", "unit": "u4", "cat": "單字詞彙", "concept": "u4-Unit 4 V-ing 拼字規則", "label": "Unit 4 V-ing 拼字規則", "q": "swim 的 V-ing 是 ___。", "options": ["swims", "swimeing", "swiming", "swimming"], "ans": 3, "exp": "短母音＋m，重複 m：swimming。", "hint1": "去 e 加 ing：make→making；短母音重複字尾：run→running。", "hint2": "先看字尾：有 e 去 e，短母音＋子音重複字尾。", "passage": null, "variant": false}, {"id": "u4-28", "unit": "u4", "cat": "單字詞彙", "concept": "u4-Unit 4 V-ing 拼字規則", "label": "Unit 4 V-ing 拼字規則", "q": "write 的 V-ing 是 ___。", "options": ["writting", "writes", "writeing", "writing"], "ans": 3, "exp": "去 e 加 ing：writing。", "hint1": "去 e 加 ing：make→making；短母音重複字尾：run→running。", "hint2": "先看字尾：有 e 去 e，短母音＋子音重複字尾。", "passage": null, "variant": false}, {"id": "u4-29", "unit": "u4", "cat": "單字詞彙", "concept": "u4-Unit 4 V-ing 拼字規則", "label": "Unit 4 V-ing 拼字規則", "q": "study 的 V-ing 是 ___。", "options": ["studyving", "studies", "studiing", "studying"], "ans": 3, "exp": "study 直接加 ing：studying（不改 y）。", "hint1": "去 e 加 ing：make→making；短母音重複字尾：run→running。", "hint2": "先看字尾：有 e 去 e，短母音＋子音重複字尾。", "passage": null, "variant": false}, {"id": "u4-30", "unit": "u4", "cat": "單字詞彙", "concept": "u4-Unit 4 V-ing 拼字規則", "label": "Unit 4 V-ing 拼字規則", "q": "（換個單字）sit 的 V-ing 是 ___。", "options": ["sitting", "siting", "sits", "siteing"], "ans": 0, "exp": "短母音＋t，重複 t：sitting。", "hint1": "去 e 加 ing：make→making；短母音重複字尾：run→running。", "hint2": "先看字尾：有 e 去 e，短母音＋子音重複字尾。", "passage": null, "variant": true}, {"id": "u4-31", "unit": "u4", "cat": "閱讀理解", "concept": "u4-Unit 4 活動單字與閱讀理解", "label": "Unit 4 活動單字與閱讀理解", "q": "What time is the concert?", "options": ["At eight o'clock", "At six thirty", "On Friday", "At seven thirty"], "ans": 3, "exp": "文章說 at seven thirty on Friday evening。", "hint1": "concert 音樂會、movie 電影、game 比賽／遊戲、party 派對。", "hint2": "先圈活動和時間，再對照選項。", "passage": "Today is Friday. There is a concert at school at seven thirty in the evening. Amy is singing in the concert. Her parents are coming, too. They are very happy.", "variant": false}, {"id": "u4-32", "unit": "u4", "cat": "閱讀理解", "concept": "u4-Unit 4 活動單字與閱讀理解", "label": "Unit 4 活動單字與閱讀理解", "q": "Who is singing in the concert?", "options": ["Amy's mother", "Amy", "The teacher", "Amy's father"], "ans": 1, "exp": "文章說 Amy is singing in the concert。", "hint1": "concert 音樂會、movie 電影、game 比賽／遊戲、party 派對。", "hint2": "先圈活動和時間，再對照選項。", "passage": "Today is Friday. There is a concert at school at seven thirty in the evening. Amy is singing in the concert. Her parents are coming, too. They are very happy.", "variant": false}, {"id": "u4-33", "unit": "u4", "cat": "閱讀理解", "concept": "u4-Unit 4 活動單字與閱讀理解", "label": "Unit 4 活動單字與閱讀理解", "q": "What day is it today?", "options": ["Saturday", "Sunday", "Monday", "Friday"], "ans": 3, "exp": "文章第一句 Today is Friday。", "hint1": "concert 音樂會、movie 電影、game 比賽／遊戲、party 派對。", "hint2": "先圈活動和時間，再對照選項。", "passage": "Today is Friday. There is a concert at school at seven thirty in the evening. Amy is singing in the concert. Her parents are coming, too. They are very happy.", "variant": false}, {"id": "u4-34", "unit": "u4", "cat": "單字詞彙", "concept": "u4-Unit 4 活動單字與閱讀理解", "label": "Unit 4 活動單字與閱讀理解", "q": "「音樂會」的英文是 ___。", "options": ["movie", "concert", "game", "party"], "ans": 1, "exp": "concert 是音樂會。", "hint1": "concert 音樂會、movie 電影、game 比賽／遊戲、party 派對。", "hint2": "先圈活動和時間，再對照選項。", "passage": null, "variant": false}, {"id": "u4-35", "unit": "u4", "cat": "閱讀理解", "concept": "u4-Unit 4 活動單字與閱讀理解", "label": "Unit 4 活動單字與閱讀理解", "q": "下列敘述何者正確？", "options": ["Amy is dancing in the concert.", "The concert is on Saturday.", "The concert is in the morning.", "Amy's parents are coming to the concert."], "ans": 3, "exp": "文章說 Her parents are coming, too。", "hint1": "concert 音樂會、movie 電影、game 比賽／遊戲、party 派對。", "hint2": "先圈活動和時間，再對照選項。", "passage": "Today is Friday. There is a concert at school at seven thirty in the evening. Amy is singing in the concert. Her parents are coming, too. They are very happy.", "variant": false}, {"id": "u4-36", "unit": "u4", "cat": "閱讀理解", "concept": "u4-Unit 4 活動單字與閱讀理解", "label": "Unit 4 活動單字與閱讀理解", "q": "（換一篇）What is Ken doing?", "options": ["Watching TV", "Playing basketball", "Reading a book", "Cooking"], "ans": 1, "exp": "文章說 Ken is playing basketball。", "hint1": "concert 音樂會、movie 電影、game 比賽／遊戲、party 派對。", "hint2": "先圈活動和時間，再對照選項。", "passage": "It is Sunday afternoon. Ken is playing basketball in the park. His sister, Zoe, is reading a book under a tree. Their dog is running around them.", "variant": true}, {"id": "u5-01", "unit": "u5", "cat": "單字詞彙", "concept": "u5-Unit 5 月份單字", "label": "Unit 5 月份單字", "q": "「一月」的英文是 ___。", "options": ["January", "February", "March", "June"], "ans": 0, "exp": "January 是一月。", "hint1": "January 一月、February 二月、March 三月、April 四月……", "hint2": "月份第一個字母大寫，順序要背熟。", "passage": null, "variant": false}, {"id": "u5-02", "unit": "u5", "cat": "單字詞彙", "concept": "u5-Unit 5 月份單字", "label": "Unit 5 月份單字", "q": "「十二月」的英文是 ___。", "options": ["September", "November", "October", "December"], "ans": 3, "exp": "December 是十二月。", "hint1": "January 一月、February 二月、March 三月、April 四月……", "hint2": "月份第一個字母大寫，順序要背熟。", "passage": null, "variant": false}, {"id": "u5-03", "unit": "u5", "cat": "單字詞彙", "concept": "u5-Unit 5 月份單字", "label": "Unit 5 月份單字", "q": "Mother's Day is in ___.（五月）", "options": ["May", "March", "April", "June"], "ans": 0, "exp": "五月是 May。", "hint1": "January 一月、February 二月、March 三月、April 四月……", "hint2": "月份第一個字母大寫，順序要背熟。", "passage": null, "variant": false}, {"id": "u5-04", "unit": "u5", "cat": "單字詞彙", "concept": "u5-Unit 5 月份單字", "label": "Unit 5 月份單字", "q": "Christmas is in ___.", "options": ["October", "January", "December", "November"], "ans": 2, "exp": "聖誕節在十二月 December。", "hint1": "January 一月、February 二月、March 三月、April 四月……", "hint2": "月份第一個字母大寫，順序要背熟。", "passage": null, "variant": false}, {"id": "u5-05", "unit": "u5", "cat": "單字詞彙", "concept": "u5-Unit 5 月份單字", "label": "Unit 5 月份單字", "q": "「九月」的英文是 ___。", "options": ["August", "November", "September", "October"], "ans": 2, "exp": "September 是九月。", "hint1": "January 一月、February 二月、March 三月、April 四月……", "hint2": "月份第一個字母大寫，順序要背熟。", "passage": null, "variant": false}, {"id": "u5-06", "unit": "u5", "cat": "單字詞彙", "concept": "u5-Unit 5 月份單字", "label": "Unit 5 月份單字", "q": "（換個月）Teacher's Day in Taiwan is in ___.", "options": ["September", "January", "May", "December"], "ans": 0, "exp": "台灣教師節 9 月 28 日，在 September。", "hint1": "January 一月、February 二月、March 三月、April 四月……", "hint2": "月份第一個字母大寫，順序要背熟。", "passage": null, "variant": true}, {"id": "u5-07", "unit": "u5", "cat": "單字詞彙", "concept": "u5-Unit 5 序數 first／second／third", "label": "Unit 5 序數 first／second／third", "q": "「第一」的英文是 ___。", "options": ["firstly", "one", "first", "oneth"], "ans": 2, "exp": "序數第一是 first。", "hint1": "序數：first, second, third, fourth, fifth……日期用序數念。", "hint2": "1st/2nd/3rd 特殊，其餘多加 th。", "passage": null, "variant": false}, {"id": "u5-08", "unit": "u5", "cat": "單字詞彙", "concept": "u5-Unit 5 序數 first／second／third", "label": "Unit 5 序數 first／second／third", "q": "「第三」的英文是 ___。", "options": ["thirth", "threeth", "three", "third"], "ans": 3, "exp": "序數第三是 third。", "hint1": "序數：first, second, third, fourth, fifth……日期用序數念。", "hint2": "1st/2nd/3rd 特殊，其餘多加 th。", "passage": null, "variant": false}, {"id": "u5-09", "unit": "u5", "cat": "單字詞彙", "concept": "u5-Unit 5 序數 first／second／third", "label": "Unit 5 序數 first／second／third", "q": "May 5 念作 May ___.", "options": ["five", "fifth", "fiveth", "fifthy"], "ans": 1, "exp": "日期用序數：May fifth。", "hint1": "序數：first, second, third, fourth, fifth……日期用序數念。", "hint2": "1st/2nd/3rd 特殊，其餘多加 th。", "passage": null, "variant": false}, {"id": "u5-10", "unit": "u5", "cat": "單字詞彙", "concept": "u5-Unit 5 序數 first／second／third", "label": "Unit 5 序數 first／second／third", "q": "「第二十」的英文是 ___。", "options": ["twenty", "twentyth", "twentith", "twentieth"], "ans": 3, "exp": "20 的序數是 twentieth（y 改 i 加 eth）。", "hint1": "序數：first, second, third, fourth, fifth……日期用序數念。", "hint2": "1st/2nd/3rd 特殊，其餘多加 th。", "passage": null, "variant": false}, {"id": "u5-11", "unit": "u5", "cat": "文法句型", "concept": "u5-Unit 5 序數 first／second／third", "label": "Unit 5 序數 first／second／third", "q": "Mother's Day is on the ___ Sunday of May.", "options": ["two", "seconds", "second", "twice"], "ans": 2, "exp": "母親節是五月第二個星期日：the second Sunday。", "hint1": "序數：first, second, third, fourth, fifth……日期用序數念。", "hint2": "1st/2nd/3rd 特殊，其餘多加 th。", "passage": null, "variant": false}, {"id": "u5-12", "unit": "u5", "cat": "單字詞彙", "concept": "u5-Unit 5 序數 first／second／third", "label": "Unit 5 序數 first／second／third", "q": "（換個日期）December 25 念作 December ___.", "options": ["twenty-fiveth", "twenty-fifth", "twenty-five th", "twenty-five"], "ans": 1, "exp": "25 日念 twenty-fifth。", "hint1": "序數：first, second, third, fourth, fifth……日期用序數念。", "hint2": "1st/2nd/3rd 特殊，其餘多加 th。", "passage": null, "variant": true}, {"id": "u5-13", "unit": "u5", "cat": "對話應答", "concept": "u5-Unit 5 What's the date 日期問答", "label": "Unit 5 What's the date 日期問答", "q": "A: What's the date today? B: ___", "options": ["It's June 10.", "It's Monday.", "It's fine.", "It's seven thirty."], "ans": 0, "exp": "問日期，回答 It's June 10。", "hint1": "What's the date today? — It's May 5.", "hint2": "date 問日期，回答 It's＋月＋日。", "passage": null, "variant": false}, {"id": "u5-14", "unit": "u5", "cat": "文法句型", "concept": "u5-Unit 5 What's the date 日期問答", "label": "Unit 5 What's the date 日期問答", "q": "What's the ___ today?", "options": ["time", "day", "month", "date"], "ans": 3, "exp": "問幾月幾日用 What's the date。", "hint1": "What's the date today? — It's May 5.", "hint2": "date 問日期，回答 It's＋月＋日。", "passage": null, "variant": false}, {"id": "u5-15", "unit": "u5", "cat": "對話應答", "concept": "u5-Unit 5 What's the date 日期問答", "label": "Unit 5 What's the date 日期問答", "q": "A: What is the date of the party? B: ___", "options": ["It's on Friday.", "It's on July 3.", "It's fine.", "It's at seven."], "ans": 1, "exp": "問派對日期，回答 on July 3。", "hint1": "What's the date today? — It's May 5.", "hint2": "date 問日期，回答 It's＋月＋日。", "passage": null, "variant": false}, {"id": "u5-16", "unit": "u5", "cat": "找錯修正", "concept": "u5-Unit 5 What's the date 日期問答", "label": "Unit 5 What's the date 日期問答", "q": "下列哪一句正確？", "options": ["What's the date today?", "What the date is today?", "What date is today it?", "What's date the today?"], "ans": 0, "exp": "固定問法 What's the date today?", "hint1": "What's the date today? — It's May 5.", "hint2": "date 問日期，回答 It's＋月＋日。", "passage": null, "variant": false}, {"id": "u5-17", "unit": "u5", "cat": "對話應答", "concept": "u5-Unit 5 What's the date 日期問答", "label": "Unit 5 What's the date 日期問答", "q": "A: Is today May 4? B: No, ___.", "options": ["it's Monday", "it's seven", "it's May 5", "it is fine"], "ans": 2, "exp": "否定後給正確日期 it's May 5。", "hint1": "What's the date today? — It's May 5.", "hint2": "date 問日期，回答 It's＋月＋日。", "passage": null, "variant": false}, {"id": "u5-18", "unit": "u5", "cat": "對話應答", "concept": "u5-Unit 5 What's the date 日期問答", "label": "Unit 5 What's the date 日期問答", "q": "（換個日期）A: What's the date tomorrow? B: ___", "options": ["It's October 1.", "It's at eight.", "It's fine.", "It's Sunday."], "ans": 0, "exp": "問明天日期，回答 It's October 1。", "hint1": "What's the date today? — It's May 5.", "hint2": "date 問日期，回答 It's＋月＋日。", "passage": null, "variant": true}, {"id": "u5-19", "unit": "u5", "cat": "對話應答", "concept": "u5-Unit 5 When 問句", "label": "Unit 5 When 問句", "q": "A: When is your birthday? B: ___", "options": ["It's at seven.", "It's Monday.", "It's on May 5.", "I'm twelve."], "ans": 2, "exp": "When 問生日，回答 on May 5。", "hint1": "When is your birthday? — It's on May 5.／in May。", "hint2": "When 問時間，回答日期或月份。", "passage": null, "variant": false}, {"id": "u5-20", "unit": "u5", "cat": "文法句型", "concept": "u5-Unit 5 When 問句", "label": "Unit 5 When 問句", "q": "When ___ the concert?", "options": ["am", "are", "be", "is"], "ans": 3, "exp": "the concert 單數，用 is。", "hint1": "When is your birthday? — It's on May 5.／in May。", "hint2": "When 問時間，回答日期或月份。", "passage": null, "variant": false}, {"id": "u5-21", "unit": "u5", "cat": "對話應答", "concept": "u5-Unit 5 When 問句", "label": "Unit 5 When 問句", "q": "A: When is Mother's Day? B: ___", "options": ["It's fine.", "It's at seven.", "It's in May.", "It's a Sunday day."], "ans": 2, "exp": "母親節在五月：in May。", "hint1": "When is your birthday? — It's on May 5.／in May。", "hint2": "When 問時間，回答日期或月份。", "passage": null, "variant": false}, {"id": "u5-22", "unit": "u5", "cat": "找錯修正", "concept": "u5-Unit 5 When 問句", "label": "Unit 5 When 問句", "q": "下列哪一句正確？", "options": ["When is your birthday?", "When are your birthday?", "Your birthday when?", "When your birthday is?"], "ans": 0, "exp": "When 問句語序：When is＋主詞。", "hint1": "When is your birthday? — It's on May 5.／in May。", "hint2": "When 問時間，回答日期或月份。", "passage": null, "variant": false}, {"id": "u5-23", "unit": "u5", "cat": "對話應答", "concept": "u5-Unit 5 When 問句", "label": "Unit 5 When 問句", "q": "A: When is the English test? B: ___", "options": ["It's on Friday.", "It's fine.", "It's English.", "It's at school."], "ans": 0, "exp": "問考試何時，回答 on Friday。", "hint1": "When is your birthday? — It's on May 5.／in May。", "hint2": "When 問時間，回答日期或月份。", "passage": null, "variant": false}, {"id": "u5-24", "unit": "u5", "cat": "對話應答", "concept": "u5-Unit 5 When 問句", "label": "Unit 5 When 問句", "q": "（換個活動）A: When is the school party? B: ___", "options": ["It's on December 24.", "It's at school.", "It's a party.", "It's fun."], "ans": 0, "exp": "When 問時間，回答日期。", "hint1": "When is your birthday? — It's on May 5.／in May。", "hint2": "When 問時間，回答日期或月份。", "passage": null, "variant": true}, {"id": "u5-25", "unit": "u5", "cat": "文法句型", "concept": "u5-Unit 5 時間介系詞 in／on／at", "label": "Unit 5 時間介系詞 in／on／at", "q": "The class is ___ nine o'clock.", "options": ["to", "on", "in", "at"], "ans": 3, "exp": "幾點前面用 at。", "hint1": "at＋幾點、on＋星期／日期、in＋月份／早上。", "hint2": "先看後面是幾點、星期日期還是月份。", "passage": null, "variant": false}, {"id": "u5-26", "unit": "u5", "cat": "文法句型", "concept": "u5-Unit 5 時間介系詞 in／on／at", "label": "Unit 5 時間介系詞 in／on／at", "q": "My birthday is ___ July 3.", "options": ["to", "in", "at", "on"], "ans": 3, "exp": "日期前面用 on。", "hint1": "at＋幾點、on＋星期／日期、in＋月份／早上。", "hint2": "先看後面是幾點、星期日期還是月份。", "passage": null, "variant": false}, {"id": "u5-27", "unit": "u5", "cat": "文法句型", "concept": "u5-Unit 5 時間介系詞 in／on／at", "label": "Unit 5 時間介系詞 in／on／at", "q": "Christmas is ___ December.", "options": ["in", "to", "on", "at"], "ans": 0, "exp": "月份前面用 in。", "hint1": "at＋幾點、on＋星期／日期、in＋月份／早上。", "hint2": "先看後面是幾點、星期日期還是月份。", "passage": null, "variant": false}, {"id": "u5-28", "unit": "u5", "cat": "文法句型", "concept": "u5-Unit 5 時間介系詞 in／on／at", "label": "Unit 5 時間介系詞 in／on／at", "q": "We have English class ___ Monday.", "options": ["at", "on", "in", "to"], "ans": 1, "exp": "星期前面用 on。", "hint1": "at＋幾點、on＋星期／日期、in＋月份／早上。", "hint2": "先看後面是幾點、星期日期還是月份。", "passage": null, "variant": false}, {"id": "u5-29", "unit": "u5", "cat": "文法句型", "concept": "u5-Unit 5 時間介系詞 in／on／at", "label": "Unit 5 時間介系詞 in／on／at", "q": "She gets up early ___ the morning.", "options": ["on", "in", "to", "at"], "ans": 1, "exp": "in the morning 是固定說法。", "hint1": "at＋幾點、on＋星期／日期、in＋月份／早上。", "hint2": "先看後面是幾點、星期日期還是月份。", "passage": null, "variant": false}, {"id": "u5-30", "unit": "u5", "cat": "文法句型", "concept": "u5-Unit 5 時間介系詞 in／on／at", "label": "Unit 5 時間介系詞 in／on／at", "q": "（換個時間）The movie is ___ night.", "options": ["at", "on", "in", "to"], "ans": 0, "exp": "at night 是固定說法。", "hint1": "at＋幾點、on＋星期／日期、in＋月份／早上。", "hint2": "先看後面是幾點、星期日期還是月份。", "passage": null, "variant": true}, {"id": "u5-31", "unit": "u5", "cat": "閱讀理解", "concept": "u5-Unit 5 節日與日期閱讀理解", "label": "Unit 5 節日與日期閱讀理解", "q": "When is Tom's birthday?", "options": ["In December", "On May 5", "On November 8", "On November 18"], "ans": 2, "exp": "文章說 His birthday is on November 8。", "hint1": "birthday 生日、Christmas 聖誕節、New Year's Day 元旦。", "hint2": "圈日期和節日名，再對照選項。", "passage": "Tom's birthday is on November 8. He is having a party at home at six thirty in the evening. His friends are coming. His mother is making a big cake for him.", "variant": false}, {"id": "u5-32", "unit": "u5", "cat": "閱讀理解", "concept": "u5-Unit 5 節日與日期閱讀理解", "label": "Unit 5 節日與日期閱讀理解", "q": "What time is the party?", "options": ["At six o'clock", "At seven thirty", "At six thirty", "At eight o'clock"], "ans": 2, "exp": "文章說 at six thirty in the evening。", "hint1": "birthday 生日、Christmas 聖誕節、New Year's Day 元旦。", "hint2": "圈日期和節日名，再對照選項。", "passage": "Tom's birthday is on November 8. He is having a party at home at six thirty in the evening. His friends are coming. His mother is making a big cake for him.", "variant": false}, {"id": "u5-33", "unit": "u5", "cat": "閱讀理解", "concept": "u5-Unit 5 節日與日期閱讀理解", "label": "Unit 5 節日與日期閱讀理解", "q": "Who is making a cake?", "options": ["Tom's friends", "Tom", "Tom's father", "Tom's mother"], "ans": 3, "exp": "文章說 His mother is making a big cake。", "hint1": "birthday 生日、Christmas 聖誕節、New Year's Day 元旦。", "hint2": "圈日期和節日名，再對照選項。", "passage": "Tom's birthday is on November 8. He is having a party at home at six thirty in the evening. His friends are coming. His mother is making a big cake for him.", "variant": false}, {"id": "u5-34", "unit": "u5", "cat": "單字詞彙", "concept": "u5-Unit 5 節日與日期閱讀理解", "label": "Unit 5 節日與日期閱讀理解", "q": "「生日」的英文是 ___。", "options": ["holiday", "weekend", "party", "birthday"], "ans": 3, "exp": "birthday 是生日。", "hint1": "birthday 生日、Christmas 聖誕節、New Year's Day 元旦。", "hint2": "圈日期和節日名，再對照選項。", "passage": null, "variant": false}, {"id": "u5-35", "unit": "u5", "cat": "閱讀理解", "concept": "u5-Unit 5 節日與日期閱讀理解", "label": "Unit 5 節日與日期閱讀理解", "q": "下列敘述何者正確？", "options": ["The party is at Tom's home.", "Tom's birthday is in December.", "The party is in the morning.", "The party is at school."], "ans": 0, "exp": "文章說 having a party at home。", "hint1": "birthday 生日、Christmas 聖誕節、New Year's Day 元旦。", "hint2": "圈日期和節日名，再對照選項。", "passage": "Tom's birthday is on November 8. He is having a party at home at six thirty in the evening. His friends are coming. His mother is making a big cake for him.", "variant": false}, {"id": "u5-36", "unit": "u5", "cat": "閱讀理解", "concept": "u5-Unit 5 節日與日期閱讀理解", "label": "Unit 5 節日與日期閱讀理解", "q": "（換一篇）When is New Year's Day?", "options": ["On January 31", "On May 1", "On December 25", "On January 1"], "ans": 3, "exp": "文章說 New Year's Day is on January 1。", "hint1": "birthday 生日、Christmas 聖誕節、New Year's Day 元旦。", "hint2": "圈日期和節日名，再對照選項。", "passage": "New Year's Day is on January 1. People are happy on that day. Christmas is on December 25. Children like Christmas very much.", "variant": true}, {"id": "u6-01", "unit": "u6", "cat": "文法句型", "concept": "u6-Unit 6 There is 單數句型", "label": "Unit 6 There is 單數句型", "q": "There ___ a cat under the table.", "options": ["are", "am", "is", "be"], "ans": 2, "exp": "a cat 是單數，用 There is。", "hint1": "There is＋單數名詞＋地點＝某地有某物。", "hint2": "先看後面名詞單數還是複數。", "passage": null, "variant": false}, {"id": "u6-02", "unit": "u6", "cat": "文法句型", "concept": "u6-Unit 6 There is 單數句型", "label": "Unit 6 There is 單數句型", "q": "There is ___ elephant over there.", "options": ["the", "a", "is", "an"], "ans": 3, "exp": "elephant 母音開頭，用 an。", "hint1": "There is＋單數名詞＋地點＝某地有某物。", "hint2": "先看後面名詞單數還是複數。", "passage": null, "variant": false}, {"id": "u6-03", "unit": "u6", "cat": "找錯修正", "concept": "u6-Unit 6 There is 單數句型", "label": "Unit 6 There is 單數句型", "q": "下列哪一句正確？", "options": ["There is books on the desk.", "There are a book on the desk.", "There is a book on the desk.", "There a book is on the desk."], "ans": 2, "exp": "單數 a book 用 There is。", "hint1": "There is＋單數名詞＋地點＝某地有某物。", "hint2": "先看後面名詞單數還是複數。", "passage": null, "variant": false}, {"id": "u6-04", "unit": "u6", "cat": "文法句型", "concept": "u6-Unit 6 There is 單數句型", "label": "Unit 6 There is 單數句型", "q": "There ___ a lion behind the tree.", "options": ["be", "are", "am", "is"], "ans": 3, "exp": "a lion 單數，用 is。", "hint1": "There is＋單數名詞＋地點＝某地有某物。", "hint2": "先看後面名詞單數還是複數。", "passage": null, "variant": false}, {"id": "u6-05", "unit": "u6", "cat": "對話應答", "concept": "u6-Unit 6 There is 單數句型", "label": "Unit 6 There is 單數句型", "q": "A: What's in the box? B: ___", "options": ["It is fine.", "There is a watch in it.", "Yes, there is.", "There are watches in it."], "ans": 1, "exp": "盒裡有一支手錶：There is a watch。", "hint1": "There is＋單數名詞＋地點＝某地有某物。", "hint2": "先看後面名詞單數還是複數。", "passage": null, "variant": false}, {"id": "u6-06", "unit": "u6", "cat": "文法句型", "concept": "u6-Unit 6 There is 單數句型", "label": "Unit 6 There is 單數句型", "q": "（換個地點）There ___ a park near my home.", "options": ["be", "are", "is", "am"], "ans": 2, "exp": "a park 單數，用 There is。", "hint1": "There is＋單數名詞＋地點＝某地有某物。", "hint2": "先看後面名詞單數還是複數。", "passage": null, "variant": true}, {"id": "u6-07", "unit": "u6", "cat": "文法句型", "concept": "u6-Unit 6 There are 複數句型", "label": "Unit 6 There are 複數句型", "q": "There ___ some elephants over there.", "options": ["is", "am", "are", "be"], "ans": 2, "exp": "elephants 是複數，用 There are。", "hint1": "There are＋複數名詞＋地點。", "hint2": "複數名詞用 There are，名詞要加 s。", "passage": null, "variant": false}, {"id": "u6-08", "unit": "u6", "cat": "文法句型", "concept": "u6-Unit 6 There are 複數句型", "label": "Unit 6 There are 複數句型", "q": "There are many ___ in the zoo.", "options": ["monkeys", "monkeyes", "monkey", "a monkey"], "ans": 0, "exp": "There are 後面接複數 monkeys。", "hint1": "There are＋複數名詞＋地點。", "hint2": "複數名詞用 There are，名詞要加 s。", "passage": null, "variant": false}, {"id": "u6-09", "unit": "u6", "cat": "找錯修正", "concept": "u6-Unit 6 There are 複數句型", "label": "Unit 6 There are 複數句型", "q": "下列哪一句正確？", "options": ["There is two dogs in the park.", "There are two dogs in the park.", "There two dogs are in the park.", "There are two dog in the park."], "ans": 1, "exp": "two dogs 複數，用 There are。", "hint1": "There are＋複數名詞＋地點。", "hint2": "複數名詞用 There are，名詞要加 s。", "passage": null, "variant": false}, {"id": "u6-10", "unit": "u6", "cat": "文法句型", "concept": "u6-Unit 6 There are 複數句型", "label": "Unit 6 There are 複數句型", "q": "There ___ five students in the classroom.", "options": ["am", "are", "be", "is"], "ans": 1, "exp": "five students 複數，用 are。", "hint1": "There are＋複數名詞＋地點。", "hint2": "複數名詞用 There are，名詞要加 s。", "passage": null, "variant": false}, {"id": "u6-11", "unit": "u6", "cat": "對話應答", "concept": "u6-Unit 6 There are 複數句型", "label": "Unit 6 There are 複數句型", "q": "A: What's on the table? B: ___", "options": ["Yes, there are.", "It is fine.", "There are three apples on it.", "There is three apples on it."], "ans": 2, "exp": "three apples 複數，用 There are。", "hint1": "There are＋複數名詞＋地點。", "hint2": "複數名詞用 There are，名詞要加 s。", "passage": null, "variant": false}, {"id": "u6-12", "unit": "u6", "cat": "文法句型", "concept": "u6-Unit 6 There are 複數句型", "label": "Unit 6 There are 複數句型", "q": "（換個動物）There ___ some zebras behind the tree.", "options": ["are", "am", "be", "is"], "ans": 0, "exp": "zebras 複數，用 There are。", "hint1": "There are＋複數名詞＋地點。", "hint2": "複數名詞用 There are，名詞要加 s。", "passage": null, "variant": true}, {"id": "u6-13", "unit": "u6", "cat": "對話應答", "concept": "u6-Unit 6 There is／are 問句與簡答", "label": "Unit 6 There is／are 問句與簡答", "q": "A: Is there a lion behind the tree? B: Yes, ___", "options": ["he is.", "there is.", "it is.", "there are."], "ans": 1, "exp": "Is there 問句簡答 Yes, there is。", "hint1": "Is there...? — Yes, there is.／Are there...? — No, there aren't.", "hint2": "簡答用 there is／are，不要用 it／they。", "passage": null, "variant": false}, {"id": "u6-14", "unit": "u6", "cat": "文法句型", "concept": "u6-Unit 6 There is／are 問句與簡答", "label": "Unit 6 There is／are 問句與簡答", "q": "___ there any koalas here?", "options": ["Be", "Am", "Is", "Are"], "ans": 3, "exp": "koalas 複數，問句開頭用 Are。", "hint1": "Is there...? — Yes, there is.／Are there...? — No, there aren't.", "hint2": "簡答用 there is／are，不要用 it／they。", "passage": null, "variant": false}, {"id": "u6-15", "unit": "u6", "cat": "對話應答", "concept": "u6-Unit 6 There is／are 問句與簡答", "label": "Unit 6 There is／are 問句與簡答", "q": "A: Are there any books in your bag? B: No, ___", "options": ["there aren't.", "it isn't.", "they aren't.", "there isn't."], "ans": 0, "exp": "Are there 否定簡答 there aren't。", "hint1": "Is there...? — Yes, there is.／Are there...? — No, there aren't.", "hint2": "簡答用 there is／are，不要用 it／they。", "passage": null, "variant": false}, {"id": "u6-16", "unit": "u6", "cat": "找錯修正", "concept": "u6-Unit 6 There is／are 問句與簡答", "label": "Unit 6 There is／are 問句與簡答", "q": "下列哪一句正確？", "options": ["Is there a park near here?", "Is there parks near here?", "There is a park near here?", "Are there a park near here?"], "ans": 0, "exp": "單數 a park，問句 Is there...?", "hint1": "Is there...? — Yes, there is.／Are there...? — No, there aren't.", "hint2": "簡答用 there is／are，不要用 it／they。", "passage": null, "variant": false}, {"id": "u6-17", "unit": "u6", "cat": "對話應答", "concept": "u6-Unit 6 There is／are 問句與簡答", "label": "Unit 6 There is／are 問句與簡答", "q": "A: Is there a computer in your room? B: No, ___", "options": ["there not.", "there isn't.", "there aren't.", "it isn't."], "ans": 1, "exp": "Is there 否定簡答 there isn't。", "hint1": "Is there...? — Yes, there is.／Are there...? — No, there aren't.", "hint2": "簡答用 there is／are，不要用 it／they。", "passage": null, "variant": false}, {"id": "u6-18", "unit": "u6", "cat": "對話應答", "concept": "u6-Unit 6 There is／are 問句與簡答", "label": "Unit 6 There is／are 問句與簡答", "q": "（換個地點）A: Are there any elephants in the zoo? B: Yes, ___", "options": ["there is.", "it is.", "there are.", "they are."], "ans": 2, "exp": "Are there 肯定簡答 there are。", "hint1": "Is there...? — Yes, there is.／Are there...? — No, there aren't.", "hint2": "簡答用 there is／are，不要用 it／they。", "passage": null, "variant": true}, {"id": "u6-19", "unit": "u6", "cat": "文法句型", "concept": "u6-Unit 6 some／any 用法", "label": "Unit 6 some／any 用法", "q": "There are ___ elephants over there.", "options": ["some", "any", "an", "a"], "ans": 0, "exp": "肯定句用 some＋複數名詞。", "hint1": "肯定句用 some，疑問句／否定句多用 any。", "hint2": "先看句子是肯定、疑問還是否定。", "passage": null, "variant": false}, {"id": "u6-20", "unit": "u6", "cat": "文法句型", "concept": "u6-Unit 6 some／any 用法", "label": "Unit 6 some／any 用法", "q": "Are there ___ koalas here?", "options": ["a", "any", "an", "some"], "ans": 1, "exp": "疑問句用 any。", "hint1": "肯定句用 some，疑問句／否定句多用 any。", "hint2": "先看句子是肯定、疑問還是否定。", "passage": null, "variant": false}, {"id": "u6-21", "unit": "u6", "cat": "文法句型", "concept": "u6-Unit 6 some／any 用法", "label": "Unit 6 some／any 用法", "q": "There aren't ___ students in the classroom.", "options": ["an", "some", "a", "any"], "ans": 3, "exp": "否定句用 any。", "hint1": "肯定句用 some，疑問句／否定句多用 any。", "hint2": "先看句子是肯定、疑問還是否定。", "passage": null, "variant": false}, {"id": "u6-22", "unit": "u6", "cat": "找錯修正", "concept": "u6-Unit 6 some／any 用法", "label": "Unit 6 some／any 用法", "q": "下列哪一句正確？", "options": ["Is there any water in the bottle?", "Is there a water in the bottle?", "Are there any water in the bottle?", "Is there some water in the bottle is?"], "ans": 0, "exp": "疑問句 any＋不可數名詞 water，動詞用 Is。", "hint1": "肯定句用 some，疑問句／否定句多用 any。", "hint2": "先看句子是肯定、疑問還是否定。", "passage": null, "variant": false}, {"id": "u6-23", "unit": "u6", "cat": "文法句型", "concept": "u6-Unit 6 some／any 用法", "label": "Unit 6 some／any 用法", "q": "I see ___ birds in the tree.", "options": ["any", "some", "an", "a"], "ans": 1, "exp": "肯定句 some＋複數 birds。", "hint1": "肯定句用 some，疑問句／否定句多用 any。", "hint2": "先看句子是肯定、疑問還是否定。", "passage": null, "variant": false}, {"id": "u6-24", "unit": "u6", "cat": "文法句型", "concept": "u6-Unit 6 some／any 用法", "label": "Unit 6 some／any 用法", "q": "（換個情境）There isn't ___ milk in the fridge.", "options": ["any", "an", "some", "a"], "ans": 0, "exp": "否定句用 any＋milk。", "hint1": "肯定句用 some，疑問句／否定句多用 any。", "hint2": "先看句子是肯定、疑問還是否定。", "passage": null, "variant": true}, {"id": "u6-25", "unit": "u6", "cat": "文法句型", "concept": "u6-Unit 6 位置介系詞", "label": "Unit 6 位置介系詞", "q": "The cat is ___ the table.（在下面）", "options": ["on", "in", "under", "behind"], "ans": 2, "exp": "under 是在下面。", "hint1": "in 在裡面、on 在上面、under 在下面、behind 在後面、next to 在旁邊。", "hint2": "先想像位置關係，再選介系詞。", "passage": null, "variant": false}, {"id": "u6-26", "unit": "u6", "cat": "文法句型", "concept": "u6-Unit 6 位置介系詞", "label": "Unit 6 位置介系詞", "q": "The book is ___ the desk.（在上面）", "options": ["on", "behind", "under", "in"], "ans": 0, "exp": "on 是在（表面）上面。", "hint1": "in 在裡面、on 在上面、under 在下面、behind 在後面、next to 在旁邊。", "hint2": "先想像位置關係，再選介系詞。", "passage": null, "variant": false}, {"id": "u6-27", "unit": "u6", "cat": "文法句型", "concept": "u6-Unit 6 位置介系詞", "label": "Unit 6 位置介系詞", "q": "The lion is ___ the tree.（在後面）", "options": ["behind", "on", "next to", "in front of"], "ans": 0, "exp": "behind 是在後面。", "hint1": "in 在裡面、on 在上面、under 在下面、behind 在後面、next to 在旁邊。", "hint2": "先想像位置關係，再選介系詞。", "passage": null, "variant": false}, {"id": "u6-28", "unit": "u6", "cat": "文法句型", "concept": "u6-Unit 6 位置介系詞", "label": "Unit 6 位置介系詞", "q": "The bank is ___ the school.（在旁邊）", "options": ["in", "next to", "under", "behind"], "ans": 1, "exp": "next to 是在旁邊。", "hint1": "in 在裡面、on 在上面、under 在下面、behind 在後面、next to 在旁邊。", "hint2": "先想像位置關係，再選介系詞。", "passage": null, "variant": false}, {"id": "u6-29", "unit": "u6", "cat": "單字詞彙", "concept": "u6-Unit 6 位置介系詞", "label": "Unit 6 位置介系詞", "q": "「在……前面」的英文是 ___。", "options": ["next to", "under", "in front of", "behind"], "ans": 2, "exp": "in front of 是在前面。", "hint1": "in 在裡面、on 在上面、under 在下面、behind 在後面、next to 在旁邊。", "hint2": "先想像位置關係，再選介系詞。", "passage": null, "variant": false}, {"id": "u6-30", "unit": "u6", "cat": "文法句型", "concept": "u6-Unit 6 位置介系詞", "label": "Unit 6 位置介系詞", "q": "（換個位置）The dog is ___ the box.（在裡面）", "options": ["behind", "under", "on", "in"], "ans": 3, "exp": "in 是在裡面。", "hint1": "in 在裡面、on 在上面、under 在下面、behind 在後面、next to 在旁邊。", "hint2": "先想像位置關係，再選介系詞。", "passage": null, "variant": true}, {"id": "u6-31", "unit": "u6", "cat": "閱讀理解", "concept": "u6-Unit 6 動物單字與閱讀理解", "label": "Unit 6 動物單字與閱讀理解", "q": "Where are the elephants?", "options": ["Next to the monkeys", "In the water", "Over there, near the tree", "Behind the house"], "ans": 2, "exp": "文章說 elephants over there, near the tree。", "hint1": "elephant 大象、lion 獅子、tiger 老虎、monkey 猴子、zebra 斑馬。", "hint2": "圈動物名和位置，再對照選項。", "passage": "Welcome to the zoo! There are some elephants over there, near the tree. There is a lion behind the rock. The monkeys are in the tree. They are cute and funny. There aren't any koalas here.", "variant": false}, {"id": "u6-32", "unit": "u6", "cat": "閱讀理解", "concept": "u6-Unit 6 動物單字與閱讀理解", "label": "Unit 6 動物單字與閱讀理解", "q": "Where is the lion?", "options": ["Near the tree", "In the tree", "Over there", "Behind the rock"], "ans": 3, "exp": "文章說 a lion behind the rock。", "hint1": "elephant 大象、lion 獅子、tiger 老虎、monkey 猴子、zebra 斑馬。", "hint2": "圈動物名和位置，再對照選項。", "passage": "Welcome to the zoo! There are some elephants over there, near the tree. There is a lion behind the rock. The monkeys are in the tree. They are cute and funny. There aren't any koalas here.", "variant": false}, {"id": "u6-33", "unit": "u6", "cat": "閱讀理解", "concept": "u6-Unit 6 動物單字與閱讀理解", "label": "Unit 6 動物單字與閱讀理解", "q": "下列敘述何者正確？", "options": ["The elephants are in the water.", "The monkeys are behind the rock.", "There is a koala in the tree.", "There aren't any koalas in the zoo."], "ans": 3, "exp": "文章最後說 There aren't any koalas here。", "hint1": "elephant 大象、lion 獅子、tiger 老虎、monkey 猴子、zebra 斑馬。", "hint2": "圈動物名和位置，再對照選項。", "passage": "Welcome to the zoo! There are some elephants over there, near the tree. There is a lion behind the rock. The monkeys are in the tree. They are cute and funny. There aren't any koalas here.", "variant": false}, {"id": "u6-34", "unit": "u6", "cat": "單字詞彙", "concept": "u6-Unit 6 動物單字與閱讀理解", "label": "Unit 6 動物單字與閱讀理解", "q": "「斑馬」的英文是 ___。", "options": ["zebra", "snake", "tiger", "bear"], "ans": 0, "exp": "zebra 是斑馬；tiger 是老虎。", "hint1": "elephant 大象、lion 獅子、tiger 老虎、monkey 猴子、zebra 斑馬。", "hint2": "圈動物名和位置，再對照選項。", "passage": null, "variant": false}, {"id": "u6-35", "unit": "u6", "cat": "單字詞彙", "concept": "u6-Unit 6 動物單字與閱讀理解", "label": "Unit 6 動物單字與閱讀理解", "q": "「長頸鹿」的英文是 ___。", "options": ["rabbit", "elephant", "monkey", "giraffe"], "ans": 3, "exp": "giraffe 是長頸鹿。", "hint1": "elephant 大象、lion 獅子、tiger 老虎、monkey 猴子、zebra 斑馬。", "hint2": "圈動物名和位置，再對照選項。", "passage": null, "variant": false}, {"id": "u6-36", "unit": "u6", "cat": "閱讀理解", "concept": "u6-Unit 6 動物單字與閱讀理解", "label": "Unit 6 動物單字與閱讀理解", "q": "（換一篇）How many tigers are there?", "options": ["One", "Four", "Two", "Three"], "ans": 2, "exp": "文章說 There are two tigers。", "hint1": "elephant 大象、lion 獅子、tiger 老虎、monkey 猴子、zebra 斑馬。", "hint2": "圈動物名和位置，再對照選項。", "passage": "There are two tigers in the zoo. They are big and strong. There is a baby elephant next to its mother. It is very cute.", "variant": true}];
+"use strict";
+const KEY="guoyi_english_hanlin_github_v1";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const QMAP=Object.fromEntries(QUESTIONS.map(q=>[q.id,q]));
+const UMAP=Object.fromEntries(UNITS.map(u=>[u.id,u]));
+let S=load();
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));
+  if(s&&s.seen&&typeof s.seen==="object"){
+   if(!s.concepts||typeof s.concepts!=="object")s.concepts={};
+   if(!Array.isArray(s.history))s.history=[];
+   const r=s.session;
+   if(!r||!Array.isArray(r.qids)||!r.qids.length||!r.answers||
+    !r.cur||r.qids.some(id=>!QMAP[id])||
+    !(r.idx>=0&&r.idx<r.qids.length))s.session=null;
+   return s;}}catch(e){}
+ return{seen:{},concepts:{},history:[],session:null};}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+/* 頁面內提示與確認框：不用 alert/confirm，避免在手機 App 內建瀏覽器
+   被擋下時，按鈕看起來像按了沒反應。 */
+let toastTimer=null,modalCb=null;
+function toast(msg){const el=$("#toast");if(!el)return;
+ el.textContent=msg;el.className="show";
+ clearTimeout(toastTimer);
+ toastTimer=setTimeout(()=>{el.className="";},4200);}
+function confirmBox(msg,onYes,yesLabel){const el=$("#modal");
+ if(!el){if(window.confirm&&confirm(msg))onYes();return;}
+ modalCb=onYes;
+ el.innerHTML=`<div class="modalCard"><p>${esc(msg)}</p>
+  <div class="row" style="justify-content:flex-end">
+  <button type="button" class="secondary" onclick="modalNo()">取消</button>
+  <button type="button" onclick="modalYes()">${esc(yesLabel||"確定")}</button>
+  </div></div>`;
+ el.className="show";el.setAttribute("aria-hidden","false");}
+function closeModal(){const el=$("#modal");modalCb=null;
+ if(el){el.className="";el.innerHTML="";
+  el.setAttribute("aria-hidden","true");}}
+function modalYes(){const cb=modalCb;closeModal();if(cb)cb();}
+function modalNo(){closeModal();toast("已取消，沒有做任何變更。");}
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function pick(pool,n,preferUnseen=true){let p=shuffle(pool);
+ if(preferUnseen)p.sort((a,b)=>(S.seen[a.id]?1:0)-(S.seen[b.id]?1:0));
+ return p.slice(0,Math.min(n,p.length));}
+function fmtTime(sec){sec=Math.max(0,Math.round(sec));return Math.floor(sec/60)+"分"+(sec%60)+"秒";}
+function fmtDate(ts){const d=new Date(ts),p=n=>String(n).padStart(2,"0");
+ return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds());}
+function dueConcepts(){const now=Date.now();
+ return Object.entries(S.concepts).filter(([k,c])=>c.stage<2&&c.due<=now)
+ .sort((a,b)=>a[1].due-b[1].due).map(([k,c])=>({key:k,...c}));}
+function pendingConcepts(){return Object.values(S.concepts).filter(c=>c.stage<2);}
+let timer=null;
+function stopTimer(){if(timer){clearInterval(timer);timer=null;}}
+function elapsed(run){return run.elapsedBase+(Date.now()-run.startedAt)/1000;}
+
+function home(){stopTimer();const app=$("#app");
+ const total=QUESTIONS.filter(q=>!q.variant).length;
+ const seenN=Object.keys(S.seen).filter(id=>QMAP[id]&&!QMAP[id].variant).length;
+ const mastered=Object.values(S.concepts).filter(c=>c.stage>=2).length;
+ const due=dueConcepts(),pend=pendingConcepts();
+ const tomorrow=pend.filter(c=>c.stage===1&&c.due>Date.now()).length;
+ let h="";
+ if(S.session){const r=S.session;
+  h+=`<div class="card"><span class="badge">做到一半</span><h2>${esc(r.title)}</h2>
+  <p class="muted">已完成 ${Object.keys(r.answers).length} / ${r.qids.length} 題，進度已保存在這台裝置。</p>
+  <div class="row"><button onclick="resumeRun()">繼續練習</button>
+  <button class="secondary" onclick="discardRun()">放棄這回</button></div></div>`;}
+ h+=`<div class="card"><div class="stats">
+  <div class="stat"><b>${seenN}/${total}</b>已看過的題目</div>
+  <div class="stat"><b>${due.length}</b>今天到期的概念</div>
+  <div class="stat"><b>${pend.length}</b>待複習概念</div>
+  <div class="stat"><b>${mastered}</b>已掌握概念</div></div>
+  <p class="muted">答錯、猜對、不確定答對的概念會進複習；換個問法的變式題通過、隔天再通過，才算掌握。${tomorrow?`有 ${tomorrow} 個概念明天驗證。`:""}</p></div>`;
+ h+=`<div class="card"><h2>練習模式</h2><div class="grid">
+  <button class="mode" onclick="startReview()"><b>概念複習（變式題）</b><span>${due.length?`今天有 ${due.length} 個概念到期`:"目前沒有到期概念"}，不重考原題</span></button>
+  <button class="mode" onclick="startTransfer()"><b>遷移測驗 20 題</b><span>全是沒看過的新題，考完才檢討</span></button>
+  <button class="mode" onclick="startMock()"><b>模擬測驗 25 題</b><span>全冊隨機，計時作答</span></button>
+  <button class="mode" onclick="startRandom()"><b>隨機練習 10 題</b><span>優先出沒看過的題目</span></button>
+  </div></div>`;
+ for(const ex of[1,2,3]){const us=UNITS.filter(u=>u.exam===ex);
+  h+=`<div class="card"><div class="row" style="justify-content:space-between">
+   <h2>第${"一二三"[ex-1]}次段考範圍</h2>
+   <button class="secondary" onclick="startExamRange(${ex})">範圍複習 20 題</button></div><div class="grid">`;
+  for(const u of us){const qs=QUESTIONS.filter(q=>q.unit===u.id&&!q.variant);
+   const sn=qs.filter(q=>S.seen[q.id]).length;
+   h+=`<button class="unit" onclick="startUnit('${u.id}')"><b>${esc(u.title)}</b>
+    <span class="muted"> ${esc(u.author)}・已看 ${sn}/${qs.length}</span>
+    <div class="bar"><i style="width:${qs.length?sn/qs.length*100:0}%"></i></div></button>`;}
+  h+=`</div></div>`;}
+ if(S.history.length){h+=`<div class="card"><h2>最近成績</h2><div class="tableWrap"><table>
+  <tr><th>時間</th><th>練習</th><th>分數</th><th>新題</th><th>看過</th><th></th></tr>`;
+  S.history.slice(0,10).forEach((r,i)=>{h+=`<tr><td>${esc(r.time)}</td><td>${esc(r.title)}</td>
+   <td>${r.score}</td><td>${r.newScore??"-"}</td><td>${r.seenScore??"-"}</td>
+   <td><button class="secondary" onclick="showHistory(${i})">分析／檢討</button></td></tr>`;});
+  h+=`</table></div><div class="row" style="margin-top:12px"><button type="button" onclick="showHistory(0)">🔍 最近一次弱點分析／家長報告／補強提示詞</button></div></div>`;}
+ h+=helpHtml();app.innerHTML=h;window.scrollTo(0,0);}
+
+function helpHtml(){return `<div class="card"><h2>使用與保存說明</h2>
+<details><summary>放上 GitHub Pages</summary><p>把這個 HTML 檔案放進你的 GitHub repo（例如改名為
+<code>english-practice.html</code> 或 <code>index.html</code>），開啟 repo 的
+Settings → Pages，選好分支後就能用網址打開。不需要伺服器、不需要安裝任何東西。</p></details>
+<details><summary>進度存在哪裡？</summary><p>學習進度（看過的題目、待複習概念、掌握階段、做到一半的練習）
+存在這台裝置的瀏覽器裡，關閉網頁後還在。換裝置或清除瀏覽器資料，進度會不見；
+可以用下方「匯出進度」備份，再到另一台裝置「匯入進度」。</p></details>
+<details><summary>成績上傳</summary><p>每次練習完成，成績會自動送到 Google 試算表的「全部總覽」與「英文」分頁，
+包含分數、新題分數、看過的題分數、猜對題數與待複習概念。第一次練完請到試算表確認有新增一列。</p></details>
+<div class="row"><button type="button" class="secondary" onclick="exportProgress()">匯出進度</button>
+<label class="btnlike">匯入進度<input type="file" accept=".json,application/json" class="fileHidden" onchange="importProgress(this)"></label>
+<button type="button" class="warn" onclick="resetProgress()">清除全部進度</button></div></div>`;}
+function downloadBlob(name,blob){const a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);a.download=name;
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(a.href),4000);}
+function exportProgress(){
+ downloadBlob("guo-yi-shu-xue-progress.json",
+  new Blob([JSON.stringify(S,null,2)],{type:"application/json"}));
+ toast("進度檔已下載，可用來備份或搬到另一台裝置。");}
+function importProgress(input){const f=input.files&&input.files[0];
+ input.value="";if(!f)return;
+ f.text().then(t=>{const s=JSON.parse(t);
+  if(!s||typeof s!=="object"||!s.seen)throw new Error("bad");
+  confirmBox("匯入會覆蓋目前這台裝置的進度，確定嗎？",()=>{
+   S=s;if(!S.concepts)S.concepts={};
+   if(!Array.isArray(S.history))S.history=[];
+   if(S.session&&(!Array.isArray(S.session.qids)||
+    S.session.qids.some(id=>!QMAP[id])))S.session=null;
+   save();home();toast("進度匯入完成。");},"確定匯入");
+ }).catch(()=>toast("匯入失敗：檔案格式不正確，請選之前匯出的進度檔。"));}
+function resetProgress(){
+ confirmBox("確定要清除全部學習進度嗎？成績紀錄也會一起清除。",
+  ()=>{S={seen:{},concepts:{},history:[],session:null};
+   save();home();toast("全部進度已清除。");},"確定清除");}
+function discardRun(){
+ confirmBox("確定放棄做到一半的練習嗎？",
+  ()=>{S.session=null;save();home();toast("已放棄這回練習。");},
+  "確定放棄");}
+function resumeRun(){const r=S.session;
+ if(!r){toast("沒有做到一半的練習，從下方選一個模式開始吧。");return home();}
+ r.startedAt=Date.now();save();renderRun();}
+
+function startRun(mode,title,qs,exam=false,extra=null){
+ if(!qs.length){toast("目前沒有可練習的題目，先做其他練習吧。");return;}
+ if(S.session){confirmBox(
+  "還有一回做到一半的練習，開始新的會放棄它，確定嗎？",
+  ()=>doStartRun(mode,title,qs,exam,extra),"放棄舊的，開始新的");
+  return;}
+ doStartRun(mode,title,qs,exam,extra);}
+function doStartRun(mode,title,qs,exam=false,extra=null){
+ S.session={mode,title,exam,qids:qs.map(q=>q.id),idx:0,answers:{},
+  seenBefore:qs.filter(q=>S.seen[q.id]).map(q=>q.id),
+  elapsedBase:0,startedAt:Date.now(),uploaded:false,
+  cur:{sel:null,conf:null,attempts:0,hint:0,phase:"answer",reason:null}};
+ if(extra)Object.assign(S.session,extra);
+ save();renderRun();}
+function startUnit(uid){const u=UMAP[uid];
+ startRun("unit",u.title+" 練習",pick(QUESTIONS.filter(q=>q.unit===uid&&!q.variant),10));}
+function startExamRange(ex){const ids=UNITS.filter(u=>u.exam===ex).map(u=>u.id);
+ startRun("range",`第${"一二三"[ex-1]}次段考範圍複習`,
+ pick(QUESTIONS.filter(q=>ids.includes(q.unit)&&!q.variant),20));}
+function startRandom(){startRun("random","全冊隨機練習",
+ pick(QUESTIONS.filter(q=>!q.variant),10));}
+function startMock(){startRun("mock","模擬測驗",
+ pick(QUESTIONS.filter(q=>!q.variant),25),true);}
+function startTransfer(){const unseen=QUESTIONS.filter(q=>!q.variant&&!S.seen[q.id]);
+ if(unseen.length<5){toast("沒看過的新題只剩 "+unseen.length+" 題，先做其他練習吧。");return;}
+ startRun("transfer","遷移測驗（全是新題）",pick(unseen,20,false),true);}
+function startReview(){const due=dueConcepts();
+ if(!due.length){toast("目前沒有到期的概念。答錯、猜對或不確定答對的題目，會自動排進複習。");return;}
+ const qs=[],targets=[];
+ for(const c of due.slice(0,10)){let q=QUESTIONS.find(x=>x.variant&&x.concept===c.key);
+  if(!q){const pool=QUESTIONS.filter(x=>!x.variant&&x.unit===c.unit&&x.cat===c.cat&&!S.seen[x.id]);
+   q=pool.length?pick(pool,1,false)[0]:null;}
+  if(!q){const pool=QUESTIONS.filter(x=>x.variant&&x.unit===c.unit);
+   q=pool.length?pick(pool,1,false)[0]:null;}
+  if(q&&!qs.some(x=>x.id===q.id)){qs.push(q);targets.push(c.key);}}
+ startRun("review","概念複習（變式題）",qs,false,{reviewTargets:targets});}
+
+function curQ(run){return QMAP[run.qids[run.idx]];}
+function renderRun(){stopTimer();const run=S.session;if(!run)return home();
+ const q=curQ(run),cur=run.cur,app=$("#app");
+ if(!q||!cur){S.session=null;save();
+  toast("之前的練習紀錄已損壞，已清除，請重新開始。");return home();}
+ if(!Array.isArray(run.seenBefore))run.seenBefore=[];
+ if(!run.answers)run.answers={};
+ const ans=run.answers[q.id];
+ let h=`<div class="card"><div class="row" style="justify-content:space-between">
+  <b>${esc(run.title)}</b><span class="muted">第 ${run.idx+1} / ${run.qids.length} 題・
+  <span id="clock">${fmtTime(elapsed(run))}</span></span></div>
+  <div class="bar"><i style="width:${run.idx/run.qids.length*100}%"></i></div>
+  <p><span class="badge">${esc(UMAP[q.unit].title)}</span> <span class="badge">${esc(q.cat)}</span>
+  ${q.variant?'<span class="badge">變式題</span>':""}
+  ${run.seenBefore.includes(q.id)?'<span class="badge">看過的題</span>':'<span class="badge">新題</span>'}</p>`;
+ if(q.passage)h+=`<div class="passage">${esc(q.passage)}</div>`;
+ h+=`<h2 style="line-height:1.6">${esc(q.q)}</h2>`;
+ q.options.forEach((op,i)=>{let cls="opt";
+  if(cur.phase==="done"||cur.phase==="reveal"){
+   if(i===q.ans)cls+=" right";else if(i===cur.sel)cls+=" wrong";}
+  else if(i===cur.sel)cls+=" sel";
+  h+=`<button type="button" class="${cls}" onclick="choose(${i})">
+   ${"ABCD"[i]}. ${esc(op)}</button>`;});
+ if(cur.msg)h+=`<div class="needMsg" role="alert">👉 ${esc(cur.msg)}</div>`;
+ if(cur.hint>=1&&cur.phase==="answer")h+=`<div class="hint">提示一：${esc(q.hint1)}</div>`;
+ if(cur.hint>=2&&cur.phase==="answer")h+=`<div class="hint">提示二：${esc(q.hint2)}</div>`;
+ if(cur.phase==="answer"){
+  h+=`<p class="muted">① 選答案　② 標一下信心　③ 按確認：</p>
+   <div class="row conf${cur.flash==="conf"?" flash":""}">
+   ${[["sure","我很確定"],["unsure","有點不確定"],["guess","用猜的"]].map(([v,t])=>
+   `<button type="button" class="${cur.conf===v?"sel":""}" onclick="setConf('${v}')">${t}</button>`).join("")}</div>
+   <div class="row" style="margin-top:14px">
+   <button type="button" onclick="confirmAnswer()">
+   ${run.exam?"確定，下一題":"確認答案"}</button>
+   ${run.exam&&run.idx>0?'<button type="button" class="secondary" onclick="prevQ()">上一題</button>':""}
+   <button type="button" class="secondary" onclick="pauseRun()">先離開（進度會保存）</button>
+   <button type="button" class="secondary" onclick="checkAllNow()">⚡ 一鍵對答案＋弱點分析</button></div>`;
+ }else if(cur.phase==="done"){
+  h+=`<div class="exp">✅ 答對了。${esc(q.exp)}${cur.conf!=="sure"?"<br>你標了不確定／用猜的，這個概念會排進複習，換個問法再驗證一次。":""}</div>
+   <div class="row"><button type="button" onclick="nextQ()">${run.idx+1>=run.qids.length?"看成績":"下一題"}</button>
+   <button type="button" class="secondary" onclick="checkAllNow()">⚡ 一鍵對答案＋弱點分析</button></div>`;
+ }else if(cur.phase==="reveal"){
+  h+=`<div class="exp">正確答案是 ${"ABCD"[q.ans]}。${esc(q.exp)}</div>
+   <p class="muted">先選一下：我剛剛錯在哪？選好才能按下一題。</p>
+   <div class="row conf${cur.flash==="reason"?" flash":""}">
+   ${["看錯題目","文法不熟","單字不熟","句子意思沒看懂","粗心"].map(r=>
+   `<button type="button" class="${cur.reason===r?"sel":""}" onclick="setReason('${r}')">${r}</button>`).join("")}</div>
+   <div class="row" style="margin-top:14px"><button type="button" onclick="nextQ()">
+   ${run.idx+1>=run.qids.length?"看成績":"下一題"}</button>
+   <button type="button" class="secondary" onclick="checkAllNow()">⚡ 一鍵對答案＋弱點分析</button></div>`;
+ }
+ h+=`</div>`;app.innerHTML=h;
+ timer=setInterval(()=>{const c=$("#clock");if(c)c.textContent=fmtTime(elapsed(run));},1000);}
+function choose(i){const run=S.session;if(!run)return home();
+ if(run.cur.phase!=="answer"){
+  toast("這題已經公布答案了，按「下一題」繼續。");return;}
+ run.cur.sel=i;run.cur.msg=null;run.cur.flash=null;save();renderRun();}
+function setConf(v){const run=S.session;if(!run)return home();
+ run.cur.conf=v;run.cur.msg=null;run.cur.flash=null;save();renderRun();}
+function setReason(r){const run=S.session;if(!run)return home();
+ run.cur.reason=r;run.cur.msg=null;run.cur.flash=null;
+ const q=curQ(run);if(run.answers[q.id])run.answers[q.id].reason=r;save();renderRun();}
+function pauseRun(){const run=S.session;if(!run)return home();
+ run.elapsedBase=elapsed(run);run.startedAt=Date.now();
+ save();home();toast("進度已保存，下次打開可從首頁繼續。");}
+function prevQ(){const run=S.session;if(!run||run.idx===0)return;run.idx--;
+ const q=curQ(run),a=run.answers[q.id];
+ run.cur={sel:a?a.sel:null,conf:a?a.conf:null,attempts:0,hint:0,phase:"answer",reason:null};
+ save();renderRun();}
+
+function queueConcept(q,stage,due){const old=S.concepts[q.concept];
+ S.concepts[q.concept]={label:q.label,unit:q.unit,cat:q.cat,
+  stage:stage,due:due,last:Date.now()};}
+function confirmAnswer(){const run=S.session;if(!run)return home();
+ const q=curQ(run),cur=run.cur;
+ if(cur.phase!=="answer"){toast("這題已經確認過了，按「下一題」繼續。");return;}
+ if(cur.sel===null||cur.sel===undefined){
+  cur.msg="還沒選答案：先點上面 A–D 其中一個選項。";
+  cur.flash="opt";save();renderRun();return;}
+ if(!cur.conf){
+  cur.msg="還差一步：標一下信心（我很確定／有點不確定／用猜的），再按確認。";
+  cur.flash="conf";save();renderRun();return;}
+ cur.msg=null;cur.flash=null;
+ const correct=cur.sel===q.ans;
+ if(run.exam){
+  run.answers[q.id]={sel:cur.sel,conf:cur.conf,firstCorrect:correct,attempts:1};
+  save();return nextQ();}
+ if(cur.attempts===0){
+  run.answers[q.id]={sel:cur.sel,conf:cur.conf,firstCorrect:correct,attempts:1};}
+ else{run.answers[q.id].attempts=cur.attempts+1;run.answers[q.id].sel=cur.sel;}
+ if(correct){cur.phase="done";
+  if(cur.conf!=="sure"&&run.mode!=="review")queueConcept(q,0,Date.now());
+  save();return renderRun();}
+ cur.attempts++;
+ if(cur.attempts===1){cur.hint=1;cur.sel=null;cur.conf=null;
+  cur.msg="還不對，先看提示一，重新選答案和信心，再想一次。";}
+ else if(cur.attempts===2){cur.hint=2;cur.sel=null;cur.conf=null;
+  cur.msg="還不對，看提示二，重新選答案和信心，再試一次。";}
+ else{cur.phase="reveal";cur.msg=null;
+  if(run.mode!=="review")queueConcept(q,0,Date.now());}
+ save();renderRun();}
+function nextQ(){const run=S.session;if(!run)return home();
+ if(run.cur.phase==="reveal"&&!run.cur.reason){
+  run.cur.msg="先選一下剛剛錯在哪（看錯題目／文法不熟／單字不熟／句子意思沒看懂／粗心），選好就能進下一題。";
+  run.cur.flash="reason";save();renderRun();return;}
+ if(run.idx+1>=run.qids.length)return finishRun();
+ run.idx++;const q=curQ(run),a=run.exam?run.answers[q.id]:null;
+ run.cur={sel:a?a.sel:null,conf:a?a.conf:null,attempts:0,hint:0,phase:"answer",reason:null};
+ save();renderRun();window.scrollTo(0,0);}
+
+function finishRun(){stopTimer();const run=S.session;
+ const secs=elapsed(run);let correct=0,newT=0,newC=0,seenT=0,seenC=0,
+ guessed=0,confWrong=0;const details=[];
+ for(const id of run.qids){const q=QMAP[id],a=run.answers[id]||
+  {sel:null,conf:null,firstCorrect:false};
+  const isSeen=run.seenBefore.includes(id);
+  if(a.firstCorrect)correct++;
+  if(isSeen){seenT++;if(a.firstCorrect)seenC++;}else{newT++;if(a.firstCorrect)newC++;}
+  if(a.firstCorrect&&a.conf==="guess")guessed++;
+  if(!a.firstCorrect&&a.conf==="sure")confWrong++;
+  details.push({id,sel:a.sel,conf:a.conf,firstCorrect:!!a.firstCorrect,reason:a.reason||null,
+   attempts:a.attempts||0,seenBefore:isSeen});
+  S.seen[id]=(S.seen[id]||0)+1;
+  if(run.mode==="review"){
+   const tkey=(run.reviewTargets||[])[run.qids.indexOf(id)]||q.concept;
+   const c=S.concepts[tkey]||{label:q.label,unit:q.unit,cat:q.cat,stage:0,due:Date.now()};
+   const setStage=(stage,due)=>{S.concepts[tkey]={...c,stage,due,last:Date.now()};};
+   if(a.firstCorrect&&a.conf==="sure"){
+    if(c.stage===1&&c.due<=Date.now())setStage(2,Date.now());
+    else if(c.stage===1){/*還沒到期，維持明天驗證*/}
+    else setStage(1,Date.now()+86400000);
+   }else setStage(0,Date.now());
+  }else if(!a.firstCorrect||a.conf!=="sure"){
+   const c=S.concepts[q.concept];
+   if(!c||c.stage<2)queueConcept(q,0,Date.now());
+  }
+ }
+ const score=Math.round(correct/run.qids.length*100);
+ const rec={time:fmtDate(Date.now()),title:run.title,mode:run.mode,score,
+  correct,total:run.qids.length,wrong:run.qids.length-correct,
+  newScore:newT?Math.round(newC/newT*100):null,
+  seenScore:seenT?Math.round(seenC/seenT*100):null,
+  guessed,confWrong,timeSpent:fmtTime(secs),details,uploaded:false};
+ rec.payload={subject:CONFIG.subject,time:rec.time,
+  unit:"翰林版國一上英文・"+run.title,score,wrongCount:rec.wrong,
+  timeSpent:rec.timeSpent,targets:["全部總覽",CONFIG.subject],
+  correctCount:correct,totalCount:run.qids.length,mode:run.mode,
+  newScore:rec.newScore,seenScore:rec.seenScore,guessedCorrect:guessed,
+  confidentWrong:confWrong,
+  pendingConcepts:pendingConcepts().map(c=>c.label).join("、"),
+  weakConcepts:analyze(rec).weakConcepts.slice(0,8).map(c=>c.label).join("、"),
+  weakCats:analyze(rec).weakCats.map(c=>c.label+" "+c.acc+"%").join("、")};
+ S.history.unshift(rec);S.history=S.history.slice(0,50);
+ S.session=null;save();showResult(rec);
+ upload(rec);}
+
+async function upload(rec){rec.uploadStatus="uploading";save();paintUpload(rec);
+ try{await fetch(CONFIG.GOOGLE_SHEET_URL,{method:"POST",mode:"no-cors",
+  headers:{"Content-Type":"text/plain;charset=utf-8"},
+  body:JSON.stringify(rec.payload)});
+  rec.uploaded=true;rec.uploadStatus="sent";}
+ catch(e){rec.uploadStatus="failed";}
+ save();paintUpload(rec);}
+function paintUpload(rec){const el=$("#uploadStatus");if(!el)return;
+ if(rec.uploadStatus==="sent")el.innerHTML="☁️ 成績已送出到 Google 試算表（全部總覽／英文）。";
+ else if(rec.uploadStatus==="failed")el.innerHTML=
+  `⚠️ 成績上傳失敗，已保存在本機。<button class="secondary" onclick="retryUpload()">重新上傳</button>`;
+ else el.textContent="⏳ 正在上傳成績到 Google 試算表…";}
+let lastRec=null;
+function retryUpload(){if(lastRec)upload(lastRec);
+ else toast("找不到要重新上傳的成績，請回首頁查看最近成績。");}
+function detailHtml(rec){return (rec.details||[]).map((d,i)=>{const q=QMAP[d.id];
+ if(!q)return"";return `<div class="card"><p><span class="badge">${esc(UMAP[q.unit].title)}</span>
+ <span class="badge">${esc(q.cat)}</span> ${d.firstCorrect?"✅":"❌"}
+ ${d.conf==="guess"?"（用猜的）":d.conf==="unsure"?"（不確定）":""}</p>
+ ${q.passage?`<div class="passage">${esc(q.passage)}</div>`:""}
+ <p><b>${i+1}. ${esc(q.q)}</b></p>
+ <p>你的答案：${d.sel===null?"未作答":"ABCD"[d.sel]+". "+esc(q.options[d.sel])}<br>
+ 正確答案：${"ABCD"[q.ans]}. ${esc(q.options[q.ans])}</p>
+ <div class="exp">${esc(q.exp)}${d.reason?`<br>你標的錯誤原因：${esc(d.reason)}`:""}</div></div>`;}).join("");}
+function showResult(rec){lastRec=rec;const pend=pendingConcepts();
+ $("#app").innerHTML=`<div class="card" style="text-align:center">
+  <h2>${esc(rec.title)}</h2><div class="big">${rec.score} 分</div>
+  <p>答對 ${rec.correct} / ${rec.total} 題・耗時 ${esc(rec.timeSpent)}</p>
+  <div class="stats">
+   <div class="stat"><b>${rec.newScore===null?"-":rec.newScore}</b>沒看過的新題</div>
+   <div class="stat"><b>${rec.seenScore===null?"-":rec.seenScore}</b>看過的題</div>
+   <div class="stat"><b>${rec.guessed}</b>猜對題數</div>
+   <div class="stat"><b>${rec.confWrong}</b>很確定卻答錯</div></div>
+  <p class="muted">新題和看過的題分數接近，才表示真的學會；差距大就是還在背答案。</p>
+  <p id="uploadStatus"></p>
+  ${pend.length?`<p>待複習概念（${pend.length}）：${esc(pend.slice(0,8).map(c=>c.label).join("、"))}${pend.length>8?"…":""}</p>`:"<p>目前沒有待複習概念。</p>"}
+  <div class="row" style="justify-content:center">
+   <button onclick="startReview()">做概念複習</button>
+   <button class="secondary" onclick="home()">回首頁</button></div></div>
+  ${analysisHtml(rec)}
+  <h2>逐題檢討（對答案）</h2>${detailHtml(rec)}`;
+ paintUpload(rec);window.scrollTo(0,0);}
+function showHistory(i){const rec=S.history[i];
+ if(!rec){toast("找不到這筆成績紀錄。");return home();}lastRec=rec;
+ $("#app").innerHTML=`<div class="card"><h2>${esc(rec.title)}</h2>
+ <p>${esc(rec.time)}・${rec.score} 分・答對 ${rec.correct}/${rec.total}・耗時 ${esc(rec.timeSpent)}</p>
+ <p>新題 ${rec.newScore===null||rec.newScore===undefined?"-":rec.newScore} 分・看過的題 ${rec.seenScore===null||rec.seenScore===undefined?"-":rec.seenScore} 分・猜對 ${rec.guessed} 題・很確定卻答錯 ${rec.confWrong} 題</p>
+ <p id="uploadStatus"></p>
+ <button class="secondary" onclick="home()">回首頁</button></div>
+ ${analysisHtml(rec)}
+ <h2>逐題檢討（對答案）</h2>${detailHtml(rec)}`;
+ paintUpload(rec);window.scrollTo(0,0);}
+
+/* ===== 弱點分析 / 家長報告 / 補強提示詞 ===== */
+const GUIDE={
+ "文法句型":{why:"規則只記得大概，主詞單複數、時態或問句語序一變就選錯。",steps:["先圈主詞，判斷單數還是複數、是什麼時態","把規則說成一句話（例：複數主詞用 are）","換一個主詞自己造一個新句子"],check:"換主詞、換情境的新句仍能選對並說出理由。"},
+ "單字詞彙":{why:"單字只認得中文意思，換個句子或近義選項就分不出來。",steps:["把單字放回一個完整句子裡讀","和最容易混的單字並排比較（拼字＋意思）","自己用這個單字造一個生活化的句子"],check:"在沒看過的新句子裡能判斷意思並正確使用。"},
+ "對話應答":{why:"只看單字猜，沒有抓問句在問什麼（人／地點／時間／能力）。",steps:["先圈疑問詞：Who／Where／When／What time","想想回答應該是人、地點還是時間","把問答連起來唸一遍檢查合不合理"],check:"換一組新對話，仍能依疑問詞選出合理回應。"},
+ "閱讀理解":{why:"憑印象選，沒有回文章找證據，或被相似的選項騙。",steps:["先看題目問什麼，再回文章圈關鍵句","每個選項都問：文章哪一句支持它？","找不到證據的選項先刪掉"],check:"新短文能指出支持答案的那一句。"},
+ "找錯修正":{why:"看得出怪怪的，但找不到錯在主詞、動詞還是語序。",steps:["逐步檢查：主詞→be動詞／助動詞→動詞形式→語序","把正確寫法寫在旁邊對照","記下這次錯誤類型，下次先檢查它"],check:"給一個新的錯誤句子，能指出錯誤並改對。"}
+};
+const guideOf=cat=>GUIDE[cat]||{why:"這個概念還不熟，需要換個問法驗證。",
+ steps:["先用自己的話說出概念","做一道換情境的變式題","隔天再驗證一次"],check:"新題答對且能說明理由。"};
+function groupStat(rows,keyFn,labelFn){
+ const m={};
+ for(const r of rows){const k=keyFn(r);
+  if(!m[k])m[k]={key:k,label:labelFn(r),unit:r.q.unit,cat:r.q.cat,total:0,correct:0,
+   wrong:0,guessed:0,unsure:0,confWrong:0,unanswered:0,evidence:[]};
+  const g=m[k];g.total++;
+  if(r.d.firstCorrect)g.correct++;else g.wrong++;
+  if(r.d.firstCorrect&&r.d.conf==="guess")g.guessed++;
+  if(r.d.firstCorrect&&r.d.conf==="unsure")g.unsure++;
+  if(!r.d.firstCorrect&&r.d.conf==="sure")g.confWrong++;
+  if(r.d.sel===null||r.d.sel===undefined)g.unanswered++;
+  if((r.d.sel!==null&&r.d.sel!==undefined)&&
+   (!r.d.firstCorrect||r.d.conf!=="sure"))g.evidence.push(r);}
+ return Object.values(m).map(g=>({...g,
+  acc:g.total?Math.round(g.correct/g.total*100):0,
+  priority:(g.wrong-g.unanswered)*3+g.confWrong*2+g.guessed*1.5+g.unsure*1}));
+}
+function analyze(rec){
+ const rows=(rec.details||[]).map((d,i)=>({d,i,q:QMAP[d.id]})).filter(r=>r.q);
+ const byCat=groupStat(rows,r=>r.q.cat,r=>r.q.cat)
+  .sort((a,b)=>a.acc-b.acc||b.priority-a.priority);
+ const byUnit=groupStat(rows,r=>r.q.unit,r=>UMAP[r.q.unit].title)
+  .sort((a,b)=>a.acc-b.acc||b.priority-a.priority);
+ const weakConcepts=groupStat(rows,r=>r.q.concept,r=>r.q.label)
+  .filter(g=>g.priority>0).sort((a,b)=>b.priority-a.priority);
+ const reasons={};let unanswered=0;
+ for(const r of rows){if(r.d.reason)reasons[r.d.reason]=(reasons[r.d.reason]||0)+1;
+  if(r.d.sel===null||r.d.sel===undefined)unanswered++;}
+ const gap=(rec.newScore!==null&&rec.newScore!==undefined&&
+  rec.seenScore!==null&&rec.seenScore!==undefined)?rec.seenScore-rec.newScore:null;
+ return{rows,byCat,byUnit,weakConcepts,reasons,unanswered,gap,
+  strengths:byCat.filter(g=>g.total>=2&&g.acc>=80),
+  weakCats:byCat.filter(g=>g.acc<80)};
+}
+function verdictOf(rec,a){
+ const parts=[];
+ if(rec.score>=90)parts.push("整體表現很好");
+ else if(rec.score>=75)parts.push("基礎大致穩定，但有明顯弱點要補");
+ else if(rec.score>=60)parts.push("及格邊緣，弱點集中，補強後進步空間大");
+ else parts.push("這回暴露的弱點較多，先抓最優先的概念補，不要盲目刷題");
+ if(a.gap!==null&&a.gap>=20)parts.push("看過的題明顯比新題高，仍有背答案的跡象，要以新題分數為準");
+ else if(a.gap!==null&&Math.abs(a.gap)<10)parts.push("新題與看過的題分數接近，比較像真的理解");
+ if(rec.guessed>0)parts.push(`有 ${rec.guessed} 題是猜對的，不能算會`);
+ if(rec.confWrong>0)parts.push(`有 ${rec.confWrong} 題「很確定卻答錯」，這是觀念錯誤，優先處理`);
+ if(a.unanswered>0)parts.push(`有 ${a.unanswered} 題未作答`);
+ return parts.join("；")+"。";
+}
+function statRows(list){return list.map(g=>`<tr><td>${esc(g.label)}</td>
+ <td>${g.correct}/${g.total}</td><td><b>${g.acc}%</b>
+ <div class="bar"><i style="width:${g.acc}%"></i></div></td>
+ <td>${g.wrong?`錯 ${g.wrong}`:""}${g.confWrong?`・確定卻錯 ${g.confWrong}`:""}
+ ${g.guessed?`・猜對 ${g.guessed}`:""}${g.unsure?`・不確定 ${g.unsure}`:""}</td></tr>`).join("");}
+function analysisHtml(rec){const a=analyze(rec);
+ const top=a.weakConcepts.slice(0,8);
+ let h=`<div class="card"><h2>🔍 學習弱點分析</h2>
+ <p>${esc(verdictOf(rec,a))}</p>
+ ${a.strengths.length?`<p>✅ 相對穩定的題型：${esc(a.strengths.map(g=>`${g.label}（${g.acc}%）`).join("、"))}</p>`:""}
+ ${Object.keys(a.reasons).length?`<p>她自標的錯誤原因：${esc(Object.entries(a.reasons).map(([k,v])=>`${k} ${v} 次`).join("、"))}</p>`:""}
+ <h3>依題型（弱到強）</h3><div class="tableWrap"><table><tr><th>題型</th><th>答對</th><th>正確率</th><th>訊號</th></tr>
+ ${statRows(a.byCat)}</table></div>
+ <h3>依課次（弱到強）</h3><div class="tableWrap"><table><tr><th>課次</th><th>答對</th><th>正確率</th><th>訊號</th></tr>
+ ${statRows(a.byUnit)}</table></div>
+ <p class="muted">樣本只有這回 ${rec.total} 題，正確率是方向參考；題數少的課次／題型不要過度解讀，累積幾回再看趨勢。</p></div>`;
+ h+=`<div class="card"><h2>🎯 不熟概念：後續引導與加強</h2>`;
+ if(!top.length)h+=`<p>這回沒有答錯、猜對或不確定的概念。下一步做 20 題遷移測驗，用全新題目確認是真的會。</p>`;
+ top.forEach((g,i)=>{const gd=guideOf(g.cat),ev=g.evidence[0];
+  h+=`<div class="weak"><p><span class="badge">優先 ${i+1}</span>
+   <b>${esc(g.label)}</b> <span class="muted">${esc(UMAP[g.unit].title)}・${esc(g.cat)}</span></p>
+   <p>${g.wrong?`錯 ${g.wrong} 題`:""}${g.confWrong?`・很確定卻錯 ${g.confWrong} 題（觀念錯誤）`:""}
+   ${g.guessed?`・猜對 ${g.guessed} 題`:""}${g.unsure?`・不確定答對 ${g.unsure} 題`:""}</p>
+   ${ev?`<div class="exp">關鍵解析：${esc(ev.q.exp)}</div>`:""}
+   <p><b>可能原因：</b>${esc(gd.why)}</p>
+   <ol>${gd.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>
+   <p><b>算學會的標準：</b>${esc(gd.check)}</p>
+   <div class="row"><button onclick="startConceptDrill('${g.key}')">加強這個概念</button>
+   <button class="secondary" onclick="startCatDrill('${g.cat}')">加強「${esc(g.cat)}」題型</button></div></div>`;});
+ const topNames=top.slice(0,3).map(g=>g.label).join("、")||"目前無弱點";
+ h+=`<h3>接下來這樣排</h3><ol>
+  <li><b>今天（約 20 分鐘）：</b>先補優先 1–3（${esc(topNames)}），每個概念先看解析、用自己的話說一遍，再按「加強這個概念」做變式題，不要重做原題。</li>
+  <li><b>明天（約 10 分鐘）：</b>做「概念複習（變式題）」，到期概念換問法再通過一次才算掌握。</li>
+  <li><b>3 天後：</b>做一次段考範圍複習或模擬測驗，檢查新題分數有沒有跟上。</li>
+  <li><b>考前：</b>只看仍未掌握的概念清單＋20 題遷移測驗；新題正確率 ≥85% 且猜對 ≤1 題，才算真的準備好。</li></ol>
+  ${top.length?`<button onclick="startWeakDrill()">⚡ 一鍵開始弱點加強練習（混合變式＋新題）</button>`:""}
+  </div>`;
+ h+=`<div class="card"><h2>👨‍👩‍👧 家長報告與快速補強提示詞</h2>
+ <p class="muted">把這回作答結果整理成給家長看的報告；也可以產生一段完整提示詞，
+ 複製到其他更強的模型，依弱點在短時間內做高效補強練習。</p>
+ <div class="row"><label>補強總時間
+  <select id="boostMinutes">
+   <option value="90">90 分鐘衝刺</option>
+   <option value="180" selected>3 小時（可分 2–3 次）</option>
+   <option value="360">6 小時（分 3 天）</option>
+   <option value="600">10 小時（分 7 天）</option>
+  </select></label>
+  <label>考試範圍
+  <select id="boostScope">
+   <option value="all" selected>翰林版國一上全冊（Starter Unit＋Unit 1–6）</option>
+   <option value="1">第一次段考範圍</option>
+   <option value="2">第二次段考範圍</option>
+   <option value="3">第三次段考範圍</option>
+   <option value="session">只補這回練習的範圍</option>
+  </select></label></div>
+ <div class="row" style="margin-top:12px">
+  <button onclick="genReport(true)">📋 複製家長報告</button>
+  <button class="secondary" onclick="genReport(false)">查看家長報告</button>
+  <button class="secondary" onclick="downloadReport()">下載家長報告</button></div>
+ <div class="row" style="margin-top:10px">
+  <button onclick="genPrompt(true)">🚀 複製完整補強提示詞</button>
+  <button class="secondary" onclick="genPrompt(false)">查看補強提示詞</button>
+  <button class="secondary" onclick="downloadPrompt()">下載補強提示詞</button></div>
+ <p id="copyStatus" class="muted"></p>
+ <textarea id="reportBox" rows="14" readonly placeholder="家長報告會出現在這裡，可直接複製貼給家人或老師。"></textarea>
+ <textarea id="promptBox" rows="14" readonly placeholder="完整補強提示詞會出現在這裡，複製後貼到其他模型即可開始練習。"></textarea>
+ </div>`;
+ return h;}
+function checkAllNow(){const run=S.session;
+ if(!run){toast("目前沒有進行中的練習，先從首頁開始一回吧。");return;}
+ const q=curQ(run),cur=run.cur;
+ if(cur.phase==="answer"&&cur.sel!==null&&cur.sel!==undefined&&
+  (!run.answers[q.id]||run.exam)){
+  run.answers[q.id]={sel:cur.sel,conf:cur.conf||"unsure",
+   firstCorrect:cur.sel===q.ans,attempts:(cur.attempts||0)+1};}
+ const answered=Object.keys(run.answers).length;
+ const un=run.qids.length-answered;
+ save();
+ confirmBox(`一鍵對答案：已作答 ${answered} / ${run.qids.length} 題`+
+  (un?`，未作答 ${un} 題將算錯`:"")+
+  `。結束本回並顯示弱點分析，確定嗎？`,
+  ()=>{if(S.session)finishRun();},"確定對答案");}
+function drillPool(concepts,cats,n){
+ const picked=[],seenId=new Set();
+ const addQ=q=>{if(q&&!seenId.has(q.id)&&picked.length<n){
+  picked.push(q);seenId.add(q.id);}};
+ for(const c of concepts)
+  QUESTIONS.filter(q=>q.variant&&q.concept===c).forEach(addQ);
+ for(const c of concepts)
+  pick(QUESTIONS.filter(q=>!q.variant&&q.concept===c),2).forEach(addQ);
+ for(const cat of cats)
+  pick(QUESTIONS.filter(q=>!q.variant&&q.cat===cat),4).forEach(addQ);
+ if(picked.length<n)
+  pick(QUESTIONS.filter(q=>!q.variant),n).forEach(addQ);
+ return shuffle(picked).slice(0,n);}
+function startConceptDrill(concept){
+ const q0=QUESTIONS.find(q=>q.concept===concept);
+ const qs=drillPool([concept],q0?[q0.cat]:[],8);
+ startRun("drill","弱點加強："+(q0?q0.label:concept),qs);}
+function startCatDrill(cat){
+ const qs=pick(QUESTIONS.filter(q=>!q.variant&&q.cat===cat),10);
+ startRun("drill","題型加強："+cat,qs);}
+function startWeakDrill(){if(!lastRec){toast("還沒有作答紀錄，先完成一回練習再來。");return;}
+ const a=analyze(lastRec);
+ const concepts=a.weakConcepts.slice(0,6).map(g=>g.key);
+ const cats=[...new Set(a.weakConcepts.slice(0,6).map(g=>g.cat))];
+ if(!concepts.length){toast("這回沒有弱點概念，先做遷移測驗用新題確認。");return;}
+ startRun("drill","弱點加強練習",drillPool(concepts,cats,15));}
+function scopeUnits(rec,scope){
+ if(scope==="session"){
+  const ids=[...new Set(rec.details.map(d=>QMAP[d.id])
+   .filter(Boolean).map(q=>q.unit))];
+  return UNITS.filter(u=>ids.includes(u.id));}
+ if(scope==="all")return UNITS;
+ return UNITS.filter(u=>u.exam===Number(scope));}
+function evidenceLines(a,max){
+ return a.weakConcepts.flatMap(g=>g.evidence).slice(0,max||25)
+  .map(r=>{const q=r.q,d=r.d;
+   return `- [${UMAP[q.unit].title}／${q.cat}／${q.label}] ${q.q}\n`+
+   `  她的答案：${d.sel===null||d.sel===undefined?"未作答":"ABCD"[d.sel]+". "+q.options[d.sel]}`+
+   `（信心：${{sure:"很確定",unsure:"不確定",guess:"用猜的"}[d.conf]||"未標"}）\n`+
+   `  正確答案：${"ABCD"[q.ans]}. ${q.options[q.ans]}；解析：${q.exp}`+
+   (d.reason?`\n  她自標錯誤原因：${d.reason}`:"");}).join("\n");}
+function statLines(list){
+ return list.map(g=>`- ${g.label}：${g.correct}/${g.total}（${g.acc}%）`+
+  `${g.confWrong?`，很確定卻錯 ${g.confWrong}`:""}`+
+  `${g.guessed?`，猜對 ${g.guessed}`:""}`+
+  `${g.unsure?`，不確定答對 ${g.unsure}`:""}`).join("\n");}
+function buildParentReport(rec){const a=analyze(rec);
+const top=a.weakConcepts.slice(0,8);
+const pend=pendingConcepts();
+return `家長報告：國一英文學習診斷（翰林版國一上）
+時間：${rec.time}｜練習：${rec.title}｜耗時：${rec.timeSpent}
+
+一、總覽
+- 總分：${rec.score} 分（答對 ${rec.correct}/${rec.total} 題）
+- 沒看過的新題：${rec.newScore===null||rec.newScore===undefined?"無":rec.newScore+" 分"}；看過的題：${rec.seenScore===null||rec.seenScore===undefined?"無":rec.seenScore+" 分"}
+- 猜對：${rec.guessed} 題；很確定卻答錯：${rec.confWrong} 題；未作答：${a.unanswered} 題
+- 判讀：${verdictOf(rec,a)}
+- 提醒：新題分數比總分更能代表真實程度；看過的題高、新題低，通常是背答案而非理解。
+
+二、相對穩定
+${a.strengths.length?a.strengths.map(g=>`- ${g.label}：${g.acc}%（${g.correct}/${g.total}）`).join("\n"):"- 這回尚無明顯穩定題型（或題數太少），先以補弱點為主。"}
+
+三、依題型表現（弱到強）
+${statLines(a.byCat)}
+
+四、依課次表現（弱到強）
+${statLines(a.byUnit)}
+
+五、最需要補強的不熟概念（依優先順序）
+${top.length?top.map((g,i)=>{const gd=guideOf(g.cat);
+return `${i+1}. ${g.label}（${UMAP[g.unit].title}・${g.cat}）`+
+`${g.wrong?`錯 ${g.wrong} 題`:""}${g.confWrong?`、很確定卻錯 ${g.confWrong} 題`:""}`+
+`${g.guessed?`、猜對 ${g.guessed} 題`:""}${g.unsure?`、不確定答對 ${g.unsure} 題`:""}\n`+
+` 可能原因：${gd.why}\n 補強方法：${gd.steps.join("；")}\n`+
+` 算學會的標準：${gd.check}`;}).join("\n"):"- 這回沒有不熟概念，下一步用全新的遷移測驗確認。"}
+${pend.length?`\n目前累計待複習概念共 ${pend.length} 個：${pend.slice(0,12).map(c=>c.label).join("、")}${pend.length>12?"…":""}`:""}
+
+六、錯題與不確定題證據（供家長／老師檢討）
+${evidenceLines(a,25)||"- 無"}
+
+七、建議的後續安排
+1. 今天約 20 分鐘：只補優先 1–3 的概念。先讓她用自己的話說出文法規則或單字用法，再做換情境的變式題；不要重做原題背答案。
+2. 明天約 10 分鐘：做網站的「概念複習（變式題）」，到期概念再通過一次才算掌握。
+3. 3 天後：做段考範圍複習或模擬測驗，重點看新題分數是否跟上。
+4. 考前：只複習仍未掌握的概念，並做 20 題全是新題的遷移測驗；新題 ≥85 分且猜對 ≤1 題，才算準備好。
+5. 家長陪伴方式：少問「答案是什麼」，多問「主詞是誰、動詞為什麼用這個形式」「換個主詞還成立嗎」；答錯先給提示，不直接公布答案。
+
+八、下一次檢查重點
+- 新題分數是否提升、與看過的題差距是否縮小
+- 猜對與「很確定卻答錯」是否減少
+- 本次優先概念在變式題與隔天驗證是否都通過
+
+（本報告由這回 ${rec.total} 題作答自動產生，題數少的課次／題型僅供方向參考，累積幾回後判讀更準。）`;}
+function buildBoostPrompt(rec,minutes,scope){const a=analyze(rec);
+const units=scopeUnits(rec,scope);
+const top=a.weakConcepts.slice(0,10);
+const plan={90:"單次 90 分鐘衝刺：診斷 10 分、弱點精補 45 分、混合限時演練 25 分、檢討與概念卡 10 分。",
+180:"共 3 小時，分 2–3 次：第一次診斷＋補最弱概念，第二次變式驗證＋混合演練，第三次全範圍限時模擬＋檢討；每次之間至少隔數小時。",
+360:"共 6 小時，分 3 天：Day1 診斷與精補、Day2 間隔複習與交錯練習、Day3 全範圍模擬與考前概念卡。",
+600:"共 10 小時，分 7 天：前 4 天依弱點精補與間隔複習，第 5 天混合演練，第 6 天全範圍模擬，第 7 天只看未掌握概念與輕量熱身。"}[minutes]
+||"依可用時間分配：診斷 10%、精補 50%、混合演練 30%、檢討 10%。";
+return `你是一位擅長國中會考／段考高效補強的英文科家教兼學習科學教練。請依下面的診斷資料，帶一位國一學生在極短時間內補強整個考試範圍的學習弱點，目標是取得高分，而且是真的理解、能遷移到沒看過的新題，不是背答案。
+
+## 學生與考試範圍
+- 年級／科目：國一英文，翰林版國一上
+- 本次要補強的範圍：${units.map(u=>u.title+(u.author?"（"+u.author+"）":"")).join("、")}
+- 可用總時間：約 ${minutes} 分鐘。時間分配原則：${plan}
+- 已知學習問題：她做錯題練習時容易死記答案，重考原題分數很高，但題型一變或換新考卷就明顯下滑。所以全程禁止用重考原題當作學會的證據。
+
+## 最近一次診斷結果
+- 練習：${rec.title}（${rec.time}，耗時 ${rec.timeSpent}）
+- 總分 ${rec.score} 分（答對 ${rec.correct}/${rec.total}）；新題 ${rec.newScore===null||rec.newScore===undefined?"無":rec.newScore+" 分"}；看過的題 ${rec.seenScore===null||rec.seenScore===undefined?"無":rec.seenScore+" 分"}；猜對 ${rec.guessed} 題；很確定卻答錯 ${rec.confWrong} 題；未作答 ${a.unanswered} 題
+- 整體判讀：${verdictOf(rec,a)}
+
+## 依題型表現（弱到強）
+${statLines(a.byCat)}
+
+## 依課次表現（弱到強）
+${statLines(a.byUnit)}
+
+## 最優先補強的不熟概念
+${top.length?top.map((g,i)=>`${i+1}. ${g.label}（${UMAP[g.unit].title}・${g.cat}）${g.wrong?`錯 ${g.wrong}`:""}${g.confWrong?`、確定卻錯 ${g.confWrong}`:""}${g.guessed?`、猜對 ${g.guessed}`:""}${g.unsure?`、不確定 ${g.unsure}`:""}`).join("\n"):"（這回無明顯弱點，請先用全新題目做全範圍診斷再決定重點。）"}
+
+## 錯題／猜對／不確定題證據
+${evidenceLines(a,25)||"（無）"}
+
+## 你的任務與教學規則
+1. 先排優先順序：依「出題頻率 × 弱點嚴重度 × 可快速得分」排序整個考試範圍，時間先給最優先概念；不要平均用力，也不要一開始就從第一章重講完整冊。
+2. 每個概念用固定循環：①先出 1 道沒看過的診斷題（換情境／換問法），等她作答並標信心（很確定／不確定／用猜的）；②答錯先給兩層提示，不直接公布答案；③用對比例子講清概念與易混淆點；④立刻出 2–3 道變式題驗證；⑤請她用自己的話說出判斷方法（費曼式複述）。說不出來就不算會。
+3. 題目全部要是新題或變式題，不得照抄上面證據中的原題來測她；可以引用原題檢討觀念，但驗證必須換情境、換句子或反過來問。
+4. 交錯練習：精補完 2–3 個概念後，把不同課次、不同題型混在一起出題，訓練她自己判斷題型，不要讓她靠章節提示作答。
+5. 錯誤分類：每題錯都要歸類（文法觀念錯誤／單字不熟／主詞或時態判斷錯誤／看錯題目／粗心／閱讀未找證據），並針對該類給對策；「很確定卻答錯」優先處理，猜對的一律視同未學會。
+6. 限時訓練：後段安排限時混合演練，模擬段考節奏；先求正確率，再壓時間。記錄每階段的新題正確率、猜對數、確定卻錯數。
+7. 掌握標準：某概念在新題／變式題答對、信心為「很確定」、且能說出理由，才算初步掌握；隔一段時間（或下一階段）再驗證一次仍通過，才算真正掌握。未達標就回到循環，不要跳過。
+8. 互動方式：一次只給一小組（3–5 題），等她回答後再檢討與出下一組；不要一次丟出全部題目和答案。答案與解析放在她作答之後。
+9. 若時間不足，砍掉已穩定的題型與低頻內容，保住最優先弱點＋全範圍限時演練＋考前概念卡。
+
+## 請依這個輸出結構進行
+- 第一步：先給我一張「補強作戰表」：優先概念排序、每個概念預計分鐘數、對應題型、掌握標準；總時間不超過 ${minutes} 分鐘。
+- 第二步：立刻開始第一組診斷題（3–5 題新題），附作答格式說明（選項＋信心），等她回答。
+- 之後每一階段結束，給階段小結：新題正確率、已掌握／未掌握概念、下一階段重點。
+- 全部結束時給：①預估落點與風險 ②一頁考前概念卡（只列未完全掌握的概念、判斷訣竅、易混淆對比）③給家長的簡短報告與考前一天的複習安排。
+
+現在請從「補強作戰表」開始，然後出第一組診斷題。`;}
+function copyText(text,okMsg){const st=$("#copyStatus");
+const done=()=>{if(st)st.textContent=okMsg;toast(okMsg);};
+if(navigator.clipboard&&navigator.clipboard.writeText)
+navigator.clipboard.writeText(text).then(done).catch(()=>fallbackCopy(text,done));
+else fallbackCopy(text,done);}
+function fallbackCopy(text,done){const ta=document.createElement("textarea");
+ta.value=text;ta.setAttribute("readonly","");
+ta.style.position="fixed";ta.style.opacity="0";
+document.body.appendChild(ta);ta.focus();ta.select();
+try{ta.setSelectionRange(0,text.length);}catch(e){}
+let ok=false;
+try{ok=document.execCommand("copy");}catch(e){}
+ta.remove();
+if(ok)done();
+else{const st=$("#copyStatus");
+const m="自動複製被瀏覽器擋下：內容已顯示在下方文字框，請長按全選手動複製。";
+if(st)st.textContent=m;toast(m);}}
+function downloadText(name,text){
+downloadBlob(name,new Blob([text],{type:"text/plain;charset=utf-8"}));
+toast("檔案已下載："+name);}
+function boostOpts(){const m=$("#boostMinutes"),s=$("#boostScope");
+return{minutes:m?Number(m.value):180,scope:s?s.value:"all"};}
+function genReport(copyIt){if(!lastRec){toast("還沒有作答紀錄，先完成一回練習再來。");return;}
+const t=buildParentReport(lastRec);const box=$("#reportBox");
+if(box)box.value=t;
+if(copyIt)copyText(t,"✅ 家長報告已複製，可直接貼給家人或老師。");
+else{toast("家長報告已產生，在下方文字框。");
+if(box&&box.scrollIntoView)box.scrollIntoView({behavior:"smooth",block:"center"});}}
+function genPrompt(copyIt){if(!lastRec){toast("還沒有作答紀錄，先完成一回練習再來。");return;}
+const o=boostOpts();
+const t=buildBoostPrompt(lastRec,o.minutes,o.scope);
+const box=$("#promptBox");if(box)box.value=t;
+if(copyIt)copyText(t,"✅ 完整補強提示詞已複製，貼到其他模型即可開始。");
+else{toast("完整補強提示詞已產生，在下方文字框。");
+if(box&&box.scrollIntoView)box.scrollIntoView({behavior:"smooth",block:"center"});}}
+function downloadReport(){if(!lastRec){toast("還沒有作答紀錄，先完成一回練習再來。");return;}genReport(false);
+downloadText("國一英文-家長報告.txt",buildParentReport(lastRec));}
+function downloadPrompt(){if(!lastRec){toast("還沒有作答紀錄，先完成一回練習再來。");return;}genPrompt(false);
+const o=boostOpts();
+downloadText("國一英文-快速補強提示詞.txt",
+buildBoostPrompt(lastRec,o.minutes,o.scope));}
+
+home();
+</script>
+</body>
+</html>

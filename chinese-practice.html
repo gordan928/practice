@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>國一國文考題練習網站（翰林版國一上）</title>
+<style>*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;background:#f6f3ec;color:#263238}
+header{background:linear-gradient(135deg,#175e63,#2a9d8f);color:#fff;padding:28px 18px}
+.wrap{max-width:960px;margin:0 auto;padding:0 16px}header h1{margin:0 0 6px;font-size:30px}header p{margin:0;opacity:.92}
+main{padding:20px 0 48px}.card{background:#fff;border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:12px 16px;background:#175e63;color:#fff;font-weight:700}
+button.secondary{background:#e8f0ee;color:#175e63}button.warn{background:#b3261e}button:disabled{opacity:.45;cursor:not-allowed}
+.mode{width:100%;text-align:left;background:#fff;color:#263238;border:2px solid #d8e6e2;padding:16px}
+.mode b{font-size:18px;color:#175e63}.mode span{display:block;font-weight:400;color:#607d8b;margin-top:4px}
+.unit{width:100%;text-align:left;background:#fff;color:#263238;border:1px solid #e0e7e4;padding:14px}
+.unit b{color:#175e63}.bar{height:8px;background:#e8f0ee;border-radius:99px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:#2a9d8f}
+.stats{display:flex;gap:12px;flex-wrap:wrap}.stat{flex:1;min-width:130px;background:#eef6f4;border-radius:12px;padding:14px;text-align:center}
+.stat b{font-size:26px;color:#175e63;display:block}.badge{display:inline-block;background:#fff3cd;color:#7a5b00;border-radius:99px;padding:3px 10px;font-size:13px;font-weight:700}
+.opt{display:block;width:100%;text-align:left;background:#fff;color:#263238;border:2px solid #d8e6e2;margin:10px 0;padding:14px;font-weight:500}
+.opt.sel{border-color:#175e63;background:#e8f0ee}.opt.right{border-color:#2e7d32;background:#e6f4ea}.opt.wrong{border-color:#b3261e;background:#fdecea}
+.passage{background:#fff8e1;border-left:5px solid #f2c94c;padding:14px;border-radius:8px;line-height:1.8}
+.hint{background:#fff3cd;padding:12px;border-radius:10px;margin:12px 0}.exp{background:#e6f4ea;padding:12px;border-radius:10px;margin:12px 0;line-height:1.7}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.muted{color:#607d8b}.big{font-size:44px;font-weight:800;color:#175e63}
+.conf button{background:#e8f0ee;color:#175e63}.conf button.sel{background:#175e63;color:#fff}
+table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #eee;text-align:left}
+details{margin:8px 0}summary{cursor:pointer;font-weight:700;color:#175e63}code{background:#eceff1;padding:2px 6px;border-radius:6px;word-break:break-all}
+@media(max-width:640px){header h1{font-size:24px}.big{font-size:36px}}
+
+.weak{border:1px solid #e0e7e4;border-left:5px solid #e76f51;border-radius:12px;padding:14px;margin:12px 0}
+.weak ol{line-height:1.8;margin:8px 0;padding-left:22px}
+textarea{width:100%;margin-top:12px;padding:12px;border:1px solid #cfd8dc;border-radius:12px;font:inherit;line-height:1.6;background:#fcfcf8}
+select{font:inherit;padding:10px;border-radius:10px;border:1px solid #cfd8dc;background:#fff}
+h3{color:#175e63}
+@media print{button,select{display:none}}
+/* 按鈕可按性修正：觸控目標、按下回饋、頁面內提示與確認框 */
+button{min-height:44px;touch-action:manipulation;-webkit-tap-highlight-color:rgba(23,94,99,.18)}
+button:active{transform:scale(.98);filter:brightness(1.12)}
+button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #f2c94c;outline-offset:2px}
+.btnlike{display:inline-flex;align-items:center;min-height:44px;border-radius:12px;padding:12px 16px;background:#e8f0ee;color:#175e63;font-weight:700;cursor:pointer;touch-action:manipulation}
+.btnlike:active{transform:scale(.98)}
+.fileHidden{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.needMsg{background:#fdecea;border:2px solid #b3261e;color:#7a1a14;border-radius:10px;padding:12px;margin:12px 0;font-weight:700;line-height:1.6}
+.flash{outline:3px solid #e76f51;outline-offset:4px;border-radius:12px;animation:flashPulse .5s ease-in-out 3}
+@keyframes flashPulse{50%{outline-color:#f2c94c}}
+.tableWrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tableWrap table{min-width:520px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);max-width:min(92vw,560px);background:#263238;color:#fff;padding:14px 18px;border-radius:12px;font-weight:700;line-height:1.5;box-shadow:0 6px 24px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:60;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#modal{display:none;position:fixed;inset:0;background:rgba(38,50,56,.55);z-index:70;padding:20px}
+#modal.show{display:flex;align-items:center;justify-content:center}
+.modalCard{background:#fff;border-radius:16px;padding:20px;max-width:480px;width:100%;box-shadow:0 10px 36px rgba(0,0,0,.3);line-height:1.7}
+.modalCard p{margin-top:0;font-weight:700}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>國一國文考題練習</h1>
+<p>翰林版國一上・逐課練習・變式複習・測理解不測記憶</p>
+</div></header>
+<main class="wrap" id="app"></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="modal" aria-hidden="true"></div>
+<script>
+const CONFIG={subject:"國文",GOOGLE_SHEET_URL:"https://script.google.com/macros/s/AKfycbzH5hx88Onv0XBbX9jNTB5swbhMSsg8ukk8F_dnTFMrdkVNz_drSIYOU9RbLSsfEXWK/exec"};
+const UNITS=[{"id": "u01", "title": "第一課〈夏夜〉", "author": "楊喚", "exam": 1}, {"id": "u02", "title": "第二課〈無心的錯誤〉", "author": "劉墉", "exam": 1}, {"id": "u03", "title": "第三課〈母親的教誨〉", "author": "胡適", "exam": 1}, {"id": "u04", "title": "語文常識（一）標點符號使用法", "author": "語文常識", "exam": 1}, {"id": "u05", "title": "第四課〈論語選〉", "author": "孔子弟子及再傳弟子", "exam": 2}, {"id": "u06", "title": "第五課〈背影〉", "author": "朱自清", "exam": 2}, {"id": "u07", "title": "第六課〈心囚〉", "author": "杏林子", "exam": 2}, {"id": "u08", "title": "語文常識（二）閱讀導航與資訊檢索", "author": "語文常識", "exam": 2}, {"id": "u09", "title": "第七課〈兒時記趣〉", "author": "沈復", "exam": 3}, {"id": "u10", "title": "第八課〈朋友相交〉", "author": "琹涵", "exam": 3}, {"id": "u11", "title": "第九課〈音樂家與職籃巨星〉", "author": "王溢嘉", "exam": 3}, {"id": "u12", "title": "第十課〈玫瑰淚〉", "author": "小說選讀", "exam": 3}];
+const QUESTIONS=[{"id": "u01-01", "unit": "u01", "cat": "字音", "concept": "u01-zy-晚霞", "label": "第一課〈夏夜〉字音「晚霞」", "q": "「晚霞」的正確讀音是？", "options": ["ㄒㄧ ㄒㄧˋ", "ㄌㄧㄤˊ ㄕㄨㄤˇ", "ㄨㄢˇ ㄒㄧㄚˊ", "ㄧㄠˊ ㄧˋ"], "ans": 2, "exp": "「晚霞」讀作ㄨㄢˇ ㄒㄧㄚˊ，意思是日落時天空的彩霞。", "hint1": "注意「晚霞」每個字的聲調。", "hint2": "正確讀音的第一個音節是「ㄨㄢˇ」。", "passage": null, "variant": false}, {"id": "u01-02", "unit": "u01", "cat": "字音", "concept": "u01-zy-涼爽", "label": "第一課〈夏夜〉字音「涼爽」", "q": "「涼爽」的正確讀音是？", "options": ["ㄐㄧㄥˋ ㄇㄧˋ", "ㄋㄧˊ ㄋㄢˊ", "ㄇㄥˊ ㄌㄨㄥˊ", "ㄌㄧㄤˊ ㄕㄨㄤˇ"], "ans": 3, "exp": "「涼爽」讀作ㄌㄧㄤˊ ㄕㄨㄤˇ，意思是涼快舒適。", "hint1": "注意「涼爽」每個字的聲調。", "hint2": "正確讀音的第一個音節是「ㄌㄧㄤˊ」。", "passage": null, "variant": false}, {"id": "u01-03", "unit": "u01", "cat": "字音", "concept": "u01-zy-朦朧", "label": "第一課〈夏夜〉字音「朦朧」", "q": "「朦朧」的正確讀音是？", "options": ["ㄇㄥˊ ㄌㄨㄥˊ", "ㄧㄠˊ ㄧˋ", "ㄒㄩㄢˋ ㄌㄧˋ", "ㄒㄧ ㄒㄧˋ"], "ans": 0, "exp": "「朦朧」讀作ㄇㄥˊ ㄌㄨㄥˊ，意思是不清楚、模糊。", "hint1": "注意「朦朧」每個字的聲調。", "hint2": "正確讀音的第一個音節是「ㄇㄥˊ」。", "passage": null, "variant": false}, {"id": "u01-04", "unit": "u01", "cat": "詞義", "concept": "u01-cy-靜謐", "label": "第一課〈夏夜〉詞義「靜謐」", "q": "「靜謐」的意思是？", "options": ["色彩鮮明美麗", "搖晃擺動", "低聲說話", "安靜"], "ans": 3, "exp": "「靜謐」讀作ㄐㄧㄥˋ ㄇㄧˋ，意思是安靜。", "hint1": "想想這個詞通常用在什麼情境。", "hint2": "「靜謐」和「安靜」有關。", "passage": null, "variant": false}, {"id": "u01-05", "unit": "u01", "cat": "詞義", "concept": "u01-cy-搖曳", "label": "第一課〈夏夜〉詞義「搖曳」", "q": "「搖曳」的意思是？", "options": ["低聲說話", "搖晃擺動", "色彩鮮明美麗", "安靜"], "ans": 1, "exp": "「搖曳」讀作ㄧㄠˊ ㄧˋ，意思是搖晃擺動。", "hint1": "想想這個詞通常用在什麼情境。", "hint2": "「搖曳」和「搖晃」有關。", "passage": null, "variant": false}, {"id": "u01-06", "unit": "u01", "cat": "詞義", "concept": "u01-cy-呢喃", "label": "第一課〈夏夜〉詞義「呢喃」", "q": "「呢喃」的意思是？", "options": ["搖晃擺動", "安靜", "低聲說話", "色彩鮮明美麗"], "ans": 2, "exp": "「呢喃」讀作ㄋㄧˊ ㄋㄢˊ，意思是低聲說話。", "hint1": "想想這個詞通常用在什麼情境。", "hint2": "「呢喃」和「低聲」有關。", "passage": null, "variant": false}, {"id": "u01-07", "unit": "u01", "cat": "詞義", "concept": "u01-cy-絢麗", "label": "第一課〈夏夜〉詞義「絢麗」", "q": "「絢麗」的意思是？", "options": ["色彩鮮明美麗", "安靜", "低聲說話", "搖晃擺動"], "ans": 0, "exp": "「絢麗」讀作ㄒㄩㄢˋ ㄌㄧˋ，意思是色彩鮮明美麗。", "hint1": "想想這個詞通常用在什麼情境。", "hint2": "「絢麗」和「色彩」有關。", "passage": null, "variant": false}, {"id": "u01-08", "unit": "u01", "cat": "詞義運用", "concept": "u01-yy-晚霞", "label": "第一課〈夏夜〉詞義「晚霞」", "q": "選出最適合填入空格的詞：傍晚天邊的＿把雲染成橘紅色。", "options": ["嬉戲", "晚霞", "朦朧", "涼爽"], "ans": 1, "exp": "「晚霞」意思是日落時天空的彩霞，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「日落時天空的彩霞」。", "passage": null, "variant": false}, {"id": "u01-09", "unit": "u01", "cat": "詞義運用", "concept": "u01-yy-涼爽", "label": "第一課〈夏夜〉詞義「涼爽」", "q": "選出最適合填入空格的詞：夏夜微風吹來，感覺十分＿。", "options": ["嬉戲", "靜謐", "朦朧", "涼爽"], "ans": 3, "exp": "「涼爽」意思是涼快舒適，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「涼快舒適」。", "passage": null, "variant": false}, {"id": "u01-10", "unit": "u01", "cat": "詞義運用", "concept": "u01-yy-朦朧", "label": "第一課〈夏夜〉詞義「朦朧」", "q": "選出最適合填入空格的詞：月光下，遠山顯得＿。", "options": ["嬉戲", "靜謐", "搖曳", "朦朧"], "ans": 3, "exp": "「朦朧」意思是不清楚、模糊，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「不清楚、模糊」。", "passage": null, "variant": false}, {"id": "u01-11", "unit": "u01", "cat": "詞義運用", "concept": "u01-yy-嬉戲", "label": "第一課〈夏夜〉詞義「嬉戲」", "q": "選出最適合填入空格的詞：孩子們在草地上＿追逐。", "options": ["靜謐", "嬉戲", "呢喃", "搖曳"], "ans": 1, "exp": "「嬉戲」意思是玩耍嬉鬧，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「玩耍嬉鬧」。", "passage": null, "variant": false}, {"id": "u01-12", "unit": "u01", "cat": "成語運用", "concept": "u01-idiom-夜深人靜", "label": "第一課〈夏夜〉成語「夜深人靜」", "q": "選出最適合填入空格的成語：＿時，街道上只剩路燈亮著。", "options": ["夜深人靜", "心曠神怡", "繁星點點", "栩栩如生"], "ans": 0, "exp": "「夜深人靜」意思是深夜裡人們都休息了，一片安靜。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「深夜裡人們都休息了，一片安靜」。", "passage": null, "variant": false}, {"id": "u01-13", "unit": "u01", "cat": "成語運用", "concept": "u01-idiom-繁星點點", "label": "第一課〈夏夜〉成語「繁星點點」", "q": "選出最適合填入空格的成語：夏夜抬頭，只見＿，美不勝收。", "options": ["夜深人靜", "栩栩如生", "繁星點點", "心曠神怡"], "ans": 2, "exp": "「繁星點點」意思是天上星星很多。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「天上星星很多」。", "passage": null, "variant": false}, {"id": "u01-14", "unit": "u01", "cat": "成語運用", "concept": "u01-idiom-心曠神怡", "label": "第一課〈夏夜〉成語「心曠神怡」", "q": "選出最適合填入空格的成語：站在山頂遠眺，令人＿。", "options": ["心曠神怡", "繁星點點", "夜深人靜", "栩栩如生"], "ans": 0, "exp": "「心曠神怡」意思是心情開闊舒暢。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「心情開闊舒暢」。", "passage": null, "variant": false}, {"id": "u01-15", "unit": "u01", "cat": "成語運用", "concept": "u01-idiom-栩栩如生", "label": "第一課〈夏夜〉成語「栩栩如生」", "q": "選出最適合填入空格的成語：他筆下的小鳥＿，彷彿要飛出來。", "options": ["夜深人靜", "栩栩如生", "繁星點點", "心曠神怡"], "ans": 1, "exp": "「栩栩如生」意思是形容生動逼真，像活的一樣。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「形容生動逼真，像活的一樣」。", "passage": null, "variant": false}, {"id": "u01-16", "unit": "u01", "cat": "修辭辨識", "concept": "u01-rhet-擬人", "label": "第一課〈夏夜〉修辭「擬人」", "q": "「月亮悄悄爬上山頭，探頭看著村莊。」主要運用了哪種修辭？", "options": ["映襯", "排比", "譬喻", "擬人"], "ans": 3, "exp": "把月亮當作人來寫，有爬、探頭的動作。", "hint1": "看句子把什麼寫成了什麼、有沒有重複或並列。", "hint2": "把月亮當作人來寫。", "passage": null, "variant": false}, {"id": "u01-17", "unit": "u01", "cat": "修辭辨識", "concept": "u01-rhet-譬喻", "label": "第一課〈夏夜〉修辭「譬喻」", "q": "「星星像寶石一樣在夜空閃亮。」主要運用了哪種修辭？", "options": ["映襯", "譬喻", "排比", "擬人"], "ans": 1, "exp": "用寶石比喻星星，有喻詞「像」。", "hint1": "看句子把什麼寫成了什麼、有沒有重複或並列。", "hint2": "用寶石比喻星星。", "passage": null, "variant": false}, {"id": "u01-18", "unit": "u01", "cat": "修辭辨識", "concept": "u01-rhet-排比", "label": "第一課〈夏夜〉修辭「排比」", "q": "「花開了，草綠了，鳥兒也叫了。」主要運用了哪種修辭？", "options": ["排比", "映襯", "擬人", "譬喻"], "ans": 0, "exp": "三個結構相似的短句並列。", "hint1": "看句子把什麼寫成了什麼、有沒有重複或並列。", "hint2": "三個結構相似的短句並列。。", "passage": null, "variant": false}, {"id": "u01-19", "unit": "u01", "cat": "文意與常識", "concept": "u01-fact-0", "label": "第一課〈夏夜〉文意常識", "q": "〈夏夜〉的作者是誰？", "options": ["劉墉", "胡適", "楊喚", "朱自清"], "ans": 2, "exp": "〈夏夜〉是楊喚的童詩。", "hint1": "回想這一課的作者、主旨或寫作手法。", "hint2": "〈夏夜〉是楊喚的童詩。", "passage": null, "variant": false}, {"id": "u01-20", "unit": "u01", "cat": "文意與常識", "concept": "u01-fact-1", "label": "第一課〈夏夜〉文意常識", "q": "童詩的特色是什麼？", "options": ["想像豐富、語言淺白", "格律嚴謹、必須押韻", "多用文言、艱深難懂", "只寫歷史事件"], "ans": 0, "exp": "童詩以兒童眼光出發，想像豐富、語言淺白。", "hint1": "回想這一課的作者、主旨或寫作手法。", "hint2": "童詩以兒童眼光出發，想像豐富、語言淺白。", "passage": null, "variant": false}, {"id": "u01-21", "unit": "u01", "cat": "文意與常識", "concept": "u01-fact-2", "label": "第一課〈夏夜〉文意常識", "q": "〈夏夜〉主要傳達什麼感受？", "options": ["對戰爭的恐懼", "離鄉的悲傷", "考試的壓力", "夏夜的寧靜美好與童真想像"], "ans": 3, "exp": "詩中描寫夏夜景物，充滿寧靜與想像。", "hint1": "回想這一課的作者、主旨或寫作手法。", "hint2": "詩中描寫夏夜景物，充滿寧靜與想像。", "passage": null, "variant": false}, {"id": "u01-22", "unit": "u01", "cat": "閱讀理解", "concept": "u01-reading", "label": "第一課〈夏夜〉閱讀理解", "q": "文中螢火蟲被比作什麼？", "options": ["天上的星星", "吹散暑氣的風", "提著小燈籠散步的人", "池塘裡的青蛙"], "ans": 2, "exp": "「像有人提著小燈籠」是譬喻。", "hint1": "回到短文找關鍵句，不要只憑印象。", "hint2": "「像有人提著小燈籠」是譬喻。", "passage": "小安搬到鄉下後，第一次在夏夜躺在院子的竹椅上。螢火蟲一閃一閃，像有人提著小燈籠在草叢裡散步；青蛙在池塘邊合唱，涼風把白天的暑氣慢慢吹散。她閉上眼睛，覺得整個夜晚都在輕聲說故事。", "variant": false}, {"id": "u01-23", "unit": "u01", "cat": "閱讀理解", "concept": "u01-reading", "label": "第一課〈夏夜〉閱讀理解", "q": "小安的心情如何？", "options": ["無聊想睡", "放鬆而享受", "生氣煩躁", "害怕不安"], "ans": 1, "exp": "她覺得夜晚在說故事，心情放鬆享受。", "hint1": "回到短文找關鍵句，不要只憑印象。", "hint2": "她覺得夜晚在說故事，心情放鬆享受。", "passage": "小安搬到鄉下後，第一次在夏夜躺在院子的竹椅上。螢火蟲一閃一閃，像有人提著小燈籠在草叢裡散步；青蛙在池塘邊合唱，涼風把白天的暑氣慢慢吹散。她閉上眼睛，覺得整個夜晚都在輕聲說故事。", "variant": false}, {"id": "u01-24", "unit": "u01", "cat": "閱讀理解", "concept": "u01-reading", "label": "第一課〈夏夜〉閱讀理解", "q": "哪個感官描寫沒有出現在文中？", "options": ["視覺", "味覺", "觸覺", "聽覺"], "ans": 1, "exp": "文中有看、聽、涼風觸感，沒有味覺。", "hint1": "回到短文找關鍵句，不要只憑印象。", "hint2": "文中有看、聽、涼風觸感，沒有味覺。", "passage": "小安搬到鄉下後，第一次在夏夜躺在院子的竹椅上。螢火蟲一閃一閃，像有人提著小燈籠在草叢裡散步；青蛙在池塘邊合唱，涼風把白天的暑氣慢慢吹散。她閉上眼睛，覺得整個夜晚都在輕聲說故事。", "variant": false}, {"id": "u01-25", "unit": "u01", "cat": "閱讀理解", "concept": "u01-reading", "label": "第一課〈夏夜〉閱讀理解", "q": "這段文字最適合的標題是？", "options": ["搬家的煩惱", "池塘的青蛙", "鄉下的夏夜", "白天的暑氣"], "ans": 2, "exp": "全文圍繞鄉下夏夜的感受。", "hint1": "回到短文找關鍵句，不要只憑印象。", "hint2": "全文圍繞鄉下夏夜的感受。", "passage": "小安搬到鄉下後，第一次在夏夜躺在院子的竹椅上。螢火蟲一閃一閃，像有人提著小燈籠在草叢裡散步；青蛙在池塘邊合唱，涼風把白天的暑氣慢慢吹散。她閉上眼睛，覺得整個夜晚都在輕聲說故事。", "variant": false}, {"id": "u01-26", "unit": "u01", "cat": "詞義運用", "concept": "u01-yy-晚霞", "label": "第一課〈夏夜〉詞義「晚霞」", "q": "（換個情境）選出最適合填入空格的詞：入夜後，山邊的＿漸漸散去，天色暗了下來。", "options": ["涼爽", "晚霞", "朦朧", "嬉戲"], "ans": 1, "exp": "「晚霞」意思是日落時天空的彩霞，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「日落時天空的彩霞」。", "passage": null, "variant": true}, {"id": "u01-27", "unit": "u01", "cat": "成語運用", "concept": "u01-idiom-夜深人靜", "label": "第一課〈夏夜〉成語「夜深人靜」", "q": "（換個情境）選出最適合填入空格的成語：朋友在深夜的圖書館外等他，四周＿，連腳步聲都聽得清楚。", "options": ["繁星點點", "心曠神怡", "栩栩如生", "夜深人靜"], "ans": 3, "exp": "「夜深人靜」意思是深夜裡人們都休息了，一片安靜。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「深夜裡人們都休息了，一片安靜」。", "passage": null, "variant": true}, {"id": "u01-28", "unit": "u01", "cat": "修辭辨識", "concept": "u01-rhet-擬人", "label": "第一課〈夏夜〉修辭「擬人」", "q": "（換個句子）「風兒踮著腳尖，輕輕走過窗邊。」主要運用了哪種修辭？", "options": ["擬人", "譬喻", "排比", "映襯"], "ans": 0, "exp": "這句運用了擬人。", "hint1": "看句子把什麼寫成了什麼、有沒有重複或並列。", "hint2": "關鍵在「擬人」的特徵。", "passage": null, "variant": true}, {"id": "u01-29", "unit": "u01", "cat": "文意與常識", "concept": "u01-fact-2", "label": "第一課〈夏夜〉文意常識", "q": "（換個問法）讀一首描寫月亮會微笑、星星會眨眼的詩，這種寫法主要運用了什麼？", "options": ["擬人與想像", "嚴謹的格律", "議論說理", "歷史考證"], "ans": 0, "exp": "正確答案是「擬人與想像」，這是本課的主旨應用。", "hint1": "想想這一課想告訴我們什麼道理。", "hint2": "和「擬人與想」有關。", "passage": null, "variant": true}, {"id": "u01-30", "unit": "u01", "cat": "詞義", "concept": "u01-cy-靜謐", "label": "第一課〈夏夜〉詞義「靜謐」", "q": "（反過來問）意思是「安靜」的詞是哪一個？", "options": ["靜謐", "呢喃", "絢麗", "搖曳"], "ans": 0, "exp": "「靜謐」讀作ㄐㄧㄥˋ ㄇㄧˋ，意思是安靜。", "hint1": "想想每個詞的意思。", "hint2": "正確的詞讀作ㄐㄧㄥˋ ㄇㄧˋ。", "passage": null, "variant": true}, {"id": "u02-01", "unit": "u02", "cat": "字音", "concept": "u02-zy-謹慎", "label": "第二課〈無心的錯誤〉字音「謹慎」", "q": "「謹慎」的正確讀音是？", "options": ["ㄐㄧㄣˇ ㄕㄣˋ", "ㄨˊ ㄒㄧㄣ", "ㄔㄤˇ ㄏㄜˊ", "ㄇㄠˋ ㄈㄢˋ"], "ans": 0, "exp": "「謹慎」讀作ㄐㄧㄣˇ ㄕㄣˋ，意思是小心注意，不輕率。", "hint1": "注意「謹慎」每個字的聲調。", "hint2": "正確讀音的第一個音節是「ㄐㄧㄣˇ」。", "passage": null, "variant": false}, {"id": "u02-02", "unit": "u02", "cat": "字音", "concept": "u02-zy-無心", "label": "第二課〈無心的錯誤〉字音「無心」", "q": "「無心」的正確讀音是？", "options": ["ㄨˊ ㄒㄧㄣ", "ㄐㄧˋ ㄏㄨㄟˋ", "ㄏㄡˋ ㄍㄨㄛˇ", "ㄧㄢˊ ㄒㄧㄥˊ"], "ans": 0, "exp": "「無心」讀作ㄨˊ ㄒㄧㄣ，意思是不是故意。", "hint1": "注意「無心」每個字的聲調。", "hint2": "正確讀音的第一個音節是「ㄨˊ」。", "passage": null, "variant": false}, {"id": "u02-03", "unit": "u02", "cat": "字音", "concept": "u02-zy-後果", "label": "第二課〈無心的錯誤〉字音「後果」", "q": "「後果」的正確讀音是？", "options": ["ㄔㄤˇ ㄏㄜˊ", "ㄐㄧㄥˇ ㄊㄧˋ", "ㄏㄡˋ ㄍㄨㄛˇ", "ㄇㄠˋ ㄈㄢˋ"], "ans": 2, "exp": "「後果」讀作ㄏㄡˋ ㄍㄨㄛˇ，意思是事情造成的結果。", "hint1": "注意「後果」每個字的聲調。", "hint2": "正確讀音的第一個音節是「ㄏㄡˋ」。", "passage": null, "variant": false}, {"id": "u02-04", "unit": "u02", "cat": "詞義", "concept": "u02-cy-忌諱", "label": "第二課〈無心的錯誤〉詞義「忌諱」", "q": "「忌諱」的意思是？", "options": ["特定的時間、地點與情境", "因風俗或禮節而避免的事", "提醒自己小心防範", "說話與行為"], "ans": 1, "exp": "「忌諱」讀作ㄐㄧˋ ㄏㄨㄟˋ，意思是因風俗或禮節而避免的事。", "hint1": "想想這個詞通常用在什麼情境。", "hint2": "「忌諱」和「因風」有關。", "passage": null, "variant": false}, {"id": "u02-05", "unit": "u02", "cat": "詞義", "concept": "u02-cy-場合", "label": "第二課〈無心的錯誤〉詞義「場合」", "q": "「場合」的意思是？", "options": ["因風俗或禮節而避免的事", "提醒自己小心防範", "說話與行為", "特定的時間、地點與情境"], "ans": 3, "exp": "「場合」讀作ㄔㄤˇ ㄏㄜˊ，意思是特定的時間、地點與情境。", "hint1": "想想這個詞通常用在什麼情境。", "hint2": "「場合」和「特定」有關。", "passage": null, "variant": false}, {"id": "u02-06", "unit": "u02", "cat": "詞義", "concept": "u02-cy-言行", "label": "第二課〈無心的錯誤〉詞義「言行」", "q": "「言行」的意思是？", "options": ["說話與行為", "提醒自己小心防範", "特定的時間、地點與情境", "因風俗或禮節而避免的事"], "ans": 0, "exp": "「言行」讀作ㄧㄢˊ ㄒㄧㄥˊ，意思是說話與行為。", "hint1": "想想這個詞通常用在什麼情境。", "hint2": "「言行」和「說話」有關。", "passage": null, "variant": false}, {"id": "u02-07", "unit": "u02", "cat": "詞義", "concept": "u02-cy-警惕", "label": "第二課〈無心的錯誤〉詞義「警惕」", "q": "「警惕」的意思是？", "options": ["因風俗或禮節而避免的事", "提醒自己小心防範", "說話與行為", "特定的時間、地點與情境"], "ans": 1, "exp": "「警惕」讀作ㄐㄧㄥˇ ㄊㄧˋ，意思是提醒自己小心防範。", "hint1": "想想這個詞通常用在什麼情境。", "hint2": "「警惕」和「提醒」有關。", "passage": null, "variant": false}, {"id": "u02-08", "unit": "u02", "cat": "詞義運用", "concept": "u02-yy-謹慎", "label": "第二課〈無心的錯誤〉詞義「謹慎」", "q": "選出最適合填入空格的詞：說話做事要＿，才不會出錯。", "options": ["後果", "冒犯", "謹慎", "無心"], "ans": 2, "exp": "「謹慎」意思是小心注意，不輕率，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「小心注意，不輕率」。", "passage": null, "variant": false}, {"id": "u02-09", "unit": "u02", "cat": "詞義運用", "concept": "u02-yy-無心", "label": "第二課〈無心的錯誤〉詞義「無心」", "q": "選出最適合填入空格的詞：他＿的一句話，卻讓朋友很難過。", "options": ["冒犯", "忌諱", "無心", "後果"], "ans": 2, "exp": "「無心」意思是不是故意，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「不是故意」。", "passage": null, "variant": false}, {"id": "u02-10", "unit": "u02", "cat": "詞義運用", "concept": "u02-yy-後果", "label": "第二課〈無心的錯誤〉詞義「後果」", "q": "選出最適合填入空格的詞：做決定前要先想清楚＿。", "options": ["冒犯", "場合", "後果", "忌諱"], "ans": 2, "exp": "「後果」意思是事情造成的結果，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「事情造成的結果」。", "passage": null, "variant": false}, {"id": "u02-11", "unit": "u02", "cat": "詞義運用", "concept": "u02-yy-冒犯", "label": "第二課〈無心的錯誤〉詞義「冒犯」", "q": "選出最適合填入空格的詞：不了解對方習俗，可能無意間＿別人。", "options": ["言行", "冒犯", "場合", "忌諱"], "ans": 1, "exp": "「冒犯」意思是言語行為觸怒別人，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「言語行為觸怒別人」。", "passage": null, "variant": false}, {"id": "u02-12", "unit": "u02", "cat": "成語運用", "concept": "u02-idiom-謹言慎行", "label": "第二課〈無心的錯誤〉成語「謹言慎行」", "q": "選出最適合填入空格的成語：在陌生環境裡更要＿。", "options": ["謹言慎行", "禍從口出", "言者無心，聽者有意", "三思而後行"], "ans": 0, "exp": "「謹言慎行」意思是說話小心、做事謹慎。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「說話小心、做事謹慎」。", "passage": null, "variant": false}, {"id": "u02-13", "unit": "u02", "cat": "成語運用", "concept": "u02-idiom-禍從口出", "label": "第二課〈無心的錯誤〉成語「禍從口出」", "q": "選出最適合填入空格的成語：他因一句玩笑惹出麻煩，真是＿。", "options": ["禍從口出", "言者無心，聽者有意", "謹言慎行", "三思而後行"], "ans": 0, "exp": "「禍從口出」意思是災禍常因說話不慎而引起。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「災禍常因說話不慎而引起」。", "passage": null, "variant": false}, {"id": "u02-14", "unit": "u02", "cat": "成語運用", "concept": "u02-idiom-三思而後行", "label": "第二課〈無心的錯誤〉成語「三思而後行」", "q": "選出最適合填入空格的成語：重要決定要＿，不要衝動。", "options": ["三思而後行", "言者無心，聽者有意", "謹言慎行", "禍從口出"], "ans": 0, "exp": "「三思而後行」意思是做事前再三考慮。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「做事前再三考慮」。", "passage": null, "variant": false}, {"id": "u02-15", "unit": "u02", "cat": "成語運用", "concept": "u02-idiom-言者無心，聽者有意", "label": "第二課〈無心的錯誤〉成語「言者無心，聽者有意」", "q": "選出最適合填入空格的成語：一句玩笑造成誤會，正是＿。", "options": ["言者無心，聽者有意", "謹言慎行", "禍從口出", "三思而後行"], "ans": 0, "exp": "「言者無心，聽者有意」意思是說話的人沒別的意思，聽的人卻放在心上。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「說話的人沒別的意思，聽的人卻放在心上」。", "passage": null, "variant": false}, {"id": "u02-16", "unit": "u02", "cat": "修辭辨識", "concept": "u02-rhet-譬喻", "label": "第二課〈無心的錯誤〉修辭「譬喻」", "q": "「一句傷人的話像一把刀，刺進心裡。」主要運用了哪種修辭？", "options": ["映襯", "擬人", "譬喻", "排比"], "ans": 2, "exp": "用刀比喻傷人的話。", "hint1": "看句子把什麼寫成了什麼、有沒有重複或並列。", "hint2": "用刀比喻傷人的話。。", "passage": null, "variant": false}, {"id": "u02-17", "unit": "u02", "cat": "修辭辨識", "concept": "u02-rhet-類疊", "label": "第二課〈無心的錯誤〉修辭「類疊」", "q": "「他提醒了又提醒，深怕我們忘記。」主要運用了哪種修辭？", "options": ["擬人", "類疊", "排比", "譬喻"], "ans": 1, "exp": "「提醒」重複出現，強調叮嚀。", "hint1": "看句子把什麼寫成了什麼、有沒有重複或並列。", "hint2": "「提醒」重複出現。", "passage": null, "variant": false}, {"id": "u02-18", "unit": "u02", "cat": "修辭辨識", "concept": "u02-rhet-排比", "label": "第二課〈無心的錯誤〉修辭「排比」", "q": "「說話要想，送禮要想，做事也要想。」主要運用了哪種修辭？", "options": ["排比", "映襯", "譬喻", "擬人"], "ans": 0, "exp": "三個相似結構並列。", "hint1": "看句子把什麼寫成了什麼、有沒有重複或並列。", "hint2": "三個相似結構並列。。", "passage": null, "variant": false}, {"id": "u02-19", "unit": "u02", "cat": "文意與常識", "concept": "u02-fact-0", "label": "第二課〈無心的錯誤〉文意常識", "q": "〈無心的錯誤〉的作者是誰？", "options": ["杏林子", "楊喚", "劉墉", "沈復"], "ans": 2, "exp": "作者是劉墉。", "hint1": "回想這一課的作者、主旨或寫作手法。", "hint2": "作者是劉墉。", "passage": null, "variant": false}, {"id": "u02-20", "unit": "u02", "cat": "文意與常識", "concept": "u02-fact-1", "label": "第二課〈無心的錯誤〉文意常識", "q": "本文主要用什麼方式說明道理？", "options": ["統計數據", "藉生活事例說明", "虛構神話", "引用古詩"], "ans": 1, "exp": "作者藉生活事例來說明道理。", "hint1": "回想這一課的作者、主旨或寫作手法。", "hint2": "作者藉生活事例來說明道理。", "passage": null, "variant": false}, {"id": "u02-21", "unit": "u02", "cat": "文意與常識", "concept": "u02-fact-2", "label": "第二課〈無心的錯誤〉文意常識", "q": "本文的主旨是什麼？", "options": ["勇敢冒險不怕犯錯", "說話越直接越好", "謹言慎行，尊重不同文化", "送禮越貴越有誠意"], "ans": 2, "exp": "無心之失也可能造成傷害，要謹言慎行並尊重文化差異。", "hint1": "回想這一課的作者、主旨或寫作手法。", "hint2": "無心之失也可能造成傷害，要謹言慎行並尊重文化差異。", "passage": null, "variant": false}, {"id": "u02-22", "unit": "u02", "cat": "閱讀理解", "concept": "u02-reading", "label": "第二課〈無心的錯誤〉閱讀理解", "q": "小傑的玩笑造成什麼結果？", "options": ["生日會提前結束", "蛋糕被換成大的", "同學難過，氣氛尷尬", "大家笑得更開心"], "ans": 2, "exp": "同學紅著眼眶，氣氛安靜尷尬。", "hint1": "回到短文找關鍵句，不要只憑印象。", "hint2": "同學紅著眼眶，氣氛安靜尷尬。", "passage": "小傑在同學的生日會上開玩笑說：「你家的蛋糕小得像餅乾！」大家安靜下來，同學紅著眼眶。小傑這才發現，玩笑說出口前，要先想想對方的感受。回家後，他傳訊息道歉，也提醒自己：好笑的話，不一定適合每個場合。", "variant": false}, {"id": "u02-23", "unit": "u02", "cat": "閱讀理解", "concept": "u02-reading", "label": "第二課〈無心的錯誤〉閱讀理解", "q": "小傑學到的教訓是什麼？", "options": ["不要參加生日會", "蛋糕要買大一點", "玩笑要說得更大聲", "說話前要考慮對方感受與場合"], "ans": 3, "exp": "他體會到說話要顧及感受與場合。", "hint1": "回到短文找關鍵句，不要只憑印象。", "hint2": "他體會到說話要顧及感受與場合。", "passage": "小傑在同學的生日會上開玩笑說：「你家的蛋糕小得像餅乾！」大家安靜下來，同學紅著眼眶。小傑這才發現，玩笑說出口前，要先想想對方的感受。回家後，他傳訊息道歉，也提醒自己：好笑的話，不一定適合每個場合。", "variant": false}, {"id": "u02-24", "unit": "u02", "cat": "閱讀理解", "concept": "u02-reading", "label": "第二課〈無心的錯誤〉閱讀理解", "q": "小傑道歉的行為顯示他如何？", "options": ["願意反省並彌補", "想再開一次玩笑", "覺得自己沒錯", "想逃避責任"], "ans": 0, "exp": "傳訊息道歉是反省與彌補。", "hint1": "回到短文找關鍵句，不要只憑印象。", "hint2": "傳訊息道歉是反省與彌補。", "passage": "小傑在同學的生日會上開玩笑說：「你家的蛋糕小得像餅乾！」大家安靜下來，同學紅著眼眶。小傑這才發現，玩笑說出口前，要先想想對方的感受。回家後，他傳訊息道歉，也提醒自己：好笑的話，不一定適合每個場合。", "variant": false}, {"id": "u02-25", "unit": "u02", "cat": "閱讀理解", "concept": "u02-reading", "label": "第二課〈無心的錯誤〉閱讀理解", "q": "這段文字的主旨與哪一課最接近？", "options": ["〈無心的錯誤〉", "〈背影〉", "〈夏夜〉", "〈兒時記趣〉"], "ans": 0, "exp": "都在談無心之言的傷害與謹言慎行。", "hint1": "回到短文找關鍵句，不要只憑印象。", "hint2": "都在談無心之言的傷害與謹言慎行。", "passage": "小傑在同學的生日會上開玩笑說：「你家的蛋糕小得像餅乾！」大家安靜下來，同學紅著眼眶。小傑這才發現，玩笑說出口前，要先想想對方的感受。回家後，他傳訊息道歉，也提醒自己：好笑的話，不一定適合每個場合。", "variant": false}, {"id": "u02-26", "unit": "u02", "cat": "詞義運用", "concept": "u02-yy-謹慎", "label": "第二課〈無心的錯誤〉詞義「謹慎」", "q": "（換個情境）選出最適合填入空格的詞：考試時＿作答，檢查兩遍再交卷。", "options": ["冒犯", "後果", "無心", "謹慎"], "ans": 3, "exp": "「謹慎」意思是小心注意，不輕率，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「小心注意，不輕率」。", "passage": null, "variant": true}, {"id": "u02-27", "unit": "u02", "cat": "成語運用", "concept": "u02-idiom-謹言慎行", "label": "第二課〈無心的錯誤〉成語「謹言慎行」", "q": "（換個情境）選出最適合填入空格的成語：在正式場合說話做事都要＿，才不會出錯。", "options": ["三思而後行", "謹言慎行", "言者無心，聽者有意", "禍從口出"], "ans": 1, "exp": "「謹言慎行」意思是說話小心、做事謹慎。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「說話小心、做事謹慎」。", "passage": null, "variant": true}, {"id": "u02-28", "unit": "u02", "cat": "修辭辨識", "concept": "u02-rhet-譬喻", "label": "第二課〈無心的錯誤〉修辭「譬喻」", "q": "（換個句子）「謹慎像一道防線，擋住許多錯誤。」主要運用了哪種修辭？", "options": ["譬喻", "映襯", "擬人", "排比"], "ans": 0, "exp": "這句運用了譬喻。", "hint1": "看句子把什麼寫成了什麼、有沒有重複或並列。", "hint2": "關鍵在「譬喻」的特徵。", "passage": null, "variant": true}, {"id": "u02-29", "unit": "u02", "cat": "文意與常識", "concept": "u02-fact-2", "label": "第二課〈無心的錯誤〉文意常識", "q": "（換個問法）到國外作客前先查當地禮俗，這種做法符合本文哪個道理？", "options": ["入境隨俗就是隨便", "禮物越貴越好", "尊重文化差異，謹言慎行", "不用在意別人的感受"], "ans": 2, "exp": "正確答案是「尊重文化差異，謹言慎行」，這是本課的主旨應用。", "hint1": "想想這一課想告訴我們什麼道理。", "hint2": "和「尊重文化」有關。", "passage": null, "variant": true}, {"id": "u02-30", "unit": "u02", "cat": "詞義", "concept": "u02-cy-忌諱", "label": "第二課〈無心的錯誤〉詞義「忌諱」", "q": "（反過來問）意思是「因風俗或禮節而避免的事」的詞是哪一個？", "options": ["忌諱", "場合", "言行", "警惕"], "ans": 0, "exp": "「忌諱」讀作ㄐㄧˋ ㄏㄨㄟˋ，意思是因風俗或禮節而避免的事。", "hint1": "想想每個詞的意思。", "hint2": "正確的詞讀作ㄐㄧˋ ㄏㄨㄟˋ。", "passage": null, "variant": true}, {"id": "u03-01", "unit": "u03", "cat": "字音", "concept": "u03-zy-教誨", "label": "第三課〈母親的教誨〉字音「教誨」", "q": "「教誨」的正確讀音是？", "options": ["ㄐㄧㄠˋ ㄏㄨㄟˋ", "ㄗㄜˊ ㄅㄟˋ", "ㄧㄢˊ ㄌㄧˋ", "ㄅㄤˇ ㄧㄤˋ"], "ans": 0, "exp": "「教誨」讀作ㄐㄧㄠˋ ㄏㄨㄟˋ，意思是教導訓誨。", "hint1": "注意「教誨」每個字的聲調。", "hint2": "正確讀音的第一個音節是「ㄐㄧㄠˋ」。", "passage": null, "variant": false}, {"id": "u03-02", "unit": "u03", "cat": "字音", "concept": "u03-zy-嚴厲", "label": "第三課〈母親的教誨〉字音「嚴厲」", "q": "「嚴厲」的正確讀音是？", "options": ["ㄧㄢˊ ㄌㄧˋ", "ㄆㄧㄣˇ ㄉㄜˊ", "ㄎㄨㄢ ㄕㄨˋ", "ㄊㄧˇ ㄌㄧㄤˋ"], "ans": 0, "exp": "「嚴厲」讀作ㄧㄢˊ ㄌㄧˋ，意思是嚴格不寬容。", "hint1": "注意「嚴厲」每個字的聲調。", "hint2": "正確讀音的第一個音節是「ㄧㄢˊ」。", "passage": null, "variant": false}, {"id": "u03-03", "unit": "u03", "cat": "字音", "concept": "u03-zy-寬恕", "label": "第三課〈母親的教誨〉字音「寬恕」", "q": "「寬恕」的正確讀音是？", "options": ["ㄎㄨㄢ ㄕㄨˋ", "ㄔㄥˊ ㄐㄧㄝˋ", "ㄗㄜˊ ㄅㄟˋ", "ㄅㄤˇ ㄧㄤˋ"], "ans": 0, "exp": "「寬恕」讀作ㄎㄨㄢ ㄕㄨˋ，意思是寬容饒恕。", "hint1": "注意「寬恕」每個字的聲調。", "hint2": "正確讀音的第一個音節是「ㄎㄨㄢ」。", "passage": null, "variant": false}, {"id": "u03-04", "unit": "u03", "cat": "詞義", "concept": "u03-cy-體諒", "label": "第三課〈母親的教誨〉詞義「體諒」", "q": "「體諒」的意思是？", "options": ["設身處地為人著想", "值得學習效法的人或事", "品行道德", "處罰以警戒"], "ans": 0, "exp": "「體諒」讀作ㄊㄧˇ ㄌㄧㄤˋ，意思是設身處地為人著想。", "hint1": "想想這個詞通常用在什麼情境。", "hint2": "「體諒」和「設身」有關。", "passage": null, "variant": false}, {"id": "u03-05", "unit": "u03", "cat": "詞義", "concept": "u03-cy-榜樣", "label": "第三課〈母親的教誨〉詞義「榜樣」", "q": "「榜樣」的意思是？", "options": ["處罰以警戒", "值得學習效法的人或事", "品行道德", "設身處地為人著想"], "ans": 1, "exp": "「榜樣」讀作ㄅㄤˇ ㄧㄤˋ，意思是值得學習效法的人或事。", "hint1": "想想這個詞通常用在什麼情境。", "hint2": "「榜樣」和「值得」有關。", "passage": null, "variant": false}, {"id": "u03-06", "unit": "u03", "cat": "詞義", "concept": "u03-cy-品德", "label": "第三課〈母親的教誨〉詞義「品德」", "q": "「品德」的意思是？", "options": ["處罰以警戒", "設身處地為人著想", "值得學習效法的人或事", "品行道德"], "ans": 3, "exp": "「品德」讀作ㄆㄧㄣˇ ㄉㄜˊ，意思是品行道德。", "hint1": "想想這個詞通常用在什麼情境。", "hint2": "「品德」和「品行」有關。", "passage": null, "variant": false}, {"id": "u03-07", "unit": "u03", "cat": "詞義", "concept": "u03-cy-懲戒", "label": "第三課〈母親的教誨〉詞義「懲戒」", "q": "「懲戒」的意思是？", "options": ["處罰以警戒", "設身處地為人著想", "品行道德", "值得學習效法的人或事"], "ans": 0, "exp": "「懲戒」讀作ㄔㄥˊ ㄐㄧㄝˋ，意思是處罰以警戒。", "hint1": "想想這個詞通常用在什麼情境。", "hint2": "「懲戒」和「處罰」有關。", "passage": null, "variant": false}, {"id": "u03-08", "unit": "u03", "cat": "詞義運用", "concept": "u03-yy-教誨", "label": "第三課〈母親的教誨〉詞義「教誨」", "q": "選出最適合填入空格的詞：母親的＿，他一直記在心裡。", "options": ["寬恕", "責備", "嚴厲", "教誨"], "ans": 3, "exp": "「教誨」意思是教導訓誨，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「教導訓誨」。", "passage": null, "variant": false}, {"id": "u03-09", "unit": "u03", "cat": "詞義運用", "concept": "u03-yy-嚴厲", "label": "第三課〈母親的教誨〉詞義「嚴厲」", "q": "選出最適合填入空格的詞：老師對作弊的行為十分＿。", "options": ["責備", "寬恕", "嚴厲", "體諒"], "ans": 2, "exp": "「嚴厲」意思是嚴格不寬容，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「嚴格不寬容」。", "passage": null, "variant": false}, {"id": "u03-10", "unit": "u03", "cat": "詞義運用", "concept": "u03-yy-寬恕", "label": "第三課〈母親的教誨〉詞義「寬恕」", "q": "選出最適合填入空格的詞：他犯錯後請求對方＿。", "options": ["榜樣", "寬恕", "體諒", "責備"], "ans": 1, "exp": "「寬恕」意思是寬容饒恕，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「寬容饒恕」。", "passage": null, "variant": false}, {"id": "u03-11", "unit": "u03", "cat": "詞義運用", "concept": "u03-yy-責備", "label": "第三課〈母親的教誨〉詞義「責備」", "q": "選出最適合填入空格的詞：做錯事被＿時，要虛心接受。", "options": ["體諒", "品德", "責備", "榜樣"], "ans": 2, "exp": "「責備」意思是指責過失，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「指責過失」。", "passage": null, "variant": false}, {"id": "u03-12", "unit": "u03", "cat": "成語運用", "concept": "u03-idiom-耳提面命", "label": "第三課〈母親的教誨〉成語「耳提面命」", "q": "選出最適合填入空格的成語：母親＿地叮嚀他要誠實。", "options": ["諄諄教誨", "嚴以律己", "寬以待人", "耳提面命"], "ans": 3, "exp": "「耳提面命」意思是懇切地當面教導。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「懇切地當面教導」。", "passage": null, "variant": false}, {"id": "u03-13", "unit": "u03", "cat": "成語運用", "concept": "u03-idiom-諄諄教誨", "label": "第三課〈母親的教誨〉成語「諄諄教誨」", "q": "選出最適合填入空格的成語：老師的＿，學生都記在心裡。", "options": ["嚴以律己", "寬以待人", "諄諄教誨", "耳提面命"], "ans": 2, "exp": "「諄諄教誨」意思是懇切耐心地教導。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「懇切耐心地教導」。", "passage": null, "variant": false}, {"id": "u03-14", "unit": "u03", "cat": "成語運用", "concept": "u03-idiom-寬以待人", "label": "第三課〈母親的教誨〉成語「寬以待人」", "q": "選出最適合填入空格的成語：他＿，從不計較小事。", "options": ["耳提面命", "諄諄教誨", "嚴以律己", "寬以待人"], "ans": 3, "exp": "「寬以待人」意思是對人寬容。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「對人寬容」。", "passage": null, "variant": false}, {"id": "u03-15", "unit": "u03", "cat": "成語運用", "concept": "u03-idiom-嚴以律己", "label": "第三課〈母親的教誨〉成語「嚴以律己」", "q": "選出最適合填入空格的成語：她＿，每天按計畫讀書。", "options": ["寬以待人", "嚴以律己", "諄諄教誨", "耳提面命"], "ans": 1, "exp": "「嚴以律己」意思是嚴格要求自己。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「嚴格要求自己」。", "passage": null, "variant": false}, {"id": "u03-16", "unit": "u03", "cat": "修辭辨識", "concept": "u03-rhet-諧音雙關", "label": "第三課〈母親的教誨〉修辭「諧音雙關」", "q": "「過年吃魚，象徵年年有餘（魚）。」主要運用了哪種修辭？", "options": ["譬喻", "排比", "諧音雙關", "擬人"], "ans": 2, "exp": "「餘」與「魚」同音，兼具兩種意思。", "hint1": "看句子把什麼寫成了什麼、有沒有重複或並列。", "hint2": "「餘」與「魚」同音。", "passage": null, "variant": false}, {"id": "u03-17", "unit": "u03", "cat": "修辭辨識", "concept": "u03-rhet-映襯", "label": "第三課〈母親的教誨〉修辭「映襯」", "q": "「母親嚴厲的責備裡，藏著深深的慈愛。」主要運用了哪種修辭？", "options": ["映襯", "譬喻", "擬人", "排比"], "ans": 0, "exp": "嚴厲與慈愛對比，突顯母愛。", "hint1": "看句子把什麼寫成了什麼、有沒有重複或並列。", "hint2": "嚴厲與慈愛對比。", "passage": null, "variant": false}, {"id": "u03-18", "unit": "u03", "cat": "修辭辨識", "concept": "u03-rhet-譬喻", "label": "第三課〈母親的教誨〉修辭「譬喻」", "q": "「母愛像春天的陽光，溫暖孩子的心。」主要運用了哪種修辭？", "options": ["擬人", "譬喻", "排比", "映襯"], "ans": 1, "exp": "用陽光比喻母愛。", "hint1": "看句子把什麼寫成了什麼、有沒有重複或並列。", "hint2": "用陽光比喻母愛。。", "passage": null, "variant": false}, {"id": "u03-19", "unit": "u03", "cat": "文意與常識", "concept": "u03-fact-0", "label": "第三課〈母親的教誨〉文意常識", "q": "〈母親的教誨〉的作者是誰？", "options": ["胡適", "劉墉", "朱自清", "琹涵"], "ans": 0, "exp": "作者是胡適。", "hint1": "回想這一課的作者、主旨或寫作手法。", "hint2": "作者是胡適。", "passage": null, "variant": false}, {"id": "u03-20", "unit": "u03", "cat": "文意與常識", "concept": "u03-fact-1", "label": "第三課〈母親的教誨〉文意常識", "q": "胡適在文學史上的重要貢獻是？", "options": ["編寫《論語》", "寫作《浮生六記》", "創作童詩", "提倡白話文運動"], "ans": 3, "exp": "胡適提倡白話文運動。", "hint1": "回想這一課的作者、主旨或寫作手法。", "hint2": "胡適提倡白話文運動。", "passage": null, "variant": false}, {"id": "u03-21", "unit": "u03", "cat": "文意與常識", "concept": "u03-fact-2", "label": "第三課〈母親的教誨〉文意常識", "q": "本文如何凸顯母親的形象？", "options": ["誇張的想像", "景物描寫為主", "細節描述與對話", "歷史考證"], "ans": 2, "exp": "作者用細節與對話凸顯人物形象。", "hint1": "回想這一課的作者、主旨或寫作手法。", "hint2": "作者用細節與對話凸顯人物形象。", "passage": null, "variant": false}, {"id": "u03-22", "unit": "u03", "cat": "閱讀理解", "concept": "u03-reading", "label": "第三課〈母親的教誨〉閱讀理解", "q": "媽媽處理事情的方式是？", "options": ["大聲責罵處罰", "完全不管", "溫和引導，教他面對錯誤", "替他隱瞞"], "ans": 2, "exp": "媽媽不責罵，而是引導他面對。", "hint1": "回到短文找關鍵句，不要只憑印象。", "hint2": "媽媽不責罵，而是引導他面對。", "passage": "阿哲把同學的鉛筆弄斷了，不敢承認。媽媽知道後沒有大聲責罵，只說：「做錯事不可怕，可怕的是不敢面對。」隔天，阿哲主動向同學道歉並賠了一支新鉛筆。媽媽摸摸他的頭說，這才是真正的勇敢。", "variant": false}, {"id": "u03-23", "unit": "u03", "cat": "閱讀理解", "concept": "u03-reading", "label": "第三課〈母親的教誨〉閱讀理解", "q": "阿哲最後做了什麼？", "options": ["怪同學的鉛筆太脆弱", "道歉並賠償", "哭著回家", "繼續隱瞞"], "ans": 1, "exp": "他道歉並賠了新鉛筆。", "hint1": "回到短文找關鍵句，不要只憑印象。", "hint2": "他道歉並賠了新鉛筆。", "passage": "阿哲把同學的鉛筆弄斷了，不敢承認。媽媽知道後沒有大聲責罵，只說：「做錯事不可怕，可怕的是不敢面對。」隔天，阿哲主動向同學道歉並賠了一支新鉛筆。媽媽摸摸他的頭說，這才是真正的勇敢。", "variant": false}, {"id": "u03-24", "unit": "u03", "cat": "閱讀理解", "concept": "u03-reading", "label": "第三課〈母親的教誨〉閱讀理解", "q": "媽媽所說的「真正的勇敢」是指？", "options": ["敢承認並彌補錯誤", "敢大聲說話", "敢跟人打架", "不怕黑"], "ans": 0, "exp": "勇敢是面對並彌補錯誤。", "hint1": "回到短文找關鍵句，不要只憑印象。", "hint2": "勇敢是面對並彌補錯誤。", "passage": "阿哲把同學的鉛筆弄斷了，不敢承認。媽媽知道後沒有大聲責罵，只說：「做錯事不可怕，可怕的是不敢面對。」隔天，阿哲主動向同學道歉並賠了一支新鉛筆。媽媽摸摸他的頭說，這才是真正的勇敢。", "variant": false}, {"id": "u03-25", "unit": "u03", "cat": "閱讀理解", "concept": "u03-reading", "label": "第三課〈母親的教誨〉閱讀理解", "q": "這段文字與〈母親的教誨〉相同的主題是？", "options": ["母教對品格的影響", "苦練的重要", "朋友的誠信", "童年的想像"], "ans": 0, "exp": "兩者都談母親教導品格。", "hint1": "回到短文找關鍵句，不要只憑印象。", "hint2": "兩者都談母親教導品格。", "passage": "阿哲把同學的鉛筆弄斷了，不敢承認。媽媽知道後沒有大聲責罵，只說：「做錯事不可怕，可怕的是不敢面對。」隔天，阿哲主動向同學道歉並賠了一支新鉛筆。媽媽摸摸他的頭說，這才是真正的勇敢。", "variant": false}, {"id": "u03-26", "unit": "u03", "cat": "詞義運用", "concept": "u03-yy-教誨", "label": "第三課〈母親的教誨〉詞義「教誨」", "q": "（換個情境）選出最適合填入空格的詞：長輩的＿，是我們成長的養分。", "options": ["嚴厲", "教誨", "責備", "寬恕"], "ans": 1, "exp": "「教誨」意思是教導訓誨，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「教導訓誨」。", "passage": null, "variant": true}, {"id": "u03-27", "unit": "u03", "cat": "成語運用", "concept": "u03-idiom-耳提面命", "label": "第三課〈母親的教誨〉成語「耳提面命」", "q": "（換個情境）選出最適合填入空格的成語：出門前，媽媽＿地提醒他帶傘、注意安全。", "options": ["嚴以律己", "諄諄教誨", "耳提面命", "寬以待人"], "ans": 2, "exp": "「耳提面命」意思是懇切地當面教導。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「懇切地當面教導」。", "passage": null, "variant": true}, {"id": "u03-28", "unit": "u03", "cat": "修辭辨識", "concept": "u03-rhet-諧音雙關", "label": "第三課〈母親的教誨〉修辭「諧音雙關」", "q": "（換個句子）「送蘋果祝福平安，取「蘋」與「平」諧音。」主要運用了哪種修辭？", "options": ["諧音雙關", "排比", "擬人", "譬喻"], "ans": 0, "exp": "這句運用了諧音雙關。", "hint1": "看句子把什麼寫成了什麼、有沒有重複或並列。", "hint2": "關鍵在「諧音雙關」的特徵。", "passage": null, "variant": true}, {"id": "u03-29", "unit": "u03", "cat": "文意與常識", "concept": "u03-fact-2", "label": "第三課〈母親的教誨〉文意常識", "q": "（換個問法）孩子說謊後，父母先了解原因再教導他誠實，這種教養方式接近本文哪一點？", "options": ["用打罵解決一切", "凡事放任不管", "嚴厲中帶寬容，重視品格", "只重成績不重品格"], "ans": 2, "exp": "正確答案是「嚴厲中帶寬容，重視品格」，這是本課的主旨應用。", "hint1": "想想這一課想告訴我們什麼道理。", "hint2": "和「嚴厲中帶」有關。", "passage": null, "variant": true}, {"id": "u03-30", "unit": "u03", "cat": "詞義", "concept": "u03-cy-體諒", "label": "第三課〈母親的教誨〉詞義「體諒」", "q": "（反過來問）意思是「設身處地為人著想」的詞是哪一個？", "options": ["體諒", "品德", "榜樣", "懲戒"], "ans": 0, "exp": "「體諒」讀作ㄊㄧˇ ㄌㄧㄤˋ，意思是設身處地為人著想。", "hint1": "想想每個詞的意思。", "hint2": "正確的詞讀作ㄊㄧˇ ㄌㄧㄤˋ。", "passage": null, "variant": true}, {"id": "u04-01", "unit": "u04", "cat": "字音", "concept": "u04-zy-頓號", "label": "語文常識（一）標點符號使用法字音「頓號」", "q": "「頓號」的正確讀音是？", "options": ["ㄇㄠˋ ㄏㄠˋ", "ㄕㄢ ㄐㄧㄝˊ ㄏㄠˋ", "ㄉㄨㄣˋ ㄏㄠˋ", "ㄉㄡˋ ㄏㄠˋ"], "ans": 2, "exp": "「頓號」讀作ㄉㄨㄣˋ ㄏㄠˋ，意思是用於並列的詞語之間。", "hint1": "注意「頓號」每個字的聲調。", "hint2": "正確讀音的第一個音節是「ㄉㄨㄣˋ」。", "passage": null, "variant": false}, {"id": "u04-02", "unit": "u04", "cat": "字音", "concept": "u04-zy-逗號", "label": "語文常識（一）標點符號使用法字音「逗號」", "q": "「逗號」的正確讀音是？", "options": ["ㄈㄣ ㄏㄠˋ", "ㄉㄡˋ ㄏㄠˋ", "ㄧㄣˇ ㄏㄠˋ", "ㄆㄛˋ ㄓㄜˊ ㄏㄠˋ"], "ans": 1, "exp": "「逗號」讀作ㄉㄡˋ ㄏㄠˋ，意思是表示句子中較短的停頓。", "hint1": "注意「逗號」每個字的聲調。", "hint2": "正確讀音的第一個音節是「ㄉㄡˋ」。", "passage": null, "variant": false}, {"id": "u04-03", "unit": "u04", "cat": "字音", "concept": "u04-zy-分號", "label": "語文常識（一）標點符號使用法字音「分號」", "q": "「分號」的正確讀音是？", "options": ["ㄕㄨ ㄇㄧㄥˊ ㄏㄠˋ", "ㄈㄣ ㄏㄠˋ", "ㄕㄢ ㄐㄧㄝˊ ㄏㄠˋ", "ㄇㄠˋ ㄏㄠˋ"], "ans": 1, "exp": "「分號」讀作ㄈㄣ ㄏㄠˋ，意思是分隔意思相關的並列分句。", "hint1": "注意「分號」每個字的聲調。", "hint2": "正確讀音的第一個音節是「ㄈㄣ」。", "passage": null, "variant": false}, {"id": "u04-04", "unit": "u04", "cat": "詞義", "concept": "u04-cy-引號", "label": "語文常識（一）標點符號使用法詞義「引號」", "q": "「引號」的意思是？", "options": ["表示省略或語意未盡", "標示書名、篇名", "表示解釋說明或語意轉折", "標示引用的話或特別的詞"], "ans": 3, "exp": "「引號」讀作ㄧㄣˇ ㄏㄠˋ，意思是標示引用的話或特別的詞。", "hint1": "想想這個詞通常用在什麼情境。", "hint2": "「引號」和「標示」有關。", "passage": null, "variant": false}, {"id": "u04-05", "unit": "u04", "cat": "詞義", "concept": "u04-cy-刪節號", "label": "語文常識（一）標點符號使用法詞義「刪節號」", "q": "「刪節號」的意思是？", "options": ["表示解釋說明或語意轉折", "表示省略或語意未盡", "標示書名、篇名", "標示引用的話或特別的詞"], "ans": 1, "exp": "「刪節號」讀作ㄕㄢ ㄐㄧㄝˊ ㄏㄠˋ，意思是表示省略或語意未盡。", "hint1": "想想這個詞通常用在什麼情境。", "hint2": "「刪節號」和「表示」有關。", "passage": null, "variant": false}, {"id": "u04-06", "unit": "u04", "cat": "詞義", "concept": "u04-cy-破折號", "label": "語文常識（一）標點符號使用法詞義「破折號」", "q": "「破折號」的意思是？", "options": ["標示引用的話或特別的詞", "表示省略或語意未盡", "表示解釋說明或語意轉折", "標示書名、篇名"], "ans": 2, "exp": "「破折號」讀作ㄆㄛˋ ㄓㄜˊ ㄏㄠˋ，意思是表示解釋說明或語意轉折。", "hint1": "想想這個詞通常用在什麼情境。", "hint2": "「破折號」和「表示」有關。", "passage": null, "variant": false}, {"id": "u04-07", "unit": "u04", "cat": "詞義", "concept": "u04-cy-書名號", "label": "語文常識（一）標點符號使用法詞義「書名號」", "q": "「書名號」的意思是？", "options": ["標示書名、篇名", "表示解釋說明或語意轉折", "標示引用的話或特別的詞", "表示省略或語意未盡"], "ans": 0, "exp": "「書名號」讀作ㄕㄨ ㄇㄧㄥˊ ㄏㄠˋ，意思是標示書名、篇名。", "hint1": "想想這個詞通常用在什麼情境。", "hint2": "「書名號」和「標示」有關。", "passage": null, "variant": false}, {"id": "u04-08", "unit": "u04", "cat": "詞義運用", "concept": "u04-yy-頓號", "label": "語文常識（一）標點符號使用法詞義「頓號」", "q": "選出最適合填入空格的詞：「蘋果、香蕉、橘子」中間用的是＿。", "options": ["冒號", "分號", "頓號", "逗號"], "ans": 2, "exp": "「頓號」意思是用於並列的詞語之間，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「用於並列的詞語之間」。", "passage": null, "variant": false}, {"id": "u04-09", "unit": "u04", "cat": "詞義運用", "concept": "u04-yy-逗號", "label": "語文常識（一）標點符號使用法詞義「逗號」", "q": "選出最適合填入空格的詞：一句話還沒說完，中間的停頓用＿。", "options": ["逗號", "冒號", "引號", "分號"], "ans": 0, "exp": "「逗號」意思是表示句子中較短的停頓，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「表示句子中較短的停頓」。", "passage": null, "variant": false}, {"id": "u04-10", "unit": "u04", "cat": "詞義運用", "concept": "u04-yy-分號", "label": "語文常識（一）標點符號使用法詞義「分號」", "q": "選出最適合填入空格的詞：兩個並列分句之間可用＿分隔。", "options": ["冒號", "分號", "引號", "刪節號"], "ans": 1, "exp": "「分號」意思是分隔意思相關的並列分句，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「分隔意思相關的並列分句」。", "passage": null, "variant": false}, {"id": "u04-11", "unit": "u04", "cat": "詞義運用", "concept": "u04-yy-冒號", "label": "語文常識（一）標點符號使用法詞義「冒號」", "q": "選出最適合填入空格的詞：「他說：」後面接說話內容，前面用＿。", "options": ["引號", "冒號", "刪節號", "破折號"], "ans": 1, "exp": "「冒號」意思是提示下文或表示說明，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「提示下文或表示說明」。", "passage": null, "variant": false}, {"id": "u04-12", "unit": "u04", "cat": "成語運用", "concept": "u04-idiom-一目了然", "label": "語文常識（一）標點符號使用法成語「一目了然」", "q": "選出最適合填入空格的成語：表格整理得很好，內容＿。", "options": ["畫龍點睛", "條理分明", "一目了然", "言簡意賅"], "ans": 2, "exp": "「一目了然」意思是一眼就看得很清楚。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「一眼就看得很清楚」。", "passage": null, "variant": false}, {"id": "u04-13", "unit": "u04", "cat": "成語運用", "concept": "u04-idiom-條理分明", "label": "語文常識（一）標點符號使用法成語「條理分明」", "q": "選出最適合填入空格的成語：他的報告＿，很容易懂。", "options": ["一目了然", "畫龍點睛", "條理分明", "言簡意賅"], "ans": 2, "exp": "「條理分明」意思是層次清楚不混亂。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「層次清楚不混亂」。", "passage": null, "variant": false}, {"id": "u04-14", "unit": "u04", "cat": "成語運用", "concept": "u04-idiom-言簡意賅", "label": "語文常識（一）標點符號使用法成語「言簡意賅」", "q": "選出最適合填入空格的成語：這段說明＿，沒有廢話。", "options": ["畫龍點睛", "言簡意賅", "條理分明", "一目了然"], "ans": 1, "exp": "「言簡意賅」意思是話不多但意思完整。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「話不多但意思完整」。", "passage": null, "variant": false}, {"id": "u04-15", "unit": "u04", "cat": "成語運用", "concept": "u04-idiom-畫龍點睛", "label": "語文常識（一）標點符號使用法成語「畫龍點睛」", "q": "選出最適合填入空格的成語：結尾那句話真是＿。", "options": ["言簡意賅", "一目了然", "條理分明", "畫龍點睛"], "ans": 3, "exp": "「畫龍點睛」意思是在關鍵處加上一筆，使內容更生動。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「在關鍵處加上一筆，使內容更生動」。", "passage": null, "variant": false}, {"id": "u04-16", "unit": "u04", "cat": "修辭辨識", "concept": "u04-rhet-反問", "label": "語文常識（一）標點符號使用法修辭「反問」", "q": "「難道努力就一定會成功嗎？」主要運用了哪種修辭？", "options": ["擬人", "排比", "反問", "譬喻"], "ans": 2, "exp": "用疑問形式表達肯定的意思。", "hint1": "看句子把什麼寫成了什麼、有沒有重複或並列。", "hint2": "用疑問形式表達肯定的意思。。", "passage": null, "variant": false}, {"id": "u04-17", "unit": "u04", "cat": "修辭辨識", "concept": "u04-rhet-設問", "label": "語文常識（一）標點符號使用法修辭「設問」", "q": "「什麼是真正的朋友？就是患難時陪在身邊的人。」主要運用了哪種修辭？", "options": ["擬人", "設問", "排比", "譬喻"], "ans": 1, "exp": "先提出問題，再自己回答。", "hint1": "看句子把什麼寫成了什麼、有沒有重複或並列。", "hint2": "先提出問題。", "passage": null, "variant": false}, {"id": "u04-18", "unit": "u04", "cat": "修辭辨識", "concept": "u04-rhet-排比", "label": "語文常識（一）標點符號使用法修辭「排比」", "q": "「讀書使人充實，旅行使人開闊，運動使人健康。」主要運用了哪種修辭？", "options": ["譬喻", "排比", "映襯", "擬人"], "ans": 1, "exp": "三個相似結構並列。", "hint1": "看句子把什麼寫成了什麼、有沒有重複或並列。", "hint2": "三個相似結構並列。。", "passage": null, "variant": false}, {"id": "u04-19", "unit": "u04", "cat": "文意與常識", "concept": "u04-fact-0", "label": "語文常識（一）標點符號使用法文意常識", "q": "頓號主要用在哪裡？", "options": ["並列的詞語之間", "引用話語時", "表示疑問時", "句子結束時"], "ans": 0, "exp": "頓號用於並列詞語之間。", "hint1": "回想這一課的作者、主旨或寫作手法。", "hint2": "頓號用於並列詞語之間。", "passage": null, "variant": false}, {"id": "u04-20", "unit": "u04", "cat": "文意與常識", "concept": "u04-fact-1", "label": "語文常識（一）標點符號使用法文意常識", "q": "冒號的作用是什麼？", "options": ["提示下文", "表示省略", "分隔並列詞語", "標示書名"], "ans": 0, "exp": "冒號用來提示下文。", "hint1": "回想這一課的作者、主旨或寫作手法。", "hint2": "冒號用來提示下文。", "passage": null, "variant": false}, {"id": "u04-21", "unit": "u04", "cat": "文意與常識", "concept": "u04-fact-2", "label": "語文常識（一）標點符號使用法文意常識", "q": "標點符號最重要的功能是？", "options": ["裝飾版面", "代替所有文字", "幫助讀者正確理解文意", "讓文章看起來比較長"], "ans": 2, "exp": "標點幫助斷句與理解文意。", "hint1": "回想這一課的作者、主旨或寫作手法。", "hint2": "標點幫助斷句與理解文意。", "passage": null, "variant": false}, {"id": "u04-22", "unit": "u04", "cat": "閱讀理解", "concept": "u04-reading", "label": "語文常識（一）標點符號使用法閱讀理解", "q": "句中「鉛筆、橡皮擦和尺」之間應該用什麼標點？", "options": ["冒號", "刪節號", "頓號", "引號"], "ans": 2, "exp": "並列詞語之間用頓號。", "hint1": "回到短文找關鍵句，不要只憑印象。", "hint2": "並列詞語之間用頓號。", "passage": "老師在黑板上寫：「下課後請帶三樣東西：鉛筆、橡皮擦和尺。」小美抄筆記時，把頓號寫成了逗號。老師提醒她，標點雖小，卻能讓句子意思清楚，寫錯了可能讓人誤會。", "variant": false}, {"id": "u04-23", "unit": "u04", "cat": "閱讀理解", "concept": "u04-reading", "label": "語文常識（一）標點符號使用法閱讀理解", "q": "「三樣東西」後面的冒號作用是？", "options": ["提示下文", "表示疑問", "表示省略", "分隔詞語"], "ans": 0, "exp": "冒號提示後面列舉的內容。", "hint1": "回到短文找關鍵句，不要只憑印象。", "hint2": "冒號提示後面列舉的內容。", "passage": "老師在黑板上寫：「下課後請帶三樣東西：鉛筆、橡皮擦和尺。」小美抄筆記時，把頓號寫成了逗號。老師提醒她，標點雖小，卻能讓句子意思清楚，寫錯了可能讓人誤會。", "variant": false}, {"id": "u04-24", "unit": "u04", "cat": "閱讀理解", "concept": "u04-reading", "label": "語文常識（一）標點符號使用法閱讀理解", "q": "老師提醒小美的重點是？", "options": ["下課要帶尺", "標點能幫助正確理解文意", "黑板字要寫大", "筆記要寫得漂亮"], "ans": 1, "exp": "標點影響文意理解。", "hint1": "回到短文找關鍵句，不要只憑印象。", "hint2": "標點影響文意理解。", "passage": "老師在黑板上寫：「下課後請帶三樣東西：鉛筆、橡皮擦和尺。」小美抄筆記時，把頓號寫成了逗號。老師提醒她，標點雖小，卻能讓句子意思清楚，寫錯了可能讓人誤會。", "variant": false}, {"id": "u04-25", "unit": "u04", "cat": "閱讀理解", "concept": "u04-reading", "label": "語文常識（一）標點符號使用法閱讀理解", "q": "這段文字的主旨是？", "options": ["老師的字很漂亮", "標點符號雖小卻重要", "下課時間很短", "鉛筆很好用"], "ans": 1, "exp": "主旨是標點的重要性。", "hint1": "回到短文找關鍵句，不要只憑印象。", "hint2": "主旨是標點的重要性。", "passage": "老師在黑板上寫：「下課後請帶三樣東西：鉛筆、橡皮擦和尺。」小美抄筆記時，把頓號寫成了逗號。老師提醒她，標點雖小，卻能讓句子意思清楚，寫錯了可能讓人誤會。", "variant": false}, {"id": "u04-26", "unit": "u04", "cat": "詞義運用", "concept": "u04-yy-頓號", "label": "語文常識（一）標點符號使用法詞義「頓號」", "q": "（換個情境）選出最適合填入空格的詞：列舉水果時，詞語之間要用＿。", "options": ["冒號", "頓號", "逗號", "分號"], "ans": 1, "exp": "「頓號」意思是用於並列的詞語之間，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「用於並列的詞語之間」。", "passage": null, "variant": true}, {"id": "u04-27", "unit": "u04", "cat": "成語運用", "concept": "u04-idiom-一目了然", "label": "語文常識（一）標點符號使用法成語「一目了然」", "q": "（換個情境）選出最適合填入空格的成語：他的說明＿，同學一聽就懂。", "options": ["言簡意賅", "畫龍點睛", "條理分明", "一目了然"], "ans": 3, "exp": "「一目了然」意思是一眼就看得很清楚。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「一眼就看得很清楚」。", "passage": null, "variant": true}, {"id": "u04-28", "unit": "u04", "cat": "修辭辨識", "concept": "u04-rhet-反問", "label": "語文常識（一）標點符號使用法修辭「反問」", "q": "（換個句子）「標點寫錯了，難道不會讓人誤會嗎？」主要運用了哪種修辭？", "options": ["擬人", "譬喻", "反問", "排比"], "ans": 2, "exp": "這句運用了反問。", "hint1": "看句子把什麼寫成了什麼、有沒有重複或並列。", "hint2": "關鍵在「反問」的特徵。", "passage": null, "variant": true}, {"id": "u04-29", "unit": "u04", "cat": "文意與常識", "concept": "u04-fact-2", "label": "語文常識（一）標點符號使用法文意常識", "q": "（換個問法）「她買了紅筆、藍筆和黑筆。」這句的頓號用得對嗎？為什麼？", "options": ["對，因為是並列詞語", "不對，應該用冒號", "不對，應該用刪節號", "不對，應該用引號"], "ans": 0, "exp": "正確答案是「對，因為是並列詞語」，這是本課的主旨應用。", "hint1": "想想這一課想告訴我們什麼道理。", "hint2": "和「對，因為」有關。", "passage": null, "variant": true}, {"id": "u04-30", "unit": "u04", "cat": "詞義", "concept": "u04-cy-引號", "label": "語文常識（一）標點符號使用法詞義「引號」", "q": "（反過來問）意思是「標示引用的話或特別的詞」的詞是哪一個？", "options": ["書名號", "破折號", "刪節號", "引號"], "ans": 3, "exp": "「引號」讀作ㄧㄣˇ ㄏㄠˋ，意思是標示引用的話或特別的詞。", "hint1": "想想每個詞的意思。", "hint2": "正確的詞讀作ㄧㄣˇ ㄏㄠˋ。", "passage": null, "variant": true}, {"id": "u05-01", "unit": "u05", "cat": "字音", "concept": "u05-zy-溫習", "label": "第四課〈論語選〉字音「溫習」", "q": "「溫習」的正確讀音是？", "options": ["ㄖㄣˊ ㄞˋ", "ㄨㄣ ㄒㄧˊ", "ㄒㄧㄥˇ ㄔㄚˊ", "ㄑㄧㄢ ㄒㄩㄣˋ"], "ans": 1, "exp": "「溫習」讀作ㄨㄣ ㄒㄧˊ，意思是複習學過的內容。", "hint1": "注意「溫習」每個字的聲調。", "hint2": "正確讀音的第一個音節是「ㄨㄣ」。", "passage": null, "variant": false}, {"id": "u05-02", "unit": "u05", "cat": "字音", "concept": "u05-zy-省察", "label": "第四課〈論語選〉字音「省察」", "q": "「省察」的正確讀音是？", "options": ["ㄕˊ ㄐㄧㄢˋ", "ㄐㄩㄣ ㄗˇ", "ㄔㄥˊ ㄒㄧㄣˋ", "ㄒㄧㄥˇ ㄔㄚˊ"], "ans": 3, "exp": "「省察」讀作ㄒㄧㄥˇ ㄔㄚˊ，意思是反省檢查自己。", "hint1": "注意「省察」每個字的聲調。", "hint2": "正確讀音的第一個音節是「ㄒㄧㄥˇ」。", "passage": null, "variant": false}, {"id": "u05-03", "unit": "u05", "cat": "字音", "concept": "u05-zy-誠信", "label": "第四課〈論語選〉字音「誠信」", "q": "「誠信」的正確讀音是？", "options": ["ㄈㄢˇ ㄒㄧㄥˇ", "ㄖㄣˊ ㄞˋ", "ㄔㄥˊ ㄒㄧㄣˋ", "ㄑㄧㄢ ㄒㄩㄣˋ"], "ans": 2, "exp": "「誠信」讀作ㄔㄥˊ ㄒㄧㄣˋ，意思是誠實守信用。", "hint1": "注意「誠信」每個字的聲調。", "hint2": "正確讀音的第一個音節是「ㄔㄥˊ」。", "passage": null, "variant": false}, {"id": "u05-04", "unit": "u05", "cat": "詞義", "concept": "u05-cy-君子", "label": "第四課〈論語選〉詞義「君子」", "q": "「君子」的意思是？", "options": ["回想檢查自己的過失", "品德高尚的人", "愛人、仁慈", "實際去做"], "ans": 1, "exp": "「君子」讀作ㄐㄩㄣ ㄗˇ，意思是品德高尚的人。", "hint1": "想想這個詞通常用在什麼情境。", "hint2": "「君子」和「品德」有關。", "passage": null, "variant": false}, {"id": "u05-05", "unit": "u05", "cat": "詞義", "concept": "u05-cy-仁愛", "label": "第四課〈論語選〉詞義「仁愛」", "q": "「仁愛」的意思是？", "options": ["品德高尚的人", "愛人、仁慈", "回想檢查自己的過失", "實際去做"], "ans": 1, "exp": "「仁愛」讀作ㄖㄣˊ ㄞˋ，意思是愛人、仁慈。", "hint1": "想想這個詞通常用在什麼情境。", "hint2": "「仁愛」和「愛人」有關。", "passage": null, "variant": false}, {"id": "u05-06", "unit": "u05", "cat": "詞義", "concept": "u05-cy-實踐", "label": "第四課〈論語選〉詞義「實踐」", "q": "「實踐」的意思是？", "options": ["回想檢查自己的過失", "實際去做", "品德高尚的人", "愛人、仁慈"], "ans": 1, "exp": "「實踐」讀作ㄕˊ ㄐㄧㄢˋ，意思是實際去做。", "hint1": "想想這個詞通常用在什麼情境。", "hint2": "「實踐」和「實際」有關。", "passage": null, "variant": false}, {"id": "u05-07", "unit": "u05", "cat": "詞義", "concept": "u05-cy-反省", "label": "第四課〈論語選〉詞義「反省」", "q": "「反省」的意思是？", "options": ["回想檢查自己的過失", "愛人、仁慈", "實際去做", "品德高尚的人"], "ans": 0, "exp": "「反省」讀作ㄈㄢˇ ㄒㄧㄥˇ，意思是回想檢查自己的過失。", "hint1": "想想這個詞通常用在什麼情境。", "hint2": "「反省」和「回想」有關。", "passage": null, "variant": false}, {"id": "u05-08", "unit": "u05", "cat": "詞義運用", "concept": "u05-yy-溫習", "label": "第四課〈論語選〉詞義「溫習」", "q": "選出最適合填入空格的詞：學過的功課要常＿，才不會忘記。", "options": ["謙遜", "誠信", "溫習", "省察"], "ans": 2, "exp": "「溫習」意思是複習學過的內容，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「複習學過的內容」。", "passage": null, "variant": false}, {"id": "u05-09", "unit": "u05", "cat": "詞義運用", "concept": "u05-yy-省察", "label": "第四課〈論語選〉詞義「省察」", "q": "選出最適合填入空格的詞：每天＿自己的言行，才能進步。", "options": ["君子", "省察", "誠信", "謙遜"], "ans": 1, "exp": "「省察」意思是反省檢查自己，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「反省檢查自己」。", "passage": null, "variant": false}, {"id": "u05-10", "unit": "u05", "cat": "詞義運用", "concept": "u05-yy-誠信", "label": "第四課〈論語選〉詞義「誠信」", "q": "選出最適合填入空格的詞：做人要講＿，答應的事要做到。", "options": ["謙遜", "誠信", "仁愛", "君子"], "ans": 1, "exp": "「誠信」意思是誠實守信用，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「誠實守信用」。", "passage": null, "variant": false}, {"id": "u05-11", "unit": "u05", "cat": "詞義運用", "concept": "u05-yy-謙遜", "label": "第四課〈論語選〉詞義「謙遜」", "q": "選出最適合填入空格的詞：有學問的人往往更＿。", "options": ["仁愛", "實踐", "謙遜", "君子"], "ans": 2, "exp": "「謙遜」意思是謙虛不自滿，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「謙虛不自滿」。", "passage": null, "variant": false}, {"id": "u05-12", "unit": "u05", "cat": "成語運用", "concept": "u05-idiom-見賢思齊", "label": "第四課〈論語選〉成語「見賢思齊」", "q": "選出最適合填入空格的成語：他以優秀的同學為榜樣，＿。", "options": ["學而不厭", "溫故知新", "言而有信", "見賢思齊"], "ans": 3, "exp": "「見賢思齊」意思是看見賢能的人就想向他學習看齊。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「看見賢能的人就想向他學習看齊」。", "passage": null, "variant": false}, {"id": "u05-13", "unit": "u05", "cat": "成語運用", "concept": "u05-idiom-溫故知新", "label": "第四課〈論語選〉成語「溫故知新」", "q": "選出最適合填入空格的成語：複習舊課文常能＿。", "options": ["學而不厭", "溫故知新", "言而有信", "見賢思齊"], "ans": 1, "exp": "「溫故知新」意思是溫習舊知識而得到新體會。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「溫習舊知識而得到新體會」。", "passage": null, "variant": false}, {"id": "u05-14", "unit": "u05", "cat": "成語運用", "concept": "u05-idiom-言而有信", "label": "第四課〈論語選〉成語「言而有信」", "q": "選出最適合填入空格的成語：他答應的事一定做到，＿。", "options": ["溫故知新", "言而有信", "學而不厭", "見賢思齊"], "ans": 1, "exp": "「言而有信」意思是說話算話、守信用。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「說話算話、守信用」。", "passage": null, "variant": false}, {"id": "u05-15", "unit": "u05", "cat": "成語運用", "concept": "u05-idiom-學而不厭", "label": "第四課〈論語選〉成語「學而不厭」", "q": "選出最適合填入空格的成語：她＿，不斷充實自己。", "options": ["學而不厭", "溫故知新", "見賢思齊", "言而有信"], "ans": 0, "exp": "「學而不厭」意思是學習不感到滿足厭倦。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「學習不感到滿足厭倦」。", "passage": null, "variant": false}, {"id": "u05-16", "unit": "u05", "cat": "修辭辨識", "concept": "u05-rhet-排比", "label": "第四課〈論語選〉修辭「排比」", "q": "「學而時習之，不亦說乎？有朋自遠方來，不亦樂乎？」主要運用了哪種修辭？", "options": ["排比", "映襯", "擬人", "譬喻"], "ans": 0, "exp": "兩個結構相似的句子並列。", "hint1": "看句子把什麼寫成了什麼、有沒有重複或並列。", "hint2": "兩個結構相似的句子並列。。", "passage": null, "variant": false}, {"id": "u05-17", "unit": "u05", "cat": "修辭辨識", "concept": "u05-rhet-借代", "label": "第四課〈論語選〉修辭「借代」", "q": "「三人行，必有我師焉。」主要運用了哪種修辭？", "options": ["譬喻", "擬人", "排比", "借代"], "ans": 3, "exp": "以「三人」泛指眾人。", "hint1": "看句子把什麼寫成了什麼、有沒有重複或並列。", "hint2": "以「三人」泛指眾人。。", "passage": null, "variant": false}, {"id": "u05-18", "unit": "u05", "cat": "修辭辨識", "concept": "u05-rhet-類疊", "label": "第四課〈論語選〉修辭「類疊」", "q": "「知之為知之，不知為不知，是知也。」主要運用了哪種修辭？", "options": ["排比", "類疊", "譬喻", "擬人"], "ans": 1, "exp": "「知」字反覆出現，強調求實。", "hint1": "看句子把什麼寫成了什麼、有沒有重複或並列。", "hint2": "「知」字反覆出現。", "passage": null, "variant": false}, {"id": "u05-19", "unit": "u05", "cat": "文意與常識", "concept": "u05-fact-0", "label": "第四課〈論語選〉文意常識", "q": "《論語》是由誰編輯記錄的？", "options": ["孔子本人", "朱自清", "孔子的弟子及再傳弟子", "司馬遷"], "ans": 2, "exp": "《論語》由孔子弟子及再傳弟子記錄編輯。", "hint1": "回想這一課的作者、主旨或寫作手法。", "hint2": "《論語》由孔子弟子及再傳弟子記錄編輯。", "passage": null, "variant": false}, {"id": "u05-20", "unit": "u05", "cat": "文意與常識", "concept": "u05-fact-1", "label": "第四課〈論語選〉文意常識", "q": "《論語》的文體特色是？", "options": ["劇本體", "語錄體", "小說體", "詩歌體"], "ans": 1, "exp": "《論語》是記錄言行的語錄體。", "hint1": "回想這一課的作者、主旨或寫作手法。", "hint2": "《論語》是記錄言行的語錄體。", "passage": null, "variant": false}, {"id": "u05-21", "unit": "u05", "cat": "文意與常識", "concept": "u05-fact-2", "label": "第四課〈論語選〉文意常識", "q": "「學而時習之」強調什麼？", "options": ["只學一次就夠", "學習不用練習", "背誦比理解重要", "學習後要時常溫習實踐"], "ans": 3, "exp": "強調溫習與實踐。", "hint1": "回想這一課的作者、主旨或寫作手法。", "hint2": "強調溫習與實踐。", "passage": null, "variant": false}, {"id": "u05-22", "unit": "u05", "cat": "閱讀理解", "concept": "u05-reading", "label": "第四課〈論語選〉閱讀理解", "q": "「三人行，必有我師」的意思是？", "options": ["三個人裡面有一個是老師", "老師一定跟著我們走", "身邊的人都有值得學習之處", "人多才學得好"], "ans": 2, "exp": "意指人人都有可學之處。", "hint1": "回到短文找關鍵句，不要只憑印象。", "hint2": "意指人人都有可學之處。", "passage": "子曰：「三人行，必有我師焉。擇其善者而從之，其不善者而改之。」意思是：幾個人同行，其中一定有人值得我學習；看見別人的優點就學習，看見缺點就反省自己不要犯同樣的錯。", "variant": false}, {"id": "u05-23", "unit": "u05", "cat": "閱讀理解", "concept": "u05-reading", "label": "第四課〈論語選〉閱讀理解", "q": "「其不善者而改之」是指？", "options": ["看見別人的缺點要反省自己", "改掉別人的缺點", "批評別人的缺點", "不要跟有缺點的人來往"], "ans": 0, "exp": "以他人缺點為鑑，反省自己。", "hint1": "回到短文找關鍵句，不要只憑印象。", "hint2": "以他人缺點為鑑，反省自己。", "passage": "子曰：「三人行，必有我師焉。擇其善者而從之，其不善者而改之。」意思是：幾個人同行，其中一定有人值得我學習；看見別人的優點就學習，看見缺點就反省自己不要犯同樣的錯。", "variant": false}, {"id": "u05-24", "unit": "u05", "cat": "閱讀理解", "concept": "u05-reading", "label": "第四課〈論語選〉閱讀理解", "q": "這段話提倡的學習態度是？", "options": ["學習不用反省", "只看別人的優點", "謙遜好學，隨時自省", "只向老師學習"], "ans": 2, "exp": "提倡謙遜、好學與自省。", "hint1": "回到短文找關鍵句，不要只憑印象。", "hint2": "提倡謙遜、好學與自省。", "passage": "子曰：「三人行，必有我師焉。擇其善者而從之，其不善者而改之。」意思是：幾個人同行，其中一定有人值得我學習；看見別人的優點就學習，看見缺點就反省自己不要犯同樣的錯。", "variant": false}, {"id": "u05-25", "unit": "u05", "cat": "閱讀理解", "concept": "u05-reading", "label": "第四課〈論語選〉閱讀理解", "q": "這段文字出自哪部書？", "options": ["《論語》", "《浮生六記》", "《史記》", "《詩經》"], "ans": 0, "exp": "「子曰」是《論語》的典型形式。", "hint1": "回到短文找關鍵句，不要只憑印象。", "hint2": "「子曰」是《論語》的典型形式。", "passage": "子曰：「三人行，必有我師焉。擇其善者而從之，其不善者而改之。」意思是：幾個人同行，其中一定有人值得我學習；看見別人的優點就學習，看見缺點就反省自己不要犯同樣的錯。", "variant": false}, {"id": "u05-26", "unit": "u05", "cat": "詞義運用", "concept": "u05-yy-溫習", "label": "第四課〈論語選〉詞義「溫習」", "q": "（換個情境）選出最適合填入空格的詞：睡前＿今天學的單字，記憶更牢固。", "options": ["省察", "溫習", "誠信", "謙遜"], "ans": 1, "exp": "「溫習」意思是複習學過的內容，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「複習學過的內容」。", "passage": null, "variant": true}, {"id": "u05-27", "unit": "u05", "cat": "成語運用", "concept": "u05-idiom-見賢思齊", "label": "第四課〈論語選〉成語「見賢思齊」", "q": "（換個情境）選出最適合填入空格的成語：看見同學認真讀書，他＿，也跟著努力。", "options": ["言而有信", "溫故知新", "見賢思齊", "學而不厭"], "ans": 2, "exp": "「見賢思齊」意思是看見賢能的人就想向他學習看齊。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「看見賢能的人就想向他學習看齊」。", "passage": null, "variant": true}, {"id": "u05-28", "unit": "u05", "cat": "修辭辨識", "concept": "u05-rhet-排比", "label": "第四課〈論語選〉修辭「排比」", "q": "（換個句子）「溫故而知新，可以為師矣；學而不思則罔，思而不學則殆。」主要運用了哪種修辭？", "options": ["譬喻", "排比", "映襯", "擬人"], "ans": 1, "exp": "這句運用了排比。", "hint1": "看句子把什麼寫成了什麼、有沒有重複或並列。", "hint2": "關鍵在「排比」的特徵。", "passage": null, "variant": true}, {"id": "u05-29", "unit": "u05", "cat": "文意與常識", "concept": "u05-fact-2", "label": "第四課〈論語選〉文意常識", "q": "（換個問法）同學考試作弊被抓，你提醒自己不要學他，這符合哪句話的精神？", "options": ["其不善者而改之", "人不知而不慍", "學而時習之", "有朋自遠方來"], "ans": 0, "exp": "正確答案是「其不善者而改之」，這是本課的主旨應用。", "hint1": "想想這一課想告訴我們什麼道理。", "hint2": "和「其不善者」有關。", "passage": null, "variant": true}, {"id": "u05-30", "unit": "u05", "cat": "詞義", "concept": "u05-cy-君子", "label": "第四課〈論語選〉詞義「君子」", "q": "（反過來問）意思是「品德高尚的人」的詞是哪一個？", "options": ["反省", "君子", "實踐", "仁愛"], "ans": 1, "exp": "「君子」讀作ㄐㄩㄣ ㄗˇ，意思是品德高尚的人。", "hint1": "想想每個詞的意思。", "hint2": "正確的詞讀作ㄐㄩㄣ ㄗˇ。", "passage": null, "variant": true}, {"id": "u06-01", "unit": "u06", "cat": "字音", "concept": "u06-zy-躊躇", "label": "第五課〈背影〉字音「躊躇」", "q": "「躊躇」的正確讀音是？", "options": ["ㄔㄡˊ ㄔㄨˊ", "ㄆㄢˊ ㄕㄢ", "ㄓㄨˇ ㄈㄨˋ", "ㄙㄨㄛˇ ㄒㄧㄝˋ"], "ans": 0, "exp": "「躊躇」讀作ㄔㄡˊ ㄔㄨˊ，意思是猶豫不決。", "hint1": "注意「躊躇」每個字的聲調。", "hint2": "正確讀音的第一個音節是「ㄔㄡˊ」。", "passage": null, "variant": false}, {"id": "u06-02", "unit": "u06", "cat": "字音", "concept": "u06-zy-蹣跚", "label": "第五課〈背影〉字音「蹣跚」", "q": "「蹣跚」的正確讀音是？", "options": ["ㄉㄧㄢˋ ㄐㄧˋ", "ㄊㄨㄟˊ ㄊㄤˊ", "ㄌㄤˊ ㄐㄧˊ", "ㄆㄢˊ ㄕㄢ"], "ans": 3, "exp": "「蹣跚」讀作ㄆㄢˊ ㄕㄢ，意思是走路搖晃不穩。", "hint1": "注意「蹣跚」每個字的聲調。", "hint2": "正確讀音的第一個音節是「ㄆㄢˊ」。", "passage": null, "variant": false}, {"id": "u06-03", "unit": "u06", "cat": "字音", "concept": "u06-zy-頹唐", "label": "第五課〈背影〉字音「頹唐」", "q": "「頹唐」的正確讀音是？", "options": ["ㄊㄨㄟˊ ㄊㄤˊ", "ㄙㄨㄛˇ ㄒㄧㄝˋ", "ㄓㄨˇ ㄈㄨˋ", "ㄅㄣ ㄙㄤ"], "ans": 0, "exp": "「頹唐」讀作ㄊㄨㄟˊ ㄊㄤˊ，意思是精神委靡不振。", "hint1": "注意「頹唐」每個字的聲調。", "hint2": "正確讀音的第一個音節是「ㄊㄨㄟˊ」。", "passage": null, "variant": false}, {"id": "u06-04", "unit": "u06", "cat": "詞義", "concept": "u06-cy-狼藉", "label": "第五課〈背影〉詞義「狼藉」", "q": "「狼藉」的意思是？", "options": ["趕回去料理喪事", "雜亂不堪", "掛念、想念", "叮嚀吩咐"], "ans": 1, "exp": "「狼藉」讀作ㄌㄤˊ ㄐㄧˊ，意思是雜亂不堪。", "hint1": "想想這個詞通常用在什麼情境。", "hint2": "「狼藉」和「雜亂」有關。", "passage": null, "variant": false}, {"id": "u06-05", "unit": "u06", "cat": "詞義", "concept": "u06-cy-囑咐", "label": "第五課〈背影〉詞義「囑咐」", "q": "「囑咐」的意思是？", "options": ["掛念、想念", "趕回去料理喪事", "叮嚀吩咐", "雜亂不堪"], "ans": 2, "exp": "「囑咐」讀作ㄓㄨˇ ㄈㄨˋ，意思是叮嚀吩咐。", "hint1": "想想這個詞通常用在什麼情境。", "hint2": "「囑咐」和「叮嚀」有關。", "passage": null, "variant": false}, {"id": "u06-06", "unit": "u06", "cat": "詞義", "concept": "u06-cy-惦記", "label": "第五課〈背影〉詞義「惦記」", "q": "「惦記」的意思是？", "options": ["叮嚀吩咐", "趕回去料理喪事", "雜亂不堪", "掛念、想念"], "ans": 3, "exp": "「惦記」讀作ㄉㄧㄢˋ ㄐㄧˋ，意思是掛念、想念。", "hint1": "想想這個詞通常用在什麼情境。", "hint2": "「惦記」和「掛念」有關。", "passage": null, "variant": false}, {"id": "u06-07", "unit": "u06", "cat": "詞義", "concept": "u06-cy-奔喪", "label": "第五課〈背影〉詞義「奔喪」", "q": "「奔喪」的意思是？", "options": ["雜亂不堪", "叮嚀吩咐", "趕回去料理喪事", "掛念、想念"], "ans": 2, "exp": "「奔喪」讀作ㄅㄣ ㄙㄤ，意思是趕回去料理喪事。", "hint1": "想想這個詞通常用在什麼情境。", "hint2": "「奔喪」和「趕回」有關。", "passage": null, "variant": false}, {"id": "u06-08", "unit": "u06", "cat": "詞義運用", "concept": "u06-yy-躊躇", "label": "第五課〈背影〉詞義「躊躇」", "q": "選出最適合填入空格的詞：他在門口＿了半天，不敢進去。", "options": ["蹣跚", "躊躇", "瑣屑", "頹唐"], "ans": 1, "exp": "「躊躇」意思是猶豫不決，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「猶豫不決」。", "passage": null, "variant": false}, {"id": "u06-09", "unit": "u06", "cat": "詞義運用", "concept": "u06-yy-蹣跚", "label": "第五課〈背影〉詞義「蹣跚」", "q": "選出最適合填入空格的詞：老人拄著拐杖，步履＿。", "options": ["狼藉", "蹣跚", "瑣屑", "頹唐"], "ans": 1, "exp": "「蹣跚」意思是走路搖晃不穩，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「走路搖晃不穩」。", "passage": null, "variant": false}, {"id": "u06-10", "unit": "u06", "cat": "詞義運用", "concept": "u06-yy-頹唐", "label": "第五課〈背影〉詞義「頹唐」", "q": "選出最適合填入空格的詞：連日熬夜，他顯得十分＿。", "options": ["狼藉", "囑咐", "頹唐", "瑣屑"], "ans": 2, "exp": "「頹唐」意思是精神委靡不振，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「精神委靡不振」。", "passage": null, "variant": false}, {"id": "u06-11", "unit": "u06", "cat": "詞義運用", "concept": "u06-yy-瑣屑", "label": "第五課〈背影〉詞義「瑣屑」", "q": "選出最適合填入空格的詞：不要為＿的小事煩心。", "options": ["囑咐", "狼藉", "瑣屑", "惦記"], "ans": 2, "exp": "「瑣屑」意思是細小繁雜，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「細小繁雜」。", "passage": null, "variant": false}, {"id": "u06-12", "unit": "u06", "cat": "成語運用", "concept": "u06-idiom-觸目傷懷", "label": "第五課〈背影〉成語「觸目傷懷」", "q": "選出最適合填入空格的成語：回到老家看到空屋，不禁＿。", "options": ["無微不至", "老淚縱橫", "觸目傷懷", "念念不忘"], "ans": 2, "exp": "「觸目傷懷」意思是看到眼前景象而心中感傷。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「看到眼前景象而心中感傷」。", "passage": null, "variant": false}, {"id": "u06-13", "unit": "u06", "cat": "成語運用", "concept": "u06-idiom-無微不至", "label": "第五課〈背影〉成語「無微不至」", "q": "選出最適合填入空格的成語：父母對孩子的照顧＿。", "options": ["老淚縱橫", "念念不忘", "觸目傷懷", "無微不至"], "ans": 3, "exp": "「無微不至」意思是照顧得非常周到細緻。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「照顧得非常周到細緻」。", "passage": null, "variant": false}, {"id": "u06-14", "unit": "u06", "cat": "成語運用", "concept": "u06-idiom-念念不忘", "label": "第五課〈背影〉成語「念念不忘」", "q": "選出最適合填入空格的成語：他對故鄉的景物＿。", "options": ["念念不忘", "老淚縱橫", "觸目傷懷", "無微不至"], "ans": 0, "exp": "「念念不忘」意思是時刻記在心裡不忘記。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「時刻記在心裡不忘記」。", "passage": null, "variant": false}, {"id": "u06-15", "unit": "u06", "cat": "成語運用", "concept": "u06-idiom-老淚縱橫", "label": "第五課〈背影〉成語「老淚縱橫」", "q": "選出最適合填入空格的成語：談起往事，爺爺＿。", "options": ["老淚縱橫", "觸目傷懷", "無微不至", "念念不忘"], "ans": 0, "exp": "「老淚縱橫」意思是老人悲傷得淚流滿面。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「老人悲傷得淚流滿面」。", "passage": null, "variant": false}, {"id": "u06-16", "unit": "u06", "cat": "修辭辨識", "concept": "u06-rhet-譬喻", "label": "第五課〈背影〉修辭「譬喻」", "q": "「父親的背影像一座山，擋在風雨前面。」主要運用了哪種修辭？", "options": ["擬人", "排比", "譬喻", "映襯"], "ans": 2, "exp": "用山比喻父親的背影。", "hint1": "看句子把什麼寫成了什麼、有沒有重複或並列。", "hint2": "用山比喻父親的背影。。", "passage": null, "variant": false}, {"id": "u06-17", "unit": "u06", "cat": "修辭辨識", "concept": "u06-rhet-擬人", "label": "第五課〈背影〉修辭「擬人」", "q": "「淚水悄悄爬上他的臉頰。」主要運用了哪種修辭？", "options": ["擬人", "映襯", "排比", "譬喻"], "ans": 0, "exp": "淚水像人一樣「爬」。", "hint1": "看句子把什麼寫成了什麼、有沒有重複或並列。", "hint2": "淚水像人一樣「爬」。。", "passage": null, "variant": false}, {"id": "u06-18", "unit": "u06", "cat": "修辭辨識", "concept": "u06-rhet-類疊", "label": "第五課〈背影〉修辭「類疊」", "q": "「他走了，走了，越走越遠。」主要運用了哪種修辭？", "options": ["譬喻", "類疊", "排比", "擬人"], "ans": 1, "exp": "「走了」重複，強調遠去。", "hint1": "看句子把什麼寫成了什麼、有沒有重複或並列。", "hint2": "「走了」重複。", "passage": null, "variant": false}, {"id": "u06-19", "unit": "u06", "cat": "文意與常識", "concept": "u06-fact-0", "label": "第五課〈背影〉文意常識", "q": "〈背影〉的作者是誰？", "options": ["沈復", "朱自清", "杏林子", "胡適"], "ans": 1, "exp": "作者是朱自清。", "hint1": "回想這一課的作者、主旨或寫作手法。", "hint2": "作者是朱自清。", "passage": null, "variant": false}, {"id": "u06-20", "unit": "u06", "cat": "文意與常識", "concept": "u06-fact-1", "label": "第五課〈背影〉文意常識", "q": "文中父親為作者做了什麼事？", "options": ["送他出國留學", "買了一輛車", "爬過月臺買橘子", "寫了一封長信"], "ans": 2, "exp": "父親爬月臺買橘子是經典細節。", "hint1": "回想這一課的作者、主旨或寫作手法。", "hint2": "父親爬月臺買橘子是經典細節。", "passage": null, "variant": false}, {"id": "u06-21", "unit": "u06", "cat": "文意與常識", "concept": "u06-fact-2", "label": "第五課〈背影〉文意常識", "q": "本文主要運用的敘述手法是？", "options": ["順敘法", "插敘法", "補敘法", "倒敘法"], "ans": 3, "exp": "文章由現在回憶過去，是倒敘法。", "hint1": "回想這一課的作者、主旨或寫作手法。", "hint2": "文章由現在回憶過去，是倒敘法。", "passage": null, "variant": false}, {"id": "u06-22", "unit": "u06", "cat": "閱讀理解", "concept": "u06-reading", "label": "第五課〈背影〉閱讀理解", "q": "爸爸的愛表現在哪裡？", "options": ["買了昂貴的禮物", "買包子、繫圍巾等小事", "說了很多甜言蜜語", "寫了長信"], "ans": 1, "exp": "愛藏在生活細節裡。", "hint1": "回到短文找關鍵句，不要只憑印象。", "hint2": "愛藏在生活細節裡。", "passage": "火車快開了，爸爸把一袋熱騰騰的包子塞進小宇手裡，又替他把圍巾繫好。平常爸爸話不多，小宇總覺得他不關心自己；看著爸爸站在月臺上揮手、身影越來越小，他忽然鼻子一酸，原來愛都藏在這些小事裡。", "variant": false}, {"id": "u06-23", "unit": "u06", "cat": "閱讀理解", "concept": "u06-reading", "label": "第五課〈背影〉閱讀理解", "q": "小宇的心情轉變是？", "options": ["從誤解到感動", "從無聊到興奮", "從開心到生氣", "從害怕到放鬆"], "ans": 0, "exp": "他由覺得不被關心轉為感動。", "hint1": "回到短文找關鍵句，不要只憑印象。", "hint2": "他由覺得不被關心轉為感動。", "passage": "火車快開了，爸爸把一袋熱騰騰的包子塞進小宇手裡，又替他把圍巾繫好。平常爸爸話不多，小宇總覺得他不關心自己；看著爸爸站在月臺上揮手、身影越來越小，他忽然鼻子一酸，原來愛都藏在這些小事裡。", "variant": false}, {"id": "u06-24", "unit": "u06", "cat": "閱讀理解", "concept": "u06-reading", "label": "第五課〈背影〉閱讀理解", "q": "「身影越來越小」的作用是？", "options": ["表示爸爸走遠了很開心", "強化離別的不捨", "描寫月臺很大", "說明火車速度快"], "ans": 1, "exp": "身影變小強化離別之情。", "hint1": "回到短文找關鍵句，不要只憑印象。", "hint2": "身影變小強化離別之情。", "passage": "火車快開了，爸爸把一袋熱騰騰的包子塞進小宇手裡，又替他把圍巾繫好。平常爸爸話不多，小宇總覺得他不關心自己；看著爸爸站在月臺上揮手、身影越來越小，他忽然鼻子一酸，原來愛都藏在這些小事裡。", "variant": false}, {"id": "u06-25", "unit": "u06", "cat": "閱讀理解", "concept": "u06-reading", "label": "第五課〈背影〉閱讀理解", "q": "這段文字的主題與〈背影〉相同之處是？", "options": ["童年想像", "苦練成功", "從細節體會父愛", "誠信交友"], "ans": 2, "exp": "兩者都從細節體會父愛。", "hint1": "回到短文找關鍵句，不要只憑印象。", "hint2": "兩者都從細節體會父愛。", "passage": "火車快開了，爸爸把一袋熱騰騰的包子塞進小宇手裡，又替他把圍巾繫好。平常爸爸話不多，小宇總覺得他不關心自己；看著爸爸站在月臺上揮手、身影越來越小，他忽然鼻子一酸，原來愛都藏在這些小事裡。", "variant": false}, {"id": "u06-26", "unit": "u06", "cat": "詞義運用", "concept": "u06-yy-躊躇", "label": "第五課〈背影〉詞義「躊躇」", "q": "（換個情境）選出最適合填入空格的詞：他在車站門口＿著，不知該不該上車。", "options": ["頹唐", "躊躇", "瑣屑", "蹣跚"], "ans": 1, "exp": "「躊躇」意思是猶豫不決，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「猶豫不決」。", "passage": null, "variant": true}, {"id": "u06-27", "unit": "u06", "cat": "成語運用", "concept": "u06-idiom-觸目傷懷", "label": "第五課〈背影〉成語「觸目傷懷」", "q": "（換個情境）選出最適合填入空格的成語：看到父親年邁的背影，他不禁＿，想起往事。", "options": ["老淚縱橫", "觸目傷懷", "無微不至", "念念不忘"], "ans": 1, "exp": "「觸目傷懷」意思是看到眼前景象而心中感傷。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「看到眼前景象而心中感傷」。", "passage": null, "variant": true}, {"id": "u06-28", "unit": "u06", "cat": "修辭辨識", "concept": "u06-rhet-譬喻", "label": "第五課〈背影〉修辭「譬喻」", "q": "（換個句子）「父愛像冬日的暖陽，照進心裡。」主要運用了哪種修辭？", "options": ["映襯", "排比", "譬喻", "擬人"], "ans": 2, "exp": "這句運用了譬喻。", "hint1": "看句子把什麼寫成了什麼、有沒有重複或並列。", "hint2": "關鍵在「譬喻」的特徵。", "passage": null, "variant": true}, {"id": "u06-29", "unit": "u06", "cat": "文意與常識", "concept": "u06-fact-2", "label": "第五課〈背影〉文意常識", "q": "（換個問法）媽媽每天早起做早餐、提醒帶傘，這些細節最能說明什麼？", "options": ["親人的愛藏在生活小事裡", "天氣常常下雨", "早餐很重要", "媽媽很愛嘮叨"], "ans": 0, "exp": "正確答案是「親人的愛藏在生活小事裡」，這是本課的主旨應用。", "hint1": "想想這一課想告訴我們什麼道理。", "hint2": "和「親人的愛」有關。", "passage": null, "variant": true}, {"id": "u06-30", "unit": "u06", "cat": "詞義", "concept": "u06-cy-狼藉", "label": "第五課〈背影〉詞義「狼藉」", "q": "（反過來問）意思是「雜亂不堪」的詞是哪一個？", "options": ["奔喪", "惦記", "狼藉", "囑咐"], "ans": 2, "exp": "「狼藉」讀作ㄌㄤˊ ㄐㄧˊ，意思是雜亂不堪。", "hint1": "想想每個詞的意思。", "hint2": "正確的詞讀作ㄌㄤˊ ㄐㄧˊ。", "passage": null, "variant": true}, {"id": "u07-01", "unit": "u07", "cat": "字音", "concept": "u07-zy-束縛", "label": "第六課〈心囚〉字音「束縛」", "q": "「束縛」的正確讀音是？", "options": ["ㄐㄧㄢ ㄖㄣˋ", "ㄕㄨˋ ㄈㄨˋ", "ㄑㄧㄡˊ ㄐㄧㄣˋ", "ㄌㄜˋ ㄍㄨㄢ"], "ans": 1, "exp": "「束縛」讀作ㄕㄨˋ ㄈㄨˋ，意思是限制、綑綁。", "hint1": "注意「束縛」每個字的聲調。", "hint2": "正確讀音的第一個音節是「ㄕㄨˋ」。", "passage": null, "variant": false}, {"id": "u07-02", "unit": "u07", "cat": "字音", "concept": "u07-zy-囚禁", "label": "第六課〈心囚〉字音「囚禁」", "q": "「囚禁」的正確讀音是？", "options": ["ㄗˋ ㄧㄡˊ", "ㄑㄧㄡˊ ㄐㄧㄣˋ", "ㄔㄠ ㄩㄝˋ", "ㄋㄧˋ ㄐㄧㄥˋ"], "ans": 1, "exp": "「囚禁」讀作ㄑㄧㄡˊ ㄐㄧㄣˋ，意思是把人關起來限制自由。", "hint1": "注意「囚禁」每個字的聲調。", "hint2": "正確讀音的第一個音節是「ㄑㄧㄡˊ」。", "passage": null, "variant": false}, {"id": "u07-03", "unit": "u07", "cat": "字音", "concept": "u07-zy-超越", "label": "第六課〈心囚〉字音「超越」", "q": "「超越」的正確讀音是？", "options": ["ㄐㄧㄢ ㄖㄣˋ", "ㄌㄜˋ ㄍㄨㄢ", "ㄔㄠ ㄩㄝˋ", "ㄒㄧㄢˋ ㄓˋ"], "ans": 2, "exp": "「超越」讀作ㄔㄠ ㄩㄝˋ，意思是超出、勝過。", "hint1": "注意「超越」每個字的聲調。", "hint2": "正確讀音的第一個音節是「ㄔㄠ」。", "passage": null, "variant": false}, {"id": "u07-04", "unit": "u07", "cat": "詞義", "concept": "u07-cy-逆境", "label": "第六課〈心囚〉詞義「逆境」", "q": "「逆境」的意思是？", "options": ["不順利的境遇", "堅強有韌性", "約束、不許超過", "不受拘束"], "ans": 0, "exp": "「逆境」讀作ㄋㄧˋ ㄐㄧㄥˋ，意思是不順利的境遇。", "hint1": "想想這個詞通常用在什麼情境。", "hint2": "「逆境」和「不順」有關。", "passage": null, "variant": false}, {"id": "u07-05", "unit": "u07", "cat": "詞義", "concept": "u07-cy-堅韌", "label": "第六課〈心囚〉詞義「堅韌」", "q": "「堅韌」的意思是？", "options": ["不順利的境遇", "不受拘束", "堅強有韌性", "約束、不許超過"], "ans": 2, "exp": "「堅韌」讀作ㄐㄧㄢ ㄖㄣˋ，意思是堅強有韌性。", "hint1": "想想這個詞通常用在什麼情境。", "hint2": "「堅韌」和「堅強」有關。", "passage": null, "variant": false}, {"id": "u07-06", "unit": "u07", "cat": "詞義", "concept": "u07-cy-自由", "label": "第六課〈心囚〉詞義「自由」", "q": "「自由」的意思是？", "options": ["堅強有韌性", "約束、不許超過", "不順利的境遇", "不受拘束"], "ans": 3, "exp": "「自由」讀作ㄗˋ ㄧㄡˊ，意思是不受拘束。", "hint1": "想想這個詞通常用在什麼情境。", "hint2": "「自由」和「不受」有關。", "passage": null, "variant": false}, {"id": "u07-07", "unit": "u07", "cat": "詞義", "concept": "u07-cy-限制", "label": "第六課〈心囚〉詞義「限制」", "q": "「限制」的意思是？", "options": ["不順利的境遇", "不受拘束", "約束、不許超過", "堅強有韌性"], "ans": 2, "exp": "「限制」讀作ㄒㄧㄢˋ ㄓˋ，意思是約束、不許超過。", "hint1": "想想這個詞通常用在什麼情境。", "hint2": "「限制」和「約束」有關。", "passage": null, "variant": false}, {"id": "u07-08", "unit": "u07", "cat": "詞義運用", "concept": "u07-yy-束縛", "label": "第六課〈心囚〉詞義「束縛」", "q": "選出最適合填入空格的詞：不要被舊觀念＿了思想。", "options": ["超越", "樂觀", "囚禁", "束縛"], "ans": 3, "exp": "「束縛」意思是限制、綑綁，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「限制、綑綁」。", "passage": null, "variant": false}, {"id": "u07-09", "unit": "u07", "cat": "詞義運用", "concept": "u07-yy-囚禁", "label": "第六課〈心囚〉詞義「囚禁」", "q": "選出最適合填入空格的詞：小鳥被＿在籠子裡。", "options": ["囚禁", "逆境", "樂觀", "超越"], "ans": 0, "exp": "「囚禁」意思是把人關起來限制自由，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「把人關起來限制自由」。", "passage": null, "variant": false}, {"id": "u07-10", "unit": "u07", "cat": "詞義運用", "concept": "u07-yy-超越", "label": "第六課〈心囚〉詞義「超越」", "q": "選出最適合填入空格的詞：他努力＿自己的極限。", "options": ["超越", "堅韌", "樂觀", "逆境"], "ans": 0, "exp": "「超越」意思是超出、勝過，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「超出、勝過」。", "passage": null, "variant": false}, {"id": "u07-11", "unit": "u07", "cat": "詞義運用", "concept": "u07-yy-樂觀", "label": "第六課〈心囚〉詞義「樂觀」", "q": "選出最適合填入空格的詞：遇到挫折，他依然保持＿。", "options": ["樂觀", "逆境", "堅韌", "自由"], "ans": 0, "exp": "「樂觀」意思是對事情抱持積極正面的看法，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「對事情抱持積極正面的看法」。", "passage": null, "variant": false}, {"id": "u07-12", "unit": "u07", "cat": "成語運用", "concept": "u07-idiom-自強不息", "label": "第六課〈心囚〉成語「自強不息」", "q": "選出最適合填入空格的成語：他身處逆境仍＿，令人敬佩。", "options": ["自強不息", "樂觀進取", "心胸開闊", "突破重圍"], "ans": 0, "exp": "「自強不息」意思是自己努力向上，不停歇。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「自己努力向上，不停歇」。", "passage": null, "variant": false}, {"id": "u07-13", "unit": "u07", "cat": "成語運用", "concept": "u07-idiom-樂觀進取", "label": "第六課〈心囚〉成語「樂觀進取」", "q": "選出最適合填入空格的成語：她＿的態度感染了大家。", "options": ["自強不息", "心胸開闊", "突破重圍", "樂觀進取"], "ans": 3, "exp": "「樂觀進取」意思是積極正面、努力向前。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「積極正面、努力向前」。", "passage": null, "variant": false}, {"id": "u07-14", "unit": "u07", "cat": "成語運用", "concept": "u07-idiom-突破重圍", "label": "第六課〈心囚〉成語「突破重圍」", "q": "選出最適合填入空格的成語：他克服困難，終於＿。", "options": ["樂觀進取", "自強不息", "突破重圍", "心胸開闊"], "ans": 2, "exp": "「突破重圍」意思是衝破層層阻礙。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「衝破層層阻礙」。", "passage": null, "variant": false}, {"id": "u07-15", "unit": "u07", "cat": "成語運用", "concept": "u07-idiom-心胸開闊", "label": "第六課〈心囚〉成語「心胸開闊」", "q": "選出最適合填入空格的成語：＿的人不容易被小事困擾。", "options": ["自強不息", "心胸開闊", "突破重圍", "樂觀進取"], "ans": 1, "exp": "「心胸開闊」意思是胸懷寬廣，不計較。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「胸懷寬廣，不計較」。", "passage": null, "variant": false}, {"id": "u07-16", "unit": "u07", "cat": "修辭辨識", "concept": "u07-rhet-映襯", "label": "第六課〈心囚〉修辭「映襯」", "q": "「身體被困住，心卻能飛翔。」主要運用了哪種修辭？", "options": ["排比", "映襯", "譬喻", "擬人"], "ans": 1, "exp": "身體受困與心靈自由對比。", "hint1": "看句子把什麼寫成了什麼、有沒有重複或並列。", "hint2": "身體受困與心靈自由對比。。", "passage": null, "variant": false}, {"id": "u07-17", "unit": "u07", "cat": "修辭辨識", "concept": "u07-rhet-譬喻", "label": "第六課〈心囚〉修辭「譬喻」", "q": "「心像一隻鳥，渴望飛向天空。」主要運用了哪種修辭？", "options": ["映襯", "擬人", "譬喻", "排比"], "ans": 2, "exp": "用鳥比喻心。", "hint1": "看句子把什麼寫成了什麼、有沒有重複或並列。", "hint2": "用鳥比喻心。。", "passage": null, "variant": false}, {"id": "u07-18", "unit": "u07", "cat": "修辭辨識", "concept": "u07-rhet-擬人", "label": "第六課〈心囚〉修辭「擬人」", "q": "「希望在黑暗中向他招手。」主要運用了哪種修辭？", "options": ["排比", "譬喻", "映襯", "擬人"], "ans": 3, "exp": "希望像人一樣招手。", "hint1": "看句子把什麼寫成了什麼、有沒有重複或並列。", "hint2": "希望像人一樣招手。。", "passage": null, "variant": false}, {"id": "u07-19", "unit": "u07", "cat": "文意與常識", "concept": "u07-fact-0", "label": "第六課〈心囚〉文意常識", "q": "〈心囚〉的作者杏林子本名是？", "options": ["琹涵", "楊喚", "劉俠", "胡適"], "ans": 2, "exp": "杏林子本名劉俠。", "hint1": "回想這一課的作者、主旨或寫作手法。", "hint2": "杏林子本名劉俠。", "passage": null, "variant": false}, {"id": "u07-20", "unit": "u07", "cat": "文意與常識", "concept": "u07-fact-1", "label": "第六課〈心囚〉文意常識", "q": "杏林子面對的困境是什麼？", "options": ["失去工作", "離鄉背井", "疾病使行動不便", "考試失敗"], "ans": 2, "exp": "她因疾病行動不便，卻樂觀超越。", "hint1": "回想這一課的作者、主旨或寫作手法。", "hint2": "她因疾病行動不便，卻樂觀超越。", "passage": null, "variant": false}, {"id": "u07-21", "unit": "u07", "cat": "文意與常識", "concept": "u07-fact-2", "label": "第六課〈心囚〉文意常識", "q": "本文運用的寫作技巧與主旨是？", "options": ["語錄體，強調自省", "諧音雙關，重視品格", "正反對比，強調心靈自由", "倒敘法，懷念父親"], "ans": 2, "exp": "本文以正反對比寫心靈超越限制。", "hint1": "回想這一課的作者、主旨或寫作手法。", "hint2": "本文以正反對比寫心靈超越限制。", "passage": null, "variant": false}, {"id": "u07-22", "unit": "u07", "cat": "閱讀理解", "concept": "u07-reading", "label": "第六課〈心囚〉閱讀理解", "q": "小文一開始的心情是？", "options": ["毫不在意", "沮喪，覺得受限", "生氣憤怒", "開心興奮"], "ans": 1, "exp": "她覺得什麼都不能做，心情沮喪。", "hint1": "回到短文找關鍵句，不要只憑印象。", "hint2": "她覺得什麼都不能做，心情沮喪。", "passage": "小文因車禍暫時要坐輪椅，一開始她覺得自己什麼都不能做。後來她在圖書館當志工，幫同學找書、說故事，笑容又回來了。她說：「腳不能走，路還是可以自己選。」", "variant": false}, {"id": "u07-23", "unit": "u07", "cat": "閱讀理解", "concept": "u07-reading", "label": "第六課〈心囚〉閱讀理解", "q": "小文如何改變現況？", "options": ["等待別人幫助", "放棄一切活動", "怪罪他人", "當志工幫助別人"], "ans": 3, "exp": "她主動當志工找回笑容。", "hint1": "回到短文找關鍵句，不要只憑印象。", "hint2": "她主動當志工找回笑容。", "passage": "小文因車禍暫時要坐輪椅，一開始她覺得自己什麼都不能做。後來她在圖書館當志工，幫同學找書、說故事，笑容又回來了。她說：「腳不能走，路還是可以自己選。」", "variant": false}, {"id": "u07-24", "unit": "u07", "cat": "閱讀理解", "concept": "u07-reading", "label": "第六課〈心囚〉閱讀理解", "q": "「路還是可以自己選」的意思是？", "options": ["輪椅可以走任何路", "心靈與選擇不受身體限制", "不用別人幫忙推輪椅", "路有很多條"], "ans": 1, "exp": "強調心靈自由與自主選擇。", "hint1": "回到短文找關鍵句，不要只憑印象。", "hint2": "強調心靈自由與自主選擇。", "passage": "小文因車禍暫時要坐輪椅，一開始她覺得自己什麼都不能做。後來她在圖書館當志工，幫同學找書、說故事，笑容又回來了。她說：「腳不能走，路還是可以自己選。」", "variant": false}, {"id": "u07-25", "unit": "u07", "cat": "閱讀理解", "concept": "u07-reading", "label": "第六課〈心囚〉閱讀理解", "q": "這段文字與〈心囚〉相同的主題是？", "options": ["朋友的誠信", "父愛的細節", "標點的重要", "超越限制，心靈自由"], "ans": 3, "exp": "兩者都談超越身體限制。", "hint1": "回到短文找關鍵句，不要只憑印象。", "hint2": "兩者都談超越身體限制。", "passage": "小文因車禍暫時要坐輪椅，一開始她覺得自己什麼都不能做。後來她在圖書館當志工，幫同學找書、說故事，笑容又回來了。她說：「腳不能走，路還是可以自己選。」", "variant": false}, {"id": "u07-26", "unit": "u07", "cat": "詞義運用", "concept": "u07-yy-束縛", "label": "第六課〈心囚〉詞義「束縛」", "q": "（換個情境）選出最適合填入空格的詞：他被＿在狹小的房間裡，渴望外面的世界。", "options": ["超越", "囚禁", "束縛", "樂觀"], "ans": 2, "exp": "「束縛」意思是限制、綑綁，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「限制、綑綁」。", "passage": null, "variant": true}, {"id": "u07-27", "unit": "u07", "cat": "成語運用", "concept": "u07-idiom-自強不息", "label": "第六課〈心囚〉成語「自強不息」", "q": "（換個情境）選出最適合填入空格的成語：即使環境艱難，她仍＿，從不放棄。", "options": ["突破重圍", "心胸開闊", "自強不息", "樂觀進取"], "ans": 2, "exp": "「自強不息」意思是自己努力向上，不停歇。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「自己努力向上，不停歇」。", "passage": null, "variant": true}, {"id": "u07-28", "unit": "u07", "cat": "修辭辨識", "concept": "u07-rhet-映襯", "label": "第六課〈心囚〉修辭「映襯」", "q": "（換個句子）「外表柔弱，內心卻無比堅強。」主要運用了哪種修辭？", "options": ["映襯", "譬喻", "擬人", "排比"], "ans": 0, "exp": "這句運用了映襯。", "hint1": "看句子把什麼寫成了什麼、有沒有重複或並列。", "hint2": "關鍵在「映襯」的特徵。", "passage": null, "variant": true}, {"id": "u07-29", "unit": "u07", "cat": "文意與常識", "concept": "u07-fact-2", "label": "第六課〈心囚〉文意常識", "q": "（換個問法）行動不便的人積極參與社團活動，這最符合〈心囚〉的哪個精神？", "options": ["身體自由最重要", "心靈自由，超越限制", "凡事依賴別人", "放棄夢想比較輕鬆"], "ans": 1, "exp": "正確答案是「心靈自由，超越限制」，這是本課的主旨應用。", "hint1": "想想這一課想告訴我們什麼道理。", "hint2": "和「心靈自由」有關。", "passage": null, "variant": true}, {"id": "u07-30", "unit": "u07", "cat": "詞義", "concept": "u07-cy-逆境", "label": "第六課〈心囚〉詞義「逆境」", "q": "（反過來問）意思是「不順利的境遇」的詞是哪一個？", "options": ["堅韌", "逆境", "限制", "自由"], "ans": 1, "exp": "「逆境」讀作ㄋㄧˋ ㄐㄧㄥˋ，意思是不順利的境遇。", "hint1": "想想每個詞的意思。", "hint2": "正確的詞讀作ㄋㄧˋ ㄐㄧㄥˋ。", "passage": null, "variant": true}, {"id": "u08-01", "unit": "u08", "cat": "字音", "concept": "u08-zy-檢索", "label": "語文常識（二）閱讀導航與資訊檢索字音「檢索」", "q": "「檢索」的正確讀音是？", "options": ["ㄓㄞ ㄧㄠˋ", "ㄎㄜˇ ㄒㄧㄣˋ ㄉㄨˋ", "ㄍㄨㄢ ㄐㄧㄢˋ ㄗˋ", "ㄐㄧㄢˇ ㄙㄨㄛˇ"], "ans": 3, "exp": "「檢索」讀作ㄐㄧㄢˇ ㄙㄨㄛˇ，意思是查找資料。", "hint1": "注意「檢索」每個字的聲調。", "hint2": "正確讀音的第一個音節是「ㄐㄧㄢˇ」。", "passage": null, "variant": false}, {"id": "u08-02", "unit": "u08", "cat": "字音", "concept": "u08-zy-關鍵字", "label": "語文常識（二）閱讀導航與資訊檢索字音「關鍵字」", "q": "「關鍵字」的正確讀音是？", "options": ["ㄆㄢˋ ㄉㄨˊ", "ㄌㄞˊ ㄩㄢˊ", "ㄍㄨㄢ ㄐㄧㄢˋ ㄗˋ", "ㄇㄨˋ ㄌㄨˋ"], "ans": 2, "exp": "「關鍵字」讀作ㄍㄨㄢ ㄐㄧㄢˋ ㄗˋ，意思是搜尋時最具代表性的詞。", "hint1": "注意「關鍵字」每個字的聲調。", "hint2": "正確讀音的第一個音節是「ㄍㄨㄢ」。", "passage": null, "variant": false}, {"id": "u08-03", "unit": "u08", "cat": "字音", "concept": "u08-zy-目錄", "label": "語文常識（二）閱讀導航與資訊檢索字音「目錄」", "q": "「目錄」的正確讀音是？", "options": ["ㄓㄞ ㄧㄠˋ", "ㄘㄜˋ ㄌㄩㄝˋ", "ㄎㄜˇ ㄒㄧㄣˋ ㄉㄨˋ", "ㄇㄨˋ ㄌㄨˋ"], "ans": 3, "exp": "「目錄」讀作ㄇㄨˋ ㄌㄨˋ，意思是書中章節的清單。", "hint1": "注意「目錄」每個字的聲調。", "hint2": "正確讀音的第一個音節是「ㄇㄨˋ」。", "passage": null, "variant": false}, {"id": "u08-04", "unit": "u08", "cat": "詞義", "concept": "u08-cy-判讀", "label": "語文常識（二）閱讀導航與資訊檢索詞義「判讀」", "q": "「判讀」的意思是？", "options": ["做事的方法計畫", "值得相信的程度", "判斷解讀", "資料的出處"], "ans": 2, "exp": "「判讀」讀作ㄆㄢˋ ㄉㄨˊ，意思是判斷解讀。", "hint1": "想想這個詞通常用在什麼情境。", "hint2": "「判讀」和「判斷」有關。", "passage": null, "variant": false}, {"id": "u08-05", "unit": "u08", "cat": "詞義", "concept": "u08-cy-可信度", "label": "語文常識（二）閱讀導航與資訊檢索詞義「可信度」", "q": "「可信度」的意思是？", "options": ["做事的方法計畫", "資料的出處", "判斷解讀", "值得相信的程度"], "ans": 3, "exp": "「可信度」讀作ㄎㄜˇ ㄒㄧㄣˋ ㄉㄨˋ，意思是值得相信的程度。", "hint1": "想想這個詞通常用在什麼情境。", "hint2": "「可信度」和「值得」有關。", "passage": null, "variant": false}, {"id": "u08-06", "unit": "u08", "cat": "詞義", "concept": "u08-cy-來源", "label": "語文常識（二）閱讀導航與資訊檢索詞義「來源」", "q": "「來源」的意思是？", "options": ["值得相信的程度", "資料的出處", "做事的方法計畫", "判斷解讀"], "ans": 1, "exp": "「來源」讀作ㄌㄞˊ ㄩㄢˊ，意思是資料的出處。", "hint1": "想想這個詞通常用在什麼情境。", "hint2": "「來源」和「資料」有關。", "passage": null, "variant": false}, {"id": "u08-07", "unit": "u08", "cat": "詞義", "concept": "u08-cy-策略", "label": "語文常識（二）閱讀導航與資訊檢索詞義「策略」", "q": "「策略」的意思是？", "options": ["資料的出處", "判斷解讀", "值得相信的程度", "做事的方法計畫"], "ans": 3, "exp": "「策略」讀作ㄘㄜˋ ㄌㄩㄝˋ，意思是做事的方法計畫。", "hint1": "想想這個詞通常用在什麼情境。", "hint2": "「策略」和「做事」有關。", "passage": null, "variant": false}, {"id": "u08-08", "unit": "u08", "cat": "詞義運用", "concept": "u08-yy-檢索", "label": "語文常識（二）閱讀導航與資訊檢索詞義「檢索」", "q": "選出最適合填入空格的詞：上網＿資料時要下對關鍵字。", "options": ["目錄", "檢索", "摘要", "關鍵字"], "ans": 1, "exp": "「檢索」意思是查找資料，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「查找資料」。", "passage": null, "variant": false}, {"id": "u08-09", "unit": "u08", "cat": "詞義運用", "concept": "u08-yy-關鍵字", "label": "語文常識（二）閱讀導航與資訊檢索詞義「關鍵字」", "q": "選出最適合填入空格的詞：用＿搜尋，比較容易找到資料。", "options": ["判讀", "目錄", "關鍵字", "摘要"], "ans": 2, "exp": "「關鍵字」意思是搜尋時最具代表性的詞，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「搜尋時最具代表性的詞」。", "passage": null, "variant": false}, {"id": "u08-10", "unit": "u08", "cat": "詞義運用", "concept": "u08-yy-目錄", "label": "語文常識（二）閱讀導航與資訊檢索詞義「目錄」", "q": "選出最適合填入空格的詞：先看＿，能快速掌握全書架構。", "options": ["可信度", "目錄", "判讀", "摘要"], "ans": 1, "exp": "「目錄」意思是書中章節的清單，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「書中章節的清單」。", "passage": null, "variant": false}, {"id": "u08-11", "unit": "u08", "cat": "詞義運用", "concept": "u08-yy-摘要", "label": "語文常識（二）閱讀導航與資訊檢索詞義「摘要」", "q": "選出最適合填入空格的詞：讀完文章寫＿，幫助記憶。", "options": ["可信度", "摘要", "來源", "判讀"], "ans": 1, "exp": "「摘要」意思是摘錄重點的簡短文字，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「摘錄重點的簡短文字」。", "passage": null, "variant": false}, {"id": "u08-12", "unit": "u08", "cat": "成語運用", "concept": "u08-idiom-去蕪存菁", "label": "語文常識（二）閱讀導航與資訊檢索成語「去蕪存菁」", "q": "選出最適合填入空格的成語：整理筆記要＿，留下重點。", "options": ["融會貫通", "去蕪存菁", "條分縷析", "舉一反三"], "ans": 1, "exp": "「去蕪存菁」意思是去除雜質，保留精華。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「去除雜質，保留精華」。", "passage": null, "variant": false}, {"id": "u08-13", "unit": "u08", "cat": "成語運用", "concept": "u08-idiom-融會貫通", "label": "語文常識（二）閱讀導航與資訊檢索成語「融會貫通」", "q": "選出最適合填入空格的成語：他把各課內容＿，考試得心應手。", "options": ["融會貫通", "條分縷析", "舉一反三", "去蕪存菁"], "ans": 0, "exp": "「融會貫通」意思是把知識理解透徹並連貫運用。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「把知識理解透徹並連貫運用」。", "passage": null, "variant": false}, {"id": "u08-14", "unit": "u08", "cat": "成語運用", "concept": "u08-idiom-舉一反三", "label": "語文常識（二）閱讀導航與資訊檢索成語「舉一反三」", "q": "選出最適合填入空格的成語：學會方法後能＿，解決類似問題。", "options": ["融會貫通", "條分縷析", "舉一反三", "去蕪存菁"], "ans": 2, "exp": "「舉一反三」意思是由一件事推知其他事。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「由一件事推知其他事」。", "passage": null, "variant": false}, {"id": "u08-15", "unit": "u08", "cat": "成語運用", "concept": "u08-idiom-條分縷析", "label": "語文常識（二）閱讀導航與資訊檢索成語「條分縷析」", "q": "選出最適合填入空格的成語：老師＿地講解，學生都懂了。", "options": ["融會貫通", "舉一反三", "去蕪存菁", "條分縷析"], "ans": 3, "exp": "「條分縷析」意思是分析得條理清楚。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「分析得條理清楚」。", "passage": null, "variant": false}, {"id": "u08-16", "unit": "u08", "cat": "修辭辨識", "concept": "u08-rhet-設問", "label": "語文常識（二）閱讀導航與資訊檢索修辭「設問」", "q": "「怎樣才能讀好一本書呢？先看目錄，再抓重點。」主要運用了哪種修辭？", "options": ["譬喻", "設問", "擬人", "排比"], "ans": 1, "exp": "先問再答。", "hint1": "看句子把什麼寫成了什麼、有沒有重複或並列。", "hint2": "先問再答。。", "passage": null, "variant": false}, {"id": "u08-17", "unit": "u08", "cat": "修辭辨識", "concept": "u08-rhet-反問", "label": "語文常識（二）閱讀導航與資訊檢索修辭「反問」", "q": "「沒有查證的資訊，難道能隨便相信嗎？」主要運用了哪種修辭？", "options": ["擬人", "反問", "排比", "譬喻"], "ans": 1, "exp": "用疑問表達否定。", "hint1": "看句子把什麼寫成了什麼、有沒有重複或並列。", "hint2": "用疑問表達否定。。", "passage": null, "variant": false}, {"id": "u08-18", "unit": "u08", "cat": "修辭辨識", "concept": "u08-rhet-排比", "label": "語文常識（二）閱讀導航與資訊檢索修辭「排比」", "q": "「閱讀讓人思考，思考讓人成長，成長讓人改變。」主要運用了哪種修辭？", "options": ["譬喻", "排比", "擬人", "映襯"], "ans": 1, "exp": "結構相似的句子並列。", "hint1": "看句子把什麼寫成了什麼、有沒有重複或並列。", "hint2": "結構相似的句子並列。。", "passage": null, "variant": false}, {"id": "u08-19", "unit": "u08", "cat": "文意與常識", "concept": "u08-fact-0", "label": "語文常識（二）閱讀導航與資訊檢索文意常識", "q": "上網找資料時，最重要的是先做什麼？", "options": ["隨便點第一個結果", "想好關鍵字", "只看圖片", "複製整篇文章"], "ans": 1, "exp": "下對關鍵字才能有效檢索。", "hint1": "回想這一課的作者、主旨或寫作手法。", "hint2": "下對關鍵字才能有效檢索。", "passage": null, "variant": false}, {"id": "u08-20", "unit": "u08", "cat": "文意與常識", "concept": "u08-fact-1", "label": "語文常識（二）閱讀導航與資訊檢索文意常識", "q": "判斷網路資訊可信度的方法是？", "options": ["看標題夠不夠聳動", "查看來源並交叉比對", "看按讚數多不多", "只看一篇文章就相信"], "ans": 1, "exp": "要查來源並交叉比對。", "hint1": "回想這一課的作者、主旨或寫作手法。", "hint2": "要查來源並交叉比對。", "passage": null, "variant": false}, {"id": "u08-21", "unit": "u08", "cat": "文意與常識", "concept": "u08-fact-2", "label": "語文常識（二）閱讀導航與資訊檢索文意常識", "q": "閱讀前先看目錄的好處是？", "options": ["讓書變薄", "掌握文章架構與重點", "可以不用讀內文", "背下所有頁碼"], "ans": 1, "exp": "目錄幫助掌握架構。", "hint1": "回想這一課的作者、主旨或寫作手法。", "hint2": "目錄幫助掌握架構。", "passage": null, "variant": false}, {"id": "u08-22", "unit": "u08", "cat": "閱讀理解", "concept": "u08-reading", "label": "語文常識（二）閱讀導航與資訊檢索閱讀理解", "q": "小庭判斷資料的方法是？", "options": ["選圖片最多的", "選字最少的", "看來源並交叉比對", "只看第一篇"], "ans": 2, "exp": "她看來源並與課本比對。", "hint1": "回到短文找關鍵句，不要只憑印象。", "hint2": "她看來源並與課本比對。", "passage": "小庭要做報告，上網搜尋「健康飲食」，跳出許多文章。她先看作者與網站，發現其中一篇是食品廣告，另一篇是醫院的衛教資料。她選了醫院的資料，還和課本內容比對，才寫進報告。", "variant": false}, {"id": "u08-23", "unit": "u08", "cat": "閱讀理解", "concept": "u08-reading", "label": "語文常識（二）閱讀導航與資訊檢索閱讀理解", "q": "食品廣告的可信度較低，原因是？", "options": ["太長了", "沒有圖片", "目的是推銷產品，可能誇大", "字太小"], "ans": 2, "exp": "廣告有推銷目的，可能誇大。", "hint1": "回到短文找關鍵句，不要只憑印象。", "hint2": "廣告有推銷目的，可能誇大。", "passage": "小庭要做報告，上網搜尋「健康飲食」，跳出許多文章。她先看作者與網站，發現其中一篇是食品廣告，另一篇是醫院的衛教資料。她選了醫院的資料，還和課本內容比對，才寫進報告。", "variant": false}, {"id": "u08-24", "unit": "u08", "cat": "閱讀理解", "concept": "u08-reading", "label": "語文常識（二）閱讀導航與資訊檢索閱讀理解", "q": "小庭搜尋時用的關鍵字是？", "options": ["報告", "健康飲食", "醫院", "課本"], "ans": 1, "exp": "她搜尋「健康飲食」。", "hint1": "回到短文找關鍵句，不要只憑印象。", "hint2": "她搜尋「健康飲食」。", "passage": "小庭要做報告，上網搜尋「健康飲食」，跳出許多文章。她先看作者與網站，發現其中一篇是食品廣告，另一篇是醫院的衛教資料。她選了醫院的資料，還和課本內容比對，才寫進報告。", "variant": false}, {"id": "u08-25", "unit": "u08", "cat": "閱讀理解", "concept": "u08-reading", "label": "語文常識（二）閱讀導航與資訊檢索閱讀理解", "q": "這段文字教我們什麼？", "options": ["檢索資料要判讀可信度", "報告要寫很長", "廣告最可信", "不要上網查資料"], "ans": 0, "exp": "主旨是判讀資訊可信度。", "hint1": "回到短文找關鍵句，不要只憑印象。", "hint2": "主旨是判讀資訊可信度。", "passage": "小庭要做報告，上網搜尋「健康飲食」，跳出許多文章。她先看作者與網站，發現其中一篇是食品廣告，另一篇是醫院的衛教資料。她選了醫院的資料，還和課本內容比對，才寫進報告。", "variant": false}, {"id": "u08-26", "unit": "u08", "cat": "詞義運用", "concept": "u08-yy-檢索", "label": "語文常識（二）閱讀導航與資訊檢索詞義「檢索」", "q": "（換個情境）選出最適合填入空格的詞：上網＿資料前，先想好要找什麼。", "options": ["摘要", "關鍵字", "檢索", "目錄"], "ans": 2, "exp": "「檢索」意思是查找資料，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「查找資料」。", "passage": null, "variant": true}, {"id": "u08-27", "unit": "u08", "cat": "成語運用", "concept": "u08-idiom-去蕪存菁", "label": "語文常識（二）閱讀導航與資訊檢索成語「去蕪存菁」", "q": "（換個情境）選出最適合填入空格的成語：整理重點時要＿，只留精華。", "options": ["舉一反三", "去蕪存菁", "條分縷析", "融會貫通"], "ans": 1, "exp": "「去蕪存菁」意思是去除雜質，保留精華。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「去除雜質，保留精華」。", "passage": null, "variant": true}, {"id": "u08-28", "unit": "u08", "cat": "修辭辨識", "concept": "u08-rhet-設問", "label": "語文常識（二）閱讀導航與資訊檢索修辭「設問」", "q": "（換個句子）「如何查證消息？先找來源，再比對。」主要運用了哪種修辭？", "options": ["譬喻", "設問", "排比", "擬人"], "ans": 1, "exp": "這句運用了設問。", "hint1": "看句子把什麼寫成了什麼、有沒有重複或並列。", "hint2": "關鍵在「設問」的特徵。", "passage": null, "variant": true}, {"id": "u08-29", "unit": "u08", "cat": "文意與常識", "concept": "u08-fact-2", "label": "語文常識（二）閱讀導航與資訊檢索文意常識", "q": "（換個問法）看到「三天瘦十公斤」的廣告標題，最好的做法是？", "options": ["只看標題就相信", "立刻分享給朋友", "查來源與證據，不輕信", "馬上購買產品"], "ans": 2, "exp": "正確答案是「查來源與證據，不輕信」，這是本課的主旨應用。", "hint1": "想想這一課想告訴我們什麼道理。", "hint2": "和「查來源與」有關。", "passage": null, "variant": true}, {"id": "u08-30", "unit": "u08", "cat": "詞義", "concept": "u08-cy-判讀", "label": "語文常識（二）閱讀導航與資訊檢索詞義「判讀」", "q": "（反過來問）意思是「判斷解讀」的詞是哪一個？", "options": ["策略", "來源", "判讀", "可信度"], "ans": 2, "exp": "「判讀」讀作ㄆㄢˋ ㄉㄨˊ，意思是判斷解讀。", "hint1": "想想每個詞的意思。", "hint2": "正確的詞讀作ㄆㄢˋ ㄉㄨˊ。", "passage": null, "variant": true}, {"id": "u09-01", "unit": "u09", "cat": "字音", "concept": "u09-zy-怡然", "label": "第七課〈兒時記趣〉字音「怡然」", "q": "「怡然」的正確讀音是？", "options": ["ㄆㄤˊ ㄖㄢˊ", "ㄧˊ ㄖㄢˊ", "ㄊㄨˊ ㄔㄨ", "ㄑㄩ ㄍㄢˇ"], "ans": 1, "exp": "「怡然」讀作ㄧˊ ㄖㄢˊ，意思是愉快自得的樣子。", "hint1": "注意「怡然」每個字的聲調。", "hint2": "正確讀音的第一個音節是「ㄧˊ」。", "passage": null, "variant": false}, {"id": "u09-02", "unit": "u09", "cat": "字音", "concept": "u09-zy-龐然", "label": "第七課〈兒時記趣〉字音「龐然」", "q": "「龐然」的正確讀音是？", "options": ["ㄆㄤˊ ㄖㄢˊ", "ㄠ ㄒㄧㄢˋ", "ㄇㄧㄠˇ ㄒㄧㄠˇ", "ㄅㄧㄢ ㄉㄚˇ"], "ans": 0, "exp": "「龐然」讀作ㄆㄤˊ ㄖㄢˊ，意思是高大笨重的樣子。", "hint1": "注意「龐然」每個字的聲調。", "hint2": "正確讀音的第一個音節是「ㄆㄤˊ」。", "passage": null, "variant": false}, {"id": "u09-03", "unit": "u09", "cat": "字音", "concept": "u09-zy-藐小", "label": "第七課〈兒時記趣〉字音「藐小」", "q": "「藐小」的正確讀音是？", "options": ["ㄊㄨˊ ㄔㄨ", "ㄑㄩ ㄍㄢˇ", "ㄇㄧㄠˇ ㄒㄧㄠˇ", "ㄒㄧㄤˇ ㄒㄧㄤˋ"], "ans": 2, "exp": "「藐小」讀作ㄇㄧㄠˇ ㄒㄧㄠˇ，意思是非常微小。", "hint1": "注意「藐小」每個字的聲調。", "hint2": "正確讀音的第一個音節是「ㄇㄧㄠˇ」。", "passage": null, "variant": false}, {"id": "u09-04", "unit": "u09", "cat": "詞義", "concept": "u09-cy-鞭打", "label": "第七課〈兒時記趣〉詞義「鞭打」", "q": "「鞭打」的意思是？", "options": ["低於周圍、陷下去", "在心中構想形象", "用鞭子打", "高出周圍"], "ans": 2, "exp": "「鞭打」讀作ㄅㄧㄢ ㄉㄚˇ，意思是用鞭子打。", "hint1": "想想這個詞通常用在什麼情境。", "hint2": "「鞭打」和「用鞭」有關。", "passage": null, "variant": false}, {"id": "u09-05", "unit": "u09", "cat": "詞義", "concept": "u09-cy-凸出", "label": "第七課〈兒時記趣〉詞義「凸出」", "q": "「凸出」的意思是？", "options": ["低於周圍、陷下去", "高出周圍", "用鞭子打", "在心中構想形象"], "ans": 1, "exp": "「凸出」讀作ㄊㄨˊ ㄔㄨ，意思是高出周圍。", "hint1": "想想這個詞通常用在什麼情境。", "hint2": "「凸出」和「高出」有關。", "passage": null, "variant": false}, {"id": "u09-06", "unit": "u09", "cat": "詞義", "concept": "u09-cy-凹陷", "label": "第七課〈兒時記趣〉詞義「凹陷」", "q": "「凹陷」的意思是？", "options": ["高出周圍", "在心中構想形象", "用鞭子打", "低於周圍、陷下去"], "ans": 3, "exp": "「凹陷」讀作ㄠ ㄒㄧㄢˋ，意思是低於周圍、陷下去。", "hint1": "想想這個詞通常用在什麼情境。", "hint2": "「凹陷」和「低於」有關。", "passage": null, "variant": false}, {"id": "u09-07", "unit": "u09", "cat": "詞義", "concept": "u09-cy-想像", "label": "第七課〈兒時記趣〉詞義「想像」", "q": "「想像」的意思是？", "options": ["用鞭子打", "高出周圍", "低於周圍、陷下去", "在心中構想形象"], "ans": 3, "exp": "「想像」讀作ㄒㄧㄤˇ ㄒㄧㄤˋ，意思是在心中構想形象。", "hint1": "想想這個詞通常用在什麼情境。", "hint2": "「想像」和「在心」有關。", "passage": null, "variant": false}, {"id": "u09-08", "unit": "u09", "cat": "詞義運用", "concept": "u09-yy-怡然", "label": "第七課〈兒時記趣〉詞義「怡然」", "q": "選出最適合填入空格的詞：他坐在樹下，＿地看著雲。", "options": ["藐小", "龐然", "驅趕", "怡然"], "ans": 3, "exp": "「怡然」意思是愉快自得的樣子，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「愉快自得的樣子」。", "passage": null, "variant": false}, {"id": "u09-09", "unit": "u09", "cat": "詞義運用", "concept": "u09-yy-龐然", "label": "第七課〈兒時記趣〉詞義「龐然」", "q": "選出最適合填入空格的詞：黑暗中出現一個＿大物，嚇了他一跳。", "options": ["龐然", "驅趕", "鞭打", "藐小"], "ans": 0, "exp": "「龐然」意思是高大笨重的樣子，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「高大笨重的樣子」。", "passage": null, "variant": false}, {"id": "u09-10", "unit": "u09", "cat": "詞義運用", "concept": "u09-yy-藐小", "label": "第七課〈兒時記趣〉詞義「藐小」", "q": "選出最適合填入空格的詞：在他眼中，蟲子顯得十分＿。", "options": ["驅趕", "鞭打", "藐小", "凸出"], "ans": 2, "exp": "「藐小」意思是非常微小，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「非常微小」。", "passage": null, "variant": false}, {"id": "u09-11", "unit": "u09", "cat": "詞義運用", "concept": "u09-yy-驅趕", "label": "第七課〈兒時記趣〉詞義「驅趕」", "q": "選出最適合填入空格的詞：他揮手＿飛來的蚊子。", "options": ["凸出", "凹陷", "鞭打", "驅趕"], "ans": 3, "exp": "「驅趕」意思是趕走，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「趕走」。", "passage": null, "variant": false}, {"id": "u09-12", "unit": "u09", "cat": "成語運用", "concept": "u09-idiom-怡然自得", "label": "第七課〈兒時記趣〉成語「怡然自得」", "q": "選出最適合填入空格的成語：他在花園裡散步，＿。", "options": ["龐然大物", "明察秋毫", "怡然自得", "物外之趣"], "ans": 2, "exp": "「怡然自得」意思是愉快滿足、自在的樣子。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「愉快滿足、自在的樣子」。", "passage": null, "variant": false}, {"id": "u09-13", "unit": "u09", "cat": "成語運用", "concept": "u09-idiom-龐然大物", "label": "第七課〈兒時記趣〉成語「龐然大物」", "q": "選出最適合填入空格的成語：霧中出現一個＿，原來是貨車。", "options": ["物外之趣", "明察秋毫", "怡然自得", "龐然大物"], "ans": 3, "exp": "「龐然大物」意思是高大笨重的東西。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「高大笨重的東西」。", "passage": null, "variant": false}, {"id": "u09-14", "unit": "u09", "cat": "成語運用", "concept": "u09-idiom-明察秋毫", "label": "第七課〈兒時記趣〉成語「明察秋毫」", "q": "選出最適合填入空格的成語：他＿，連錯字都找得出來。", "options": ["龐然大物", "明察秋毫", "怡然自得", "物外之趣"], "ans": 1, "exp": "「明察秋毫」意思是觀察入微，連細微處都看得清。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「觀察入微，連細微處都看得清」。", "passage": null, "variant": false}, {"id": "u09-15", "unit": "u09", "cat": "成語運用", "concept": "u09-idiom-物外之趣", "label": "第七課〈兒時記趣〉成語「物外之趣」", "q": "選出最適合填入空格的成語：觀察小蟲也能得到＿。", "options": ["龐然大物", "怡然自得", "明察秋毫", "物外之趣"], "ans": 3, "exp": "「物外之趣」意思是超脫事物本身、由想像得到的樂趣。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「超脫事物本身、由想像得到的樂趣」。", "passage": null, "variant": false}, {"id": "u09-16", "unit": "u09", "cat": "修辭辨識", "concept": "u09-rhet-誇飾", "label": "第七課〈兒時記趣〉修辭「誇飾」", "q": "「夏蚊成雷，私擬作群鶴舞空。」主要運用了哪種修辭？", "options": ["誇飾", "譬喻", "擬人", "排比"], "ans": 0, "exp": "把蚊子聲誇大成雷聲。", "hint1": "看句子把什麼寫成了什麼、有沒有重複或並列。", "hint2": "把蚊子聲誇大成雷聲。。", "passage": null, "variant": false}, {"id": "u09-17", "unit": "u09", "cat": "修辭辨識", "concept": "u09-rhet-譬喻", "label": "第七課〈兒時記趣〉修辭「譬喻」", "q": "「癩蝦蟆像一隻龐然大物，蹲在草叢裡。」主要運用了哪種修辭？", "options": ["排比", "譬喻", "映襯", "擬人"], "ans": 1, "exp": "用龐然大物比喻癩蝦蟆。", "hint1": "看句子把什麼寫成了什麼、有沒有重複或並列。", "hint2": "用龐然大物比喻癩蝦蟆。。", "passage": null, "variant": false}, {"id": "u09-18", "unit": "u09", "cat": "修辭辨識", "concept": "u09-rhet-擬人", "label": "第七課〈兒時記趣〉修辭「擬人」", "q": "「小蟲子在花瓣上跳舞。」主要運用了哪種修辭？", "options": ["排比", "映襯", "譬喻", "擬人"], "ans": 3, "exp": "蟲子像人一樣跳舞。", "hint1": "看句子把什麼寫成了什麼、有沒有重複或並列。", "hint2": "蟲子像人一樣跳舞。。", "passage": null, "variant": false}, {"id": "u09-19", "unit": "u09", "cat": "文意與常識", "concept": "u09-fact-0", "label": "第七課〈兒時記趣〉文意常識", "q": "〈兒時記趣〉的作者是誰？", "options": ["沈復", "王溢嘉", "胡適", "朱自清"], "ans": 0, "exp": "作者是沈復。", "hint1": "回想這一課的作者、主旨或寫作手法。", "hint2": "作者是沈復。", "passage": null, "variant": false}, {"id": "u09-20", "unit": "u09", "cat": "文意與常識", "concept": "u09-fact-1", "label": "第七課〈兒時記趣〉文意常識", "q": "〈兒時記趣〉出自哪部作品？", "options": ["《背影》", "《論語》", "《心囚》", "《浮生六記》"], "ans": 3, "exp": "出自沈復《浮生六記》。", "hint1": "回想這一課的作者、主旨或寫作手法。", "hint2": "出自沈復《浮生六記》。", "passage": null, "variant": false}, {"id": "u09-21", "unit": "u09", "cat": "文意與常識", "concept": "u09-fact-2", "label": "第七課〈兒時記趣〉文意常識", "q": "本文主要表現什麼？", "options": ["考試的壓力", "想像力帶來的童年樂趣", "父愛的偉大", "交友的誠信"], "ans": 1, "exp": "作者以想像把平凡事物看得有趣。", "hint1": "回想這一課的作者、主旨或寫作手法。", "hint2": "作者以想像把平凡事物看得有趣。", "passage": null, "variant": false}, {"id": "u09-22", "unit": "u09", "cat": "閱讀理解", "concept": "u09-reading", "label": "第七課〈兒時記趣〉閱讀理解", "q": "阿明把螞蟻隊伍想像成什麼？", "options": ["一列火車", "一支軍隊", "一群鳥", "一條河流"], "ans": 1, "exp": "他把螞蟻想像成軍隊。", "hint1": "回到短文找關鍵句，不要只憑印象。", "hint2": "他把螞蟻想像成軍隊。", "passage": "小時候，阿明蹲在牆角看螞蟻搬餅乾屑。在他眼裡，螞蟻隊伍像一支軍隊，餅乾屑是大山，他還幫螞蟻配音：「一二一二，加油！」媽媽笑他無聊，他卻覺得這是全世界最有趣的事。", "variant": false}, {"id": "u09-23", "unit": "u09", "cat": "閱讀理解", "concept": "u09-reading", "label": "第七課〈兒時記趣〉閱讀理解", "q": "阿明覺得有趣的原因是？", "options": ["餅乾很好吃", "媽媽陪他玩", "豐富的想像力", "螞蟻很大隻"], "ans": 2, "exp": "想像力讓平凡事物變有趣。", "hint1": "回到短文找關鍵句，不要只憑印象。", "hint2": "想像力讓平凡事物變有趣。", "passage": "小時候，阿明蹲在牆角看螞蟻搬餅乾屑。在他眼裡，螞蟻隊伍像一支軍隊，餅乾屑是大山，他還幫螞蟻配音：「一二一二，加油！」媽媽笑他無聊，他卻覺得這是全世界最有趣的事。", "variant": false}, {"id": "u09-24", "unit": "u09", "cat": "閱讀理解", "concept": "u09-reading", "label": "第七課〈兒時記趣〉閱讀理解", "q": "媽媽的反應是？", "options": ["跟他一起配音", "覺得他無聊", "幫他拍照", "生氣責罵"], "ans": 1, "exp": "媽媽笑他無聊。", "hint1": "回到短文找關鍵句，不要只憑印象。", "hint2": "媽媽笑他無聊。", "passage": "小時候，阿明蹲在牆角看螞蟻搬餅乾屑。在他眼裡，螞蟻隊伍像一支軍隊，餅乾屑是大山，他還幫螞蟻配音：「一二一二，加油！」媽媽笑他無聊，他卻覺得這是全世界最有趣的事。", "variant": false}, {"id": "u09-25", "unit": "u09", "cat": "閱讀理解", "concept": "u09-reading", "label": "第七課〈兒時記趣〉閱讀理解", "q": "這段文字與〈兒時記趣〉相同的主題是？", "options": ["謹言慎行", "心靈自由", "想像力帶來物外之趣", "苦練成功"], "ans": 2, "exp": "兩者都談想像的樂趣。", "hint1": "回到短文找關鍵句，不要只憑印象。", "hint2": "兩者都談想像的樂趣。", "passage": "小時候，阿明蹲在牆角看螞蟻搬餅乾屑。在他眼裡，螞蟻隊伍像一支軍隊，餅乾屑是大山，他還幫螞蟻配音：「一二一二，加油！」媽媽笑他無聊，他卻覺得這是全世界最有趣的事。", "variant": false}, {"id": "u09-26", "unit": "u09", "cat": "詞義運用", "concept": "u09-yy-怡然", "label": "第七課〈兒時記趣〉詞義「怡然」", "q": "（換個情境）選出最適合填入空格的詞：他＿地坐在湖邊釣魚，心情放鬆。", "options": ["怡然", "龐然", "驅趕", "藐小"], "ans": 0, "exp": "「怡然」意思是愉快自得的樣子，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「愉快自得的樣子」。", "passage": null, "variant": true}, {"id": "u09-27", "unit": "u09", "cat": "成語運用", "concept": "u09-idiom-怡然自得", "label": "第七課〈兒時記趣〉成語「怡然自得」", "q": "（換個情境）選出最適合填入空格的成語：在花園裡看花賞鳥，他感到＿。", "options": ["明察秋毫", "龐然大物", "物外之趣", "怡然自得"], "ans": 3, "exp": "「怡然自得」意思是愉快滿足、自在的樣子。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「愉快滿足、自在的樣子」。", "passage": null, "variant": true}, {"id": "u09-28", "unit": "u09", "cat": "修辭辨識", "concept": "u09-rhet-誇飾", "label": "第七課〈兒時記趣〉修辭「誇飾」", "q": "（換個句子）「蚊子的叫聲大得像打雷一樣。」主要運用了哪種修辭？", "options": ["擬人", "排比", "誇飾", "譬喻"], "ans": 2, "exp": "這句運用了誇飾。", "hint1": "看句子把什麼寫成了什麼、有沒有重複或並列。", "hint2": "關鍵在「誇飾」的特徵。", "passage": null, "variant": true}, {"id": "u09-29", "unit": "u09", "cat": "文意與常識", "concept": "u09-fact-2", "label": "第七課〈兒時記趣〉文意常識", "q": "（換個問法）把雲朵想像成棉花糖、把樹影想像成怪獸，這種能力是？", "options": ["想像力", "模仿能力", "記憶力", "計算能力"], "ans": 0, "exp": "正確答案是「想像力」，這是本課的主旨應用。", "hint1": "想想這一課想告訴我們什麼道理。", "hint2": "和「想像力」有關。", "passage": null, "variant": true}, {"id": "u09-30", "unit": "u09", "cat": "詞義", "concept": "u09-cy-鞭打", "label": "第七課〈兒時記趣〉詞義「鞭打」", "q": "（反過來問）意思是「用鞭子打」的詞是哪一個？", "options": ["想像", "凸出", "鞭打", "凹陷"], "ans": 2, "exp": "「鞭打」讀作ㄅㄧㄢ ㄉㄚˇ，意思是用鞭子打。", "hint1": "想想每個詞的意思。", "hint2": "正確的詞讀作ㄅㄧㄢ ㄉㄚˇ。", "passage": null, "variant": true}, {"id": "u10-01", "unit": "u10", "cat": "字音", "concept": "u10-zy-誠信", "label": "第八課〈朋友相交〉字音「誠信」", "q": "「誠信」的正確讀音是？", "options": ["ㄑㄧㄥ ㄊㄧㄥ", "ㄓㄣ ㄓˋ", "ㄔㄥˊ ㄒㄧㄣˋ", "ㄓㄣ ㄒㄧˊ"], "ans": 2, "exp": "「誠信」讀作ㄔㄥˊ ㄒㄧㄣˋ，意思是誠實守信用。", "hint1": "注意「誠信」每個字的聲調。", "hint2": "正確讀音的第一個音節是「ㄔㄥˊ」。", "passage": null, "variant": false}, {"id": "u10-02", "unit": "u10", "cat": "字音", "concept": "u10-zy-真摯", "label": "第八課〈朋友相交〉字音「真摯」", "q": "「真摯」的正確讀音是？", "options": ["ㄅㄠ ㄖㄨㄥˊ", "ㄈㄨˊ ㄔˊ", "ㄒㄧㄣˋ ㄖㄣˋ", "ㄓㄣ ㄓˋ"], "ans": 3, "exp": "「真摯」讀作ㄓㄣ ㄓˋ，意思是真誠懇切。", "hint1": "注意「真摯」每個字的聲調。", "hint2": "正確讀音的第一個音節是「ㄓㄣ」。", "passage": null, "variant": false}, {"id": "u10-03", "unit": "u10", "cat": "字音", "concept": "u10-zy-扶持", "label": "第八課〈朋友相交〉字音「扶持」", "q": "「扶持」的正確讀音是？", "options": ["ㄓㄣ ㄒㄧˊ", "ㄑㄧㄥ ㄊㄧㄥ", "ㄏㄨㄢˋ ㄋㄢˋ", "ㄈㄨˊ ㄔˊ"], "ans": 3, "exp": "「扶持」讀作ㄈㄨˊ ㄔˊ，意思是互相幫助支持。", "hint1": "注意「扶持」每個字的聲調。", "hint2": "正確讀音的第一個音節是「ㄈㄨˊ」。", "passage": null, "variant": false}, {"id": "u10-04", "unit": "u10", "cat": "詞義", "concept": "u10-cy-包容", "label": "第八課〈朋友相交〉詞義「包容」", "q": "「包容」的意思是？", "options": ["憂患災難", "寬容接納", "相信對方", "重視愛護"], "ans": 1, "exp": "「包容」讀作ㄅㄠ ㄖㄨㄥˊ，意思是寬容接納。", "hint1": "想想這個詞通常用在什麼情境。", "hint2": "「包容」和「寬容」有關。", "passage": null, "variant": false}, {"id": "u10-05", "unit": "u10", "cat": "詞義", "concept": "u10-cy-珍惜", "label": "第八課〈朋友相交〉詞義「珍惜」", "q": "「珍惜」的意思是？", "options": ["憂患災難", "相信對方", "寬容接納", "重視愛護"], "ans": 3, "exp": "「珍惜」讀作ㄓㄣ ㄒㄧˊ，意思是重視愛護。", "hint1": "想想這個詞通常用在什麼情境。", "hint2": "「珍惜」和「重視」有關。", "passage": null, "variant": false}, {"id": "u10-06", "unit": "u10", "cat": "詞義", "concept": "u10-cy-信任", "label": "第八課〈朋友相交〉詞義「信任」", "q": "「信任」的意思是？", "options": ["寬容接納", "相信對方", "重視愛護", "憂患災難"], "ans": 1, "exp": "「信任」讀作ㄒㄧㄣˋ ㄖㄣˋ，意思是相信對方。", "hint1": "想想這個詞通常用在什麼情境。", "hint2": "「信任」和「相信」有關。", "passage": null, "variant": false}, {"id": "u10-07", "unit": "u10", "cat": "詞義", "concept": "u10-cy-患難", "label": "第八課〈朋友相交〉詞義「患難」", "q": "「患難」的意思是？", "options": ["重視愛護", "寬容接納", "憂患災難", "相信對方"], "ans": 2, "exp": "「患難」讀作ㄏㄨㄢˋ ㄋㄢˋ，意思是憂患災難。", "hint1": "想想這個詞通常用在什麼情境。", "hint2": "「患難」和「憂患」有關。", "passage": null, "variant": false}, {"id": "u10-08", "unit": "u10", "cat": "詞義運用", "concept": "u10-yy-誠信", "label": "第八課〈朋友相交〉詞義「誠信」", "q": "選出最適合填入空格的詞：朋友相交以＿為重。", "options": ["傾聽", "扶持", "真摯", "誠信"], "ans": 3, "exp": "「誠信」意思是誠實守信用，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「誠實守信用」。", "passage": null, "variant": false}, {"id": "u10-09", "unit": "u10", "cat": "詞義運用", "concept": "u10-yy-真摯", "label": "第八課〈朋友相交〉詞義「真摯」", "q": "選出最適合填入空格的詞：他用＿的態度對待朋友。", "options": ["包容", "真摯", "傾聽", "扶持"], "ans": 1, "exp": "「真摯」意思是真誠懇切，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「真誠懇切」。", "passage": null, "variant": false}, {"id": "u10-10", "unit": "u10", "cat": "詞義運用", "concept": "u10-yy-扶持", "label": "第八課〈朋友相交〉詞義「扶持」", "q": "選出最適合填入空格的詞：患難時朋友互相＿。", "options": ["扶持", "傾聽", "包容", "珍惜"], "ans": 0, "exp": "「扶持」意思是互相幫助支持，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「互相幫助支持」。", "passage": null, "variant": false}, {"id": "u10-11", "unit": "u10", "cat": "詞義運用", "concept": "u10-yy-傾聽", "label": "第八課〈朋友相交〉詞義「傾聽」", "q": "選出最適合填入空格的詞：好的朋友懂得＿對方的心事。", "options": ["信任", "包容", "傾聽", "珍惜"], "ans": 2, "exp": "「傾聽」意思是專心地聽，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「專心地聽」。", "passage": null, "variant": false}, {"id": "u10-12", "unit": "u10", "cat": "成語運用", "concept": "u10-idiom-肝膽相照", "label": "第八課〈朋友相交〉成語「肝膽相照」", "q": "選出最適合填入空格的成語：他們＿，無話不談。", "options": ["雪中送炭", "患難與共", "志同道合", "肝膽相照"], "ans": 3, "exp": "「肝膽相照」意思是彼此坦誠相待。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「彼此坦誠相待」。", "passage": null, "variant": false}, {"id": "u10-13", "unit": "u10", "cat": "成語運用", "concept": "u10-idiom-患難與共", "label": "第八課〈朋友相交〉成語「患難與共」", "q": "選出最適合填入空格的成語：真正的朋友能＿。", "options": ["志同道合", "雪中送炭", "肝膽相照", "患難與共"], "ans": 3, "exp": "「患難與共」意思是共同承擔困難。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「共同承擔困難」。", "passage": null, "variant": false}, {"id": "u10-14", "unit": "u10", "cat": "成語運用", "concept": "u10-idiom-志同道合", "label": "第八課〈朋友相交〉成語「志同道合」", "q": "選出最適合填入空格的成語：他和＿的朋友一起做專題。", "options": ["志同道合", "患難與共", "雪中送炭", "肝膽相照"], "ans": 0, "exp": "「志同道合」意思是志趣相同、想法一致。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「志趣相同、想法一致」。", "passage": null, "variant": false}, {"id": "u10-15", "unit": "u10", "cat": "成語運用", "concept": "u10-idiom-雪中送炭", "label": "第八課〈朋友相交〉成語「雪中送炭」", "q": "選出最適合填入空格的成語：他生病時同學來探望，真是＿。", "options": ["雪中送炭", "志同道合", "肝膽相照", "患難與共"], "ans": 0, "exp": "「雪中送炭」意思是在別人急需時給予幫助。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「在別人急需時給予幫助」。", "passage": null, "variant": false}, {"id": "u10-16", "unit": "u10", "cat": "修辭辨識", "concept": "u10-rhet-譬喻", "label": "第八課〈朋友相交〉修辭「譬喻」", "q": "「朋友像一面鏡子，讓我們看見自己。」主要運用了哪種修辭？", "options": ["擬人", "譬喻", "映襯", "排比"], "ans": 1, "exp": "用鏡子比喻朋友。", "hint1": "看句子把什麼寫成了什麼、有沒有重複或並列。", "hint2": "用鏡子比喻朋友。。", "passage": null, "variant": false}, {"id": "u10-17", "unit": "u10", "cat": "修辭辨識", "concept": "u10-rhet-排比", "label": "第八課〈朋友相交〉修辭「排比」", "q": "「朋友是雨天的傘，是冬天的火，是夜裡的燈。」主要運用了哪種修辭？", "options": ["排比", "映襯", "譬喻", "擬人"], "ans": 0, "exp": "三個相似結構並列。", "hint1": "看句子把什麼寫成了什麼、有沒有重複或並列。", "hint2": "三個相似結構並列。。", "passage": null, "variant": false}, {"id": "u10-18", "unit": "u10", "cat": "修辭辨識", "concept": "u10-rhet-設問", "label": "第八課〈朋友相交〉修辭「設問」", "q": "「什麼是真正的朋友？是患難時不離開的人。」主要運用了哪種修辭？", "options": ["譬喻", "排比", "擬人", "設問"], "ans": 3, "exp": "先問再答。", "hint1": "看句子把什麼寫成了什麼、有沒有重複或並列。", "hint2": "先問再答。。", "passage": null, "variant": false}, {"id": "u10-19", "unit": "u10", "cat": "文意與常識", "concept": "u10-fact-0", "label": "第八課〈朋友相交〉文意常識", "q": "〈朋友相交〉的作者是誰？", "options": ["楊喚", "杏林子", "劉墉", "琹涵"], "ans": 3, "exp": "作者是琹涵。", "hint1": "回想這一課的作者、主旨或寫作手法。", "hint2": "作者是琹涵。", "passage": null, "variant": false}, {"id": "u10-20", "unit": "u10", "cat": "文意與常識", "concept": "u10-fact-1", "label": "第八課〈朋友相交〉文意常識", "q": "本文認為朋友相交最重要的是？", "options": ["金錢", "外貌", "成績", "誠信"], "ans": 3, "exp": "朋友相交以誠信為重。", "hint1": "回想這一課的作者、主旨或寫作手法。", "hint2": "朋友相交以誠信為重。", "passage": null, "variant": false}, {"id": "u10-21", "unit": "u10", "cat": "文意與常識", "concept": "u10-fact-2", "label": "第八課〈朋友相交〉文意常識", "q": "交朋友應該注意什麼？", "options": ["只交有錢的人", "不用在意對方感受", "朋友越多越好", "謹慎選擇，珍惜真友誼"], "ans": 3, "exp": "要慎交友並珍惜真友誼。", "hint1": "回想這一課的作者、主旨或寫作手法。", "hint2": "要慎交友並珍惜真友誼。", "passage": null, "variant": false}, {"id": "u10-22", "unit": "u10", "cat": "閱讀理解", "concept": "u10-reading", "label": "第八課〈朋友相交〉閱讀理解", "q": "小晴最後的決定是？", "options": ["守約去圖書館", "假裝生病", "兩個都不去", "去逛街"], "ans": 0, "exp": "她決定守約。", "hint1": "回到短文找關鍵句，不要只憑印象。", "hint2": "她決定守約。", "passage": "小晴答應陪阿芬去圖書館，臨時卻想跟別人去逛街。她想起阿芬上次生病時還幫她抄筆記，便決定守約。到了圖書館，阿芬笑著說：「我就知道你會來。」小晴覺得，被信任的感覺真好。", "variant": false}, {"id": "u10-23", "unit": "u10", "cat": "閱讀理解", "concept": "u10-reading", "label": "第八課〈朋友相交〉閱讀理解", "q": "小晴守約的原因是？", "options": ["圖書館比較好玩", "珍惜友誼與信任", "阿芬請她吃飯", "怕被老師罵"], "ans": 1, "exp": "她珍惜友誼與被信任的感覺。", "hint1": "回到短文找關鍵句，不要只憑印象。", "hint2": "她珍惜友誼與被信任的感覺。", "passage": "小晴答應陪阿芬去圖書館，臨時卻想跟別人去逛街。她想起阿芬上次生病時還幫她抄筆記，便決定守約。到了圖書館，阿芬笑著說：「我就知道你會來。」小晴覺得，被信任的感覺真好。", "variant": false}, {"id": "u10-24", "unit": "u10", "cat": "閱讀理解", "concept": "u10-reading", "label": "第八課〈朋友相交〉閱讀理解", "q": "阿芬的話顯示什麼？", "options": ["她很生氣", "她想逛街", "她信任小晴", "她不在乎"], "ans": 2, "exp": "「我就知道你會來」顯示信任。", "hint1": "回到短文找關鍵句，不要只憑印象。", "hint2": "「我就知道你會來」顯示信任。", "passage": "小晴答應陪阿芬去圖書館，臨時卻想跟別人去逛街。她想起阿芬上次生病時還幫她抄筆記，便決定守約。到了圖書館，阿芬笑著說：「我就知道你會來。」小晴覺得，被信任的感覺真好。", "variant": false}, {"id": "u10-25", "unit": "u10", "cat": "閱讀理解", "concept": "u10-reading", "label": "第八課〈朋友相交〉閱讀理解", "q": "這段文字的主旨是？", "options": ["逛街很花錢", "圖書館很好", "抄筆記很重要", "朋友相交重誠信"], "ans": 3, "exp": "主旨是誠信交友。", "hint1": "回到短文找關鍵句，不要只憑印象。", "hint2": "主旨是誠信交友。", "passage": "小晴答應陪阿芬去圖書館，臨時卻想跟別人去逛街。她想起阿芬上次生病時還幫她抄筆記，便決定守約。到了圖書館，阿芬笑著說：「我就知道你會來。」小晴覺得，被信任的感覺真好。", "variant": false}, {"id": "u10-26", "unit": "u10", "cat": "詞義運用", "concept": "u10-yy-誠信", "label": "第八課〈朋友相交〉詞義「誠信」", "q": "（換個情境）選出最適合填入空格的詞：答應朋友的事要做到，這就是＿。", "options": ["扶持", "誠信", "真摯", "傾聽"], "ans": 1, "exp": "「誠信」意思是誠實守信用，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「誠實守信用」。", "passage": null, "variant": true}, {"id": "u10-27", "unit": "u10", "cat": "成語運用", "concept": "u10-idiom-肝膽相照", "label": "第八課〈朋友相交〉成語「肝膽相照」", "q": "（換個情境）選出最適合填入空格的成語：他們從小一起長大，＿，感情深厚。", "options": ["雪中送炭", "志同道合", "肝膽相照", "患難與共"], "ans": 2, "exp": "「肝膽相照」意思是彼此坦誠相待。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「彼此坦誠相待」。", "passage": null, "variant": true}, {"id": "u10-28", "unit": "u10", "cat": "修辭辨識", "concept": "u10-rhet-譬喻", "label": "第八課〈朋友相交〉修辭「譬喻」", "q": "（換個句子）「友誼像一棵樹，需要用心澆灌。」主要運用了哪種修辭？", "options": ["映襯", "擬人", "排比", "譬喻"], "ans": 3, "exp": "這句運用了譬喻。", "hint1": "看句子把什麼寫成了什麼、有沒有重複或並列。", "hint2": "關鍵在「譬喻」的特徵。", "passage": null, "variant": true}, {"id": "u10-29", "unit": "u10", "cat": "文意與常識", "concept": "u10-fact-2", "label": "第八課〈朋友相交〉文意常識", "q": "（換個問法）朋友答應保密卻說出去，這破壞了交友的什麼原則？", "options": ["禮貌", "誠信", "幽默", "勇敢"], "ans": 1, "exp": "正確答案是「誠信」，這是本課的主旨應用。", "hint1": "想想這一課想告訴我們什麼道理。", "hint2": "和「誠信」有關。", "passage": null, "variant": true}, {"id": "u10-30", "unit": "u10", "cat": "詞義", "concept": "u10-cy-包容", "label": "第八課〈朋友相交〉詞義「包容」", "q": "（反過來問）意思是「寬容接納」的詞是哪一個？", "options": ["信任", "珍惜", "包容", "患難"], "ans": 2, "exp": "「包容」讀作ㄅㄠ ㄖㄨㄥˊ，意思是寬容接納。", "hint1": "想想每個詞的意思。", "hint2": "正確的詞讀作ㄅㄠ ㄖㄨㄥˊ。", "passage": null, "variant": true}, {"id": "u11-01", "unit": "u11", "cat": "字音", "concept": "u11-zy-苦練", "label": "第九課〈音樂家與職籃巨星〉字音「苦練」", "q": "「苦練」的正確讀音是？", "options": ["ㄧˋ ㄌㄧˋ", "ㄊㄧㄢ ㄈㄨˋ", "ㄘㄨㄛˋ ㄓㄜˊ", "ㄎㄨˇ ㄌㄧㄢˋ"], "ans": 3, "exp": "「苦練」讀作ㄎㄨˇ ㄌㄧㄢˋ，意思是刻苦練習。", "hint1": "注意「苦練」每個字的聲調。", "hint2": "正確讀音的第一個音節是「ㄎㄨˇ」。", "passage": null, "variant": false}, {"id": "u11-02", "unit": "u11", "cat": "字音", "concept": "u11-zy-毅力", "label": "第九課〈音樂家與職籃巨星〉字音「毅力」", "q": "「毅力」的正確讀音是？", "options": ["ㄧˋ ㄌㄧˋ", "ㄐㄧㄢ ㄔˊ", "ㄓㄨㄢ ㄓㄨˋ", "ㄔㄥˊ ㄐㄧㄡˋ"], "ans": 0, "exp": "「毅力」讀作ㄧˋ ㄌㄧˋ，意思是堅定持久的意志。", "hint1": "注意「毅力」每個字的聲調。", "hint2": "正確讀音的第一個音節是「ㄧˋ」。", "passage": null, "variant": false}, {"id": "u11-03", "unit": "u11", "cat": "字音", "concept": "u11-zy-專注", "label": "第九課〈音樂家與職籃巨星〉字音「專注」", "q": "「專注」的正確讀音是？", "options": ["ㄊㄧㄢ ㄈㄨˋ", "ㄓㄨㄢ ㄓㄨˋ", "ㄇㄛˊ ㄌㄧㄢˋ", "ㄘㄨㄛˋ ㄓㄜˊ"], "ans": 1, "exp": "「專注」讀作ㄓㄨㄢ ㄓㄨˋ，意思是集中精神。", "hint1": "注意「專注」每個字的聲調。", "hint2": "正確讀音的第一個音節是「ㄓㄨㄢ」。", "passage": null, "variant": false}, {"id": "u11-04", "unit": "u11", "cat": "詞義", "concept": "u11-cy-成就", "label": "第九課〈音樂家與職籃巨星〉詞義「成就」", "q": "「成就」的意思是？", "options": ["在困難中鍛鍊", "努力得到的成果", "天生的才能", "不放棄地持續"], "ans": 1, "exp": "「成就」讀作ㄔㄥˊ ㄐㄧㄡˋ，意思是努力得到的成果。", "hint1": "想想這個詞通常用在什麼情境。", "hint2": "「成就」和「努力」有關。", "passage": null, "variant": false}, {"id": "u11-05", "unit": "u11", "cat": "詞義", "concept": "u11-cy-天賦", "label": "第九課〈音樂家與職籃巨星〉詞義「天賦」", "q": "「天賦」的意思是？", "options": ["努力得到的成果", "不放棄地持續", "天生的才能", "在困難中鍛鍊"], "ans": 2, "exp": "「天賦」讀作ㄊㄧㄢ ㄈㄨˋ，意思是天生的才能。", "hint1": "想想這個詞通常用在什麼情境。", "hint2": "「天賦」和「天生」有關。", "passage": null, "variant": false}, {"id": "u11-06", "unit": "u11", "cat": "詞義", "concept": "u11-cy-堅持", "label": "第九課〈音樂家與職籃巨星〉詞義「堅持」", "q": "「堅持」的意思是？", "options": ["不放棄地持續", "天生的才能", "在困難中鍛鍊", "努力得到的成果"], "ans": 0, "exp": "「堅持」讀作ㄐㄧㄢ ㄔˊ，意思是不放棄地持續。", "hint1": "想想這個詞通常用在什麼情境。", "hint2": "「堅持」和「不放」有關。", "passage": null, "variant": false}, {"id": "u11-07", "unit": "u11", "cat": "詞義", "concept": "u11-cy-磨練", "label": "第九課〈音樂家與職籃巨星〉詞義「磨練」", "q": "「磨練」的意思是？", "options": ["努力得到的成果", "在困難中鍛鍊", "天生的才能", "不放棄地持續"], "ans": 1, "exp": "「磨練」讀作ㄇㄛˊ ㄌㄧㄢˋ，意思是在困難中鍛鍊。", "hint1": "想想這個詞通常用在什麼情境。", "hint2": "「磨練」和「在困」有關。", "passage": null, "variant": false}, {"id": "u11-08", "unit": "u11", "cat": "詞義運用", "concept": "u11-yy-苦練", "label": "第九課〈音樂家與職籃巨星〉詞義「苦練」", "q": "選出最適合填入空格的詞：成功來自長期的＿。", "options": ["苦練", "專注", "挫折", "毅力"], "ans": 0, "exp": "「苦練」意思是刻苦練習，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「刻苦練習」。", "passage": null, "variant": false}, {"id": "u11-09", "unit": "u11", "cat": "詞義運用", "concept": "u11-yy-毅力", "label": "第九課〈音樂家與職籃巨星〉詞義「毅力」", "q": "選出最適合填入空格的詞：他靠＿完成了馬拉松。", "options": ["挫折", "成就", "毅力", "專注"], "ans": 2, "exp": "「毅力」意思是堅定持久的意志，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「堅定持久的意志」。", "passage": null, "variant": false}, {"id": "u11-10", "unit": "u11", "cat": "詞義運用", "concept": "u11-yy-專注", "label": "第九課〈音樂家與職籃巨星〉詞義「專注」", "q": "選出最適合填入空格的詞：練琴時要＿，不能分心。", "options": ["成就", "專注", "天賦", "挫折"], "ans": 1, "exp": "「專注」意思是集中精神，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「集中精神」。", "passage": null, "variant": false}, {"id": "u11-11", "unit": "u11", "cat": "詞義運用", "concept": "u11-yy-挫折", "label": "第九課〈音樂家與職籃巨星〉詞義「挫折」", "q": "選出最適合填入空格的詞：遇到＿不要輕易放棄。", "options": ["成就", "天賦", "挫折", "堅持"], "ans": 2, "exp": "「挫折」意思是失敗或阻礙，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「失敗或阻礙」。", "passage": null, "variant": false}, {"id": "u11-12", "unit": "u11", "cat": "成語運用", "concept": "u11-idiom-熟能生巧", "label": "第九課〈音樂家與職籃巨星〉成語「熟能生巧」", "q": "選出最適合填入空格的成語：多練習自然＿。", "options": ["百折不撓", "熟能生巧", "持之以恆", "精益求精"], "ans": 1, "exp": "「熟能生巧」意思是熟練了就能產生巧妙的方法。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「熟練了就能產生巧妙的方法」。", "passage": null, "variant": false}, {"id": "u11-13", "unit": "u11", "cat": "成語運用", "concept": "u11-idiom-持之以恆", "label": "第九課〈音樂家與職籃巨星〉成語「持之以恆」", "q": "選出最適合填入空格的成語：讀書要＿，不能三天打魚。", "options": ["百折不撓", "持之以恆", "精益求精", "熟能生巧"], "ans": 1, "exp": "「持之以恆」意思是長久堅持下去。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「長久堅持下去」。", "passage": null, "variant": false}, {"id": "u11-14", "unit": "u11", "cat": "成語運用", "concept": "u11-idiom-百折不撓", "label": "第九課〈音樂家與職籃巨星〉成語「百折不撓」", "q": "選出最適合填入空格的成語：他＿，終於成功。", "options": ["百折不撓", "熟能生巧", "持之以恆", "精益求精"], "ans": 0, "exp": "「百折不撓」意思是受盡挫折也不屈服。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「受盡挫折也不屈服」。", "passage": null, "variant": false}, {"id": "u11-15", "unit": "u11", "cat": "成語運用", "concept": "u11-idiom-精益求精", "label": "第九課〈音樂家與職籃巨星〉成語「精益求精」", "q": "選出最適合填入空格的成語：她對作品＿，不斷修改。", "options": ["百折不撓", "精益求精", "熟能生巧", "持之以恆"], "ans": 1, "exp": "「精益求精」意思是好了還要更好。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「好了還要更好」。", "passage": null, "variant": false}, {"id": "u11-16", "unit": "u11", "cat": "修辭辨識", "concept": "u11-rhet-排比", "label": "第九課〈音樂家與職籃巨星〉修辭「排比」", "q": "「音樂家在琴房苦練，球星在球場苦練，成功都來自努力。」主要運用了哪種修辭？", "options": ["排比", "譬喻", "擬人", "映襯"], "ans": 0, "exp": "兩個相似結構並列。", "hint1": "看句子把什麼寫成了什麼、有沒有重複或並列。", "hint2": "兩個相似結構並列。。", "passage": null, "variant": false}, {"id": "u11-17", "unit": "u11", "cat": "修辭辨識", "concept": "u11-rhet-譬喻", "label": "第九課〈音樂家與職籃巨星〉修辭「譬喻」", "q": "「天賦是種子，努力是陽光和水。」主要運用了哪種修辭？", "options": ["擬人", "映襯", "譬喻", "排比"], "ans": 2, "exp": "用種子、陽光比喻天賦與努力。", "hint1": "看句子把什麼寫成了什麼、有沒有重複或並列。", "hint2": "用種子、陽光比喻天賦與努力。。", "passage": null, "variant": false}, {"id": "u11-18", "unit": "u11", "cat": "修辭辨識", "concept": "u11-rhet-擬人", "label": "第九課〈音樂家與職籃巨星〉修辭「擬人」", "q": "「汗水默默訴說著他的努力。」主要運用了哪種修辭？", "options": ["譬喻", "映襯", "排比", "擬人"], "ans": 3, "exp": "汗水像人一樣訴說。", "hint1": "看句子把什麼寫成了什麼、有沒有重複或並列。", "hint2": "汗水像人一樣訴說。。", "passage": null, "variant": false}, {"id": "u11-19", "unit": "u11", "cat": "文意與常識", "concept": "u11-fact-0", "label": "第九課〈音樂家與職籃巨星〉文意常識", "q": "〈音樂家與職籃巨星〉的作者是誰？", "options": ["琹涵", "劉墉", "王溢嘉", "沈復"], "ans": 2, "exp": "作者是王溢嘉。", "hint1": "回想這一課的作者、主旨或寫作手法。", "hint2": "作者是王溢嘉。", "passage": null, "variant": false}, {"id": "u11-20", "unit": "u11", "cat": "文意與常識", "concept": "u11-fact-1", "label": "第九課〈音樂家與職籃巨星〉文意常識", "q": "本文舉的音樂家與球星例子說明什麼？", "options": ["苦練是成功的關鍵", "名氣帶來成功", "運氣最重要", "天賦決定一切"], "ans": 0, "exp": "例子說明苦練的重要。", "hint1": "回想這一課的作者、主旨或寫作手法。", "hint2": "例子說明苦練的重要。", "passage": null, "variant": false}, {"id": "u11-21", "unit": "u11", "cat": "文意與常識", "concept": "u11-fact-2", "label": "第九課〈音樂家與職籃巨星〉文意常識", "q": "文中的職籃巨星是誰？", "options": ["莫札特", "麥可・喬丹", "魯賓斯坦", "貝多芬"], "ans": 1, "exp": "職籃巨星是麥可・喬丹。", "hint1": "回想這一課的作者、主旨或寫作手法。", "hint2": "職籃巨星是麥可・喬丹。", "passage": null, "variant": false}, {"id": "u11-22", "unit": "u11", "cat": "閱讀理解", "concept": "u11-reading", "label": "第九課〈音樂家與職籃巨星〉閱讀理解", "q": "阿玲成功的主要原因是什麼？", "options": ["運氣好", "長期苦練", "天賦而已", "評審偏心"], "ans": 1, "exp": "每天苦練是成功主因。", "hint1": "回到短文找關鍵句，不要只憑印象。", "hint2": "每天苦練是成功主因。", "passage": "小提琴手阿玲每天練琴四小時，手指磨出繭也不停。比賽前她緊張得睡不著，但站上舞台，琴聲流暢動人。評審說，天賦讓她起步，努力讓她走得遠。", "variant": false}, {"id": "u11-23", "unit": "u11", "cat": "閱讀理解", "concept": "u11-reading", "label": "第九課〈音樂家與職籃巨星〉閱讀理解", "q": "「手指磨出繭」說明什麼？", "options": ["她受傷了", "她不喜歡練琴", "練習非常刻苦", "琴很舊"], "ans": 2, "exp": "磨出繭顯示刻苦練習。", "hint1": "回到短文找關鍵句，不要只憑印象。", "hint2": "磨出繭顯示刻苦練習。", "passage": "小提琴手阿玲每天練琴四小時，手指磨出繭也不停。比賽前她緊張得睡不著，但站上舞台，琴聲流暢動人。評審說，天賦讓她起步，努力讓她走得遠。", "variant": false}, {"id": "u11-24", "unit": "u11", "cat": "閱讀理解", "concept": "u11-reading", "label": "第九課〈音樂家與職籃巨星〉閱讀理解", "q": "評審的話強調什麼？", "options": ["天賦加努力才能走遠", "努力不重要", "只有天賦就夠", "比賽靠運氣"], "ans": 0, "exp": "強調天賦與努力並重。", "hint1": "回到短文找關鍵句，不要只憑印象。", "hint2": "強調天賦與努力並重。", "passage": "小提琴手阿玲每天練琴四小時，手指磨出繭也不停。比賽前她緊張得睡不著，但站上舞台，琴聲流暢動人。評審說，天賦讓她起步，努力讓她走得遠。", "variant": false}, {"id": "u11-25", "unit": "u11", "cat": "閱讀理解", "concept": "u11-reading", "label": "第九課〈音樂家與職籃巨星〉閱讀理解", "q": "這段文字與〈音樂家與職籃巨星〉相同的主題是？", "options": ["母教品格", "朋友誠信", "苦練帶來成功", "想像樂趣"], "ans": 2, "exp": "兩者都談苦練成功。", "hint1": "回到短文找關鍵句，不要只憑印象。", "hint2": "兩者都談苦練成功。", "passage": "小提琴手阿玲每天練琴四小時，手指磨出繭也不停。比賽前她緊張得睡不著，但站上舞台，琴聲流暢動人。評審說，天賦讓她起步，努力讓她走得遠。", "variant": false}, {"id": "u11-26", "unit": "u11", "cat": "詞義運用", "concept": "u11-yy-苦練", "label": "第九課〈音樂家與職籃巨星〉詞義「苦練」", "q": "（換個情境）選出最適合填入空格的詞：他每天清晨＿投籃，一投就是兩小時。", "options": ["苦練", "挫折", "專注", "毅力"], "ans": 0, "exp": "「苦練」意思是刻苦練習，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「刻苦練習」。", "passage": null, "variant": true}, {"id": "u11-27", "unit": "u11", "cat": "成語運用", "concept": "u11-idiom-熟能生巧", "label": "第九課〈音樂家與職籃巨星〉成語「熟能生巧」", "q": "（換個情境）選出最適合填入空格的成語：他投籃越來越準，真是＿。", "options": ["熟能生巧", "精益求精", "百折不撓", "持之以恆"], "ans": 0, "exp": "「熟能生巧」意思是熟練了就能產生巧妙的方法。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「熟練了就能產生巧妙的方法」。", "passage": null, "variant": true}, {"id": "u11-28", "unit": "u11", "cat": "修辭辨識", "concept": "u11-rhet-排比", "label": "第九課〈音樂家與職籃巨星〉修辭「排比」", "q": "（換個句子）「鋼琴家日復一日地練，球員日復一日地跑，夢想一步步靠近。」主要運用了哪種修辭？", "options": ["擬人", "映襯", "譬喻", "排比"], "ans": 3, "exp": "這句運用了排比。", "hint1": "看句子把什麼寫成了什麼、有沒有重複或並列。", "hint2": "關鍵在「排比」的特徵。", "passage": null, "variant": true}, {"id": "u11-29", "unit": "u11", "cat": "文意與常識", "concept": "u11-fact-2", "label": "第九課〈音樂家與職籃巨星〉文意常識", "q": "（換個問法）有天賦卻不練習的人，最可能如何？", "options": ["一定成功", "比苦練的人更強", "成就有限，難以突破", "不用努力就贏"], "ans": 2, "exp": "正確答案是「成就有限，難以突破」，這是本課的主旨應用。", "hint1": "想想這一課想告訴我們什麼道理。", "hint2": "和「成就有限」有關。", "passage": null, "variant": true}, {"id": "u11-30", "unit": "u11", "cat": "詞義", "concept": "u11-cy-成就", "label": "第九課〈音樂家與職籃巨星〉詞義「成就」", "q": "（反過來問）意思是「努力得到的成果」的詞是哪一個？", "options": ["天賦", "成就", "磨練", "堅持"], "ans": 1, "exp": "「成就」讀作ㄔㄥˊ ㄐㄧㄡˋ，意思是努力得到的成果。", "hint1": "想想每個詞的意思。", "hint2": "正確的詞讀作ㄔㄥˊ ㄐㄧㄡˋ。", "passage": null, "variant": true}, {"id": "u12-01", "unit": "u12", "cat": "字音", "concept": "u12-zy-溫暖", "label": "第十課〈玫瑰淚〉字音「溫暖」", "q": "「溫暖」的正確讀音是？", "options": ["ㄍㄢˇ ㄉㄨㄥˋ", "ㄨㄣ ㄋㄨㄢˇ", "ㄍㄨㄢ ㄏㄨㄞˊ", "ㄕㄢˋ ㄧˋ"], "ans": 1, "exp": "「溫暖」讀作ㄨㄣ ㄋㄨㄢˇ，意思是暖和、使人感到親切。", "hint1": "注意「溫暖」每個字的聲調。", "hint2": "正確讀音的第一個音節是「ㄨㄣ」。", "passage": null, "variant": false}, {"id": "u12-02", "unit": "u12", "cat": "字音", "concept": "u12-zy-感動", "label": "第十課〈玫瑰淚〉字音「感動」", "q": "「感動」的正確讀音是？", "options": ["ㄌㄟˋ ㄕㄨㄟˇ", "ㄇㄛˋ ㄕㄥ", "ㄍㄢˇ ㄉㄨㄥˋ", "ㄒㄧ ㄨㄤˋ"], "ans": 2, "exp": "「感動」讀作ㄍㄢˇ ㄉㄨㄥˋ，意思是受外在影響而情緒激動。", "hint1": "注意「感動」每個字的聲調。", "hint2": "正確讀音的第一個音節是「ㄍㄢˇ」。", "passage": null, "variant": false}, {"id": "u12-03", "unit": "u12", "cat": "字音", "concept": "u12-zy-淚水", "label": "第十課〈玫瑰淚〉字音「淚水」", "q": "「淚水」的正確讀音是？", "options": ["ㄓㄣ ㄍㄨㄟˋ", "ㄕㄢˋ ㄧˋ", "ㄌㄟˋ ㄕㄨㄟˇ", "ㄍㄨㄢ ㄏㄨㄞˊ"], "ans": 2, "exp": "「淚水」讀作ㄌㄟˋ ㄕㄨㄟˇ，意思是眼淚。", "hint1": "注意「淚水」每個字的聲調。", "hint2": "正確讀音的第一個音節是「ㄌㄟˋ」。", "passage": null, "variant": false}, {"id": "u12-04", "unit": "u12", "cat": "詞義", "concept": "u12-cy-陌生", "label": "第十課〈玫瑰淚〉詞義「陌生」", "q": "「陌生」的意思是？", "options": ["期待、盼望", "關心照顧", "寶貴難得", "不熟悉"], "ans": 3, "exp": "「陌生」讀作ㄇㄛˋ ㄕㄥ，意思是不熟悉。", "hint1": "想想這個詞通常用在什麼情境。", "hint2": "「陌生」和「不熟」有關。", "passage": null, "variant": false}, {"id": "u12-05", "unit": "u12", "cat": "詞義", "concept": "u12-cy-關懷", "label": "第十課〈玫瑰淚〉詞義「關懷」", "q": "「關懷」的意思是？", "options": ["期待、盼望", "寶貴難得", "關心照顧", "不熟悉"], "ans": 2, "exp": "「關懷」讀作ㄍㄨㄢ ㄏㄨㄞˊ，意思是關心照顧。", "hint1": "想想這個詞通常用在什麼情境。", "hint2": "「關懷」和「關心」有關。", "passage": null, "variant": false}, {"id": "u12-06", "unit": "u12", "cat": "詞義", "concept": "u12-cy-希望", "label": "第十課〈玫瑰淚〉詞義「希望」", "q": "「希望」的意思是？", "options": ["期待、盼望", "不熟悉", "寶貴難得", "關心照顧"], "ans": 0, "exp": "「希望」讀作ㄒㄧ ㄨㄤˋ，意思是期待、盼望。", "hint1": "想想這個詞通常用在什麼情境。", "hint2": "「希望」和「期待」有關。", "passage": null, "variant": false}, {"id": "u12-07", "unit": "u12", "cat": "詞義", "concept": "u12-cy-珍貴", "label": "第十課〈玫瑰淚〉詞義「珍貴」", "q": "「珍貴」的意思是？", "options": ["寶貴難得", "關心照顧", "期待、盼望", "不熟悉"], "ans": 0, "exp": "「珍貴」讀作ㄓㄣ ㄍㄨㄟˋ，意思是寶貴難得。", "hint1": "想想這個詞通常用在什麼情境。", "hint2": "「珍貴」和「寶貴」有關。", "passage": null, "variant": false}, {"id": "u12-08", "unit": "u12", "cat": "詞義運用", "concept": "u12-yy-溫暖", "label": "第十課〈玫瑰淚〉詞義「溫暖」", "q": "選出最適合填入空格的詞：一句關心的話帶來＿。", "options": ["善意", "感動", "淚水", "溫暖"], "ans": 3, "exp": "「溫暖」意思是暖和、使人感到親切，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「暖和、使人感到親切」。", "passage": null, "variant": false}, {"id": "u12-09", "unit": "u12", "cat": "詞義運用", "concept": "u12-yy-感動", "label": "第十課〈玫瑰淚〉詞義「感動」", "q": "選出最適合填入空格的詞：他的善行讓人＿。", "options": ["感動", "陌生", "淚水", "善意"], "ans": 0, "exp": "「感動」意思是受外在影響而情緒激動，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「受外在影響而情緒激動」。", "passage": null, "variant": false}, {"id": "u12-10", "unit": "u12", "cat": "詞義運用", "concept": "u12-yy-淚水", "label": "第十課〈玫瑰淚〉詞義「淚水」", "q": "選出最適合填入空格的詞：她感動得流下＿。", "options": ["淚水", "善意", "關懷", "陌生"], "ans": 0, "exp": "「淚水」意思是眼淚，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「眼淚」。", "passage": null, "variant": false}, {"id": "u12-11", "unit": "u12", "cat": "詞義運用", "concept": "u12-yy-善意", "label": "第十課〈玫瑰淚〉詞義「善意」", "q": "選出最適合填入空格的詞：他用＿幫助陌生人。", "options": ["希望", "陌生", "善意", "關懷"], "ans": 2, "exp": "「善意」意思是好意，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「好意」。", "passage": null, "variant": false}, {"id": "u12-12", "unit": "u12", "cat": "成語運用", "concept": "u12-idiom-助人為樂", "label": "第十課〈玫瑰淚〉成語「助人為樂」", "q": "選出最適合填入空格的成語：他＿，常當志工。", "options": ["銘記在心", "助人為樂", "熱淚盈眶", "感人肺腑"], "ans": 1, "exp": "「助人為樂」意思是把幫助別人當作快樂。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「把幫助別人當作快樂」。", "passage": null, "variant": false}, {"id": "u12-13", "unit": "u12", "cat": "成語運用", "concept": "u12-idiom-感人肺腑", "label": "第十課〈玫瑰淚〉成語「感人肺腑」", "q": "選出最適合填入空格的成語：這個故事＿，令人落淚。", "options": ["熱淚盈眶", "感人肺腑", "助人為樂", "銘記在心"], "ans": 1, "exp": "「感人肺腑」意思是深深感動人心。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「深深感動人心」。", "passage": null, "variant": false}, {"id": "u12-14", "unit": "u12", "cat": "成語運用", "concept": "u12-idiom-熱淚盈眶", "label": "第十課〈玫瑰淚〉成語「熱淚盈眶」", "q": "選出最適合填入空格的成語：聽到好消息，她＿。", "options": ["感人肺腑", "熱淚盈眶", "助人為樂", "銘記在心"], "ans": 1, "exp": "「熱淚盈眶」意思是感動得眼淚充滿眼眶。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「感動得眼淚充滿眼眶」。", "passage": null, "variant": false}, {"id": "u12-15", "unit": "u12", "cat": "成語運用", "concept": "u12-idiom-銘記在心", "label": "第十課〈玫瑰淚〉成語「銘記在心」", "q": "選出最適合填入空格的成語：他把恩人的話＿。", "options": ["助人為樂", "銘記在心", "感人肺腑", "熱淚盈眶"], "ans": 1, "exp": "「銘記在心」意思是牢牢記在心裡。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「牢牢記在心裡」。", "passage": null, "variant": false}, {"id": "u12-16", "unit": "u12", "cat": "修辭辨識", "concept": "u12-rhet-象徵", "label": "第十課〈玫瑰淚〉修辭「象徵」", "q": "「玫瑰象徵愛與希望。」主要運用了哪種修辭？", "options": ["擬人", "排比", "象徵", "譬喻"], "ans": 2, "exp": "用玫瑰代表抽象的愛與希望。", "hint1": "看句子把什麼寫成了什麼、有沒有重複或並列。", "hint2": "用玫瑰代表抽象的愛與希望。。", "passage": null, "variant": false}, {"id": "u12-17", "unit": "u12", "cat": "修辭辨識", "concept": "u12-rhet-譬喻", "label": "第十課〈玫瑰淚〉修辭「譬喻」", "q": "「她的眼淚像珍珠一樣滾落。」主要運用了哪種修辭？", "options": ["排比", "映襯", "譬喻", "擬人"], "ans": 2, "exp": "用珍珠比喻眼淚。", "hint1": "看句子把什麼寫成了什麼、有沒有重複或並列。", "hint2": "用珍珠比喻眼淚。。", "passage": null, "variant": false}, {"id": "u12-18", "unit": "u12", "cat": "修辭辨識", "concept": "u12-rhet-擬人", "label": "第十課〈玫瑰淚〉修辭「擬人」", "q": "「花兒在風中輕輕點頭。」主要運用了哪種修辭？", "options": ["譬喻", "擬人", "排比", "映襯"], "ans": 1, "exp": "花像人一樣點頭。", "hint1": "看句子把什麼寫成了什麼、有沒有重複或並列。", "hint2": "花像人一樣點頭。。", "passage": null, "variant": false}, {"id": "u12-19", "unit": "u12", "cat": "文意與常識", "concept": "u12-fact-0", "label": "第十課〈玫瑰淚〉文意常識", "q": "小說的三要素是什麼？", "options": ["標點、段落、標題", "作者、讀者、書店", "字音、字形、字義", "人物、情節、場景"], "ans": 3, "exp": "小說三要素是人物、情節、場景。", "hint1": "回想這一課的作者、主旨或寫作手法。", "hint2": "小說三要素是人物、情節、場景。", "passage": null, "variant": false}, {"id": "u12-20", "unit": "u12", "cat": "文意與常識", "concept": "u12-fact-1", "label": "第十課〈玫瑰淚〉文意常識", "q": "〈玫瑰淚〉中「玫瑰」主要象徵什麼？", "options": ["權力", "名聲", "財富", "愛與希望"], "ans": 3, "exp": "玫瑰象徵愛與希望。", "hint1": "回想這一課的作者、主旨或寫作手法。", "hint2": "玫瑰象徵愛與希望。", "passage": null, "variant": false}, {"id": "u12-21", "unit": "u12", "cat": "文意與常識", "concept": "u12-fact-2", "label": "第十課〈玫瑰淚〉文意常識", "q": "這篇小說主要傳達什麼？", "options": ["閱讀策略", "苦練成功", "關懷他人、體會情感", "謹言慎行"], "ans": 2, "exp": "小說傳達關懷與情感。", "hint1": "回想這一課的作者、主旨或寫作手法。", "hint2": "小說傳達關懷與情感。", "passage": null, "variant": false}, {"id": "u12-22", "unit": "u12", "cat": "閱讀理解", "concept": "u12-reading", "label": "第十課〈玫瑰淚〉閱讀理解", "q": "小男孩為什麼送花？", "options": ["被媽媽要求", "想換圍巾", "花賣不出去", "安慰哭泣的老奶奶"], "ans": 3, "exp": "他想安慰老奶奶。", "hint1": "回到短文找關鍵句，不要只憑印象。", "hint2": "他想安慰老奶奶。", "passage": "雨天，賣花的小男孩把最後一朵玫瑰送給哭泣的老奶奶，說：「這朵花陪您，就不孤單了。」老奶奶擦乾眼淚，把圍巾圍在男孩脖子上。兩個人在雨裡相視而笑，寒冷的街道忽然溫暖起來。", "variant": false}, {"id": "u12-23", "unit": "u12", "cat": "閱讀理解", "concept": "u12-reading", "label": "第十課〈玫瑰淚〉閱讀理解", "q": "老奶奶的回應顯示什麼？", "options": ["她不喜歡花", "她想回家", "善意會互相傳遞", "她很怕冷"], "ans": 2, "exp": "她以圍巾回報善意。", "hint1": "回到短文找關鍵句，不要只憑印象。", "hint2": "她以圍巾回報善意。", "passage": "雨天，賣花的小男孩把最後一朵玫瑰送給哭泣的老奶奶，說：「這朵花陪您，就不孤單了。」老奶奶擦乾眼淚，把圍巾圍在男孩脖子上。兩個人在雨裡相視而笑，寒冷的街道忽然溫暖起來。", "variant": false}, {"id": "u12-24", "unit": "u12", "cat": "閱讀理解", "concept": "u12-reading", "label": "第十課〈玫瑰淚〉閱讀理解", "q": "「街道忽然溫暖起來」的意思是？", "options": ["人情溫暖了氣氛", "雨停了", "太陽出來了", "街道裝了暖氣"], "ans": 0, "exp": "是人情使氣氛溫暖。", "hint1": "回到短文找關鍵句，不要只憑印象。", "hint2": "是人情使氣氛溫暖。", "passage": "雨天，賣花的小男孩把最後一朵玫瑰送給哭泣的老奶奶，說：「這朵花陪您，就不孤單了。」老奶奶擦乾眼淚，把圍巾圍在男孩脖子上。兩個人在雨裡相視而笑，寒冷的街道忽然溫暖起來。", "variant": false}, {"id": "u12-25", "unit": "u12", "cat": "閱讀理解", "concept": "u12-reading", "label": "第十課〈玫瑰淚〉閱讀理解", "q": "玫瑰在文中象徵什麼？", "options": ["孤單", "財富", "雨天", "愛與關懷"], "ans": 3, "exp": "玫瑰象徵愛與關懷。", "hint1": "回到短文找關鍵句，不要只憑印象。", "hint2": "玫瑰象徵愛與關懷。", "passage": "雨天，賣花的小男孩把最後一朵玫瑰送給哭泣的老奶奶，說：「這朵花陪您，就不孤單了。」老奶奶擦乾眼淚，把圍巾圍在男孩脖子上。兩個人在雨裡相視而笑，寒冷的街道忽然溫暖起來。", "variant": false}, {"id": "u12-26", "unit": "u12", "cat": "詞義運用", "concept": "u12-yy-溫暖", "label": "第十課〈玫瑰淚〉詞義「溫暖」", "q": "（換個情境）選出最適合填入空格的詞：寒冬裡，一碗熱湯帶來＿。", "options": ["溫暖", "淚水", "感動", "善意"], "ans": 0, "exp": "「溫暖」意思是暖和、使人感到親切，最符合句意。", "hint1": "先看空格前後在說什麼。", "hint2": "需要的詞意思是「暖和、使人感到親切」。", "passage": null, "variant": true}, {"id": "u12-27", "unit": "u12", "cat": "成語運用", "concept": "u12-idiom-助人為樂", "label": "第十課〈玫瑰淚〉成語「助人為樂」", "q": "（換個情境）選出最適合填入空格的成語：他把幫助別人當快樂，真是＿。", "options": ["銘記在心", "熱淚盈眶", "助人為樂", "感人肺腑"], "ans": 2, "exp": "「助人為樂」意思是把幫助別人當作快樂。", "hint1": "先判斷句子在形容什麼情況。", "hint2": "需要的成語意思是「把幫助別人當作快樂」。", "passage": null, "variant": true}, {"id": "u12-28", "unit": "u12", "cat": "修辭辨識", "concept": "u12-rhet-象徵", "label": "第十課〈玫瑰淚〉修辭「象徵」", "q": "（換個句子）「燭光象徵希望，照亮黑暗。」主要運用了哪種修辭？", "options": ["擬人", "象徵", "排比", "譬喻"], "ans": 1, "exp": "這句運用了象徵。", "hint1": "看句子把什麼寫成了什麼、有沒有重複或並列。", "hint2": "關鍵在「象徵」的特徵。", "passage": null, "variant": true}, {"id": "u12-29", "unit": "u12", "cat": "文意與常識", "concept": "u12-fact-2", "label": "第十課〈玫瑰淚〉文意常識", "q": "（換個問法）看見同學難過時主動陪伴，這種行為最接近〈玫瑰淚〉的哪個精神？", "options": ["關懷他人，傳遞溫暖", "苦練技巧", "謹慎交友", "追求名聲"], "ans": 0, "exp": "正確答案是「關懷他人，傳遞溫暖」，這是本課的主旨應用。", "hint1": "想想這一課想告訴我們什麼道理。", "hint2": "和「關懷他人」有關。", "passage": null, "variant": true}, {"id": "u12-30", "unit": "u12", "cat": "詞義", "concept": "u12-cy-陌生", "label": "第十課〈玫瑰淚〉詞義「陌生」", "q": "（反過來問）意思是「不熟悉」的詞是哪一個？", "options": ["關懷", "陌生", "希望", "珍貴"], "ans": 1, "exp": "「陌生」讀作ㄇㄛˋ ㄕㄥ，意思是不熟悉。", "hint1": "想想每個詞的意思。", "hint2": "正確的詞讀作ㄇㄛˋ ㄕㄥ。", "passage": null, "variant": true}];
+"use strict";
+const KEY="guoyi_chinese_github_v1";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const QMAP=Object.fromEntries(QUESTIONS.map(q=>[q.id,q]));
+const UMAP=Object.fromEntries(UNITS.map(u=>[u.id,u]));
+let S=load();
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));
+  if(s&&s.seen&&typeof s.seen==="object"){
+   if(!s.concepts||typeof s.concepts!=="object")s.concepts={};
+   if(!Array.isArray(s.history))s.history=[];
+   const r=s.session;
+   if(!r||!Array.isArray(r.qids)||!r.qids.length||!r.answers||
+    !r.cur||r.qids.some(id=>!QMAP[id])||
+    !(r.idx>=0&&r.idx<r.qids.length))s.session=null;
+   return s;}}catch(e){}
+ return{seen:{},concepts:{},history:[],session:null};}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+/* 頁面內提示與確認框：不用 alert/confirm，避免在手機 App 內建瀏覽器
+   被擋下時，按鈕看起來像按了沒反應。 */
+let toastTimer=null,modalCb=null;
+function toast(msg){const el=$("#toast");if(!el)return;
+ el.textContent=msg;el.className="show";
+ clearTimeout(toastTimer);
+ toastTimer=setTimeout(()=>{el.className="";},4200);}
+function confirmBox(msg,onYes,yesLabel){const el=$("#modal");
+ if(!el){if(window.confirm&&confirm(msg))onYes();return;}
+ modalCb=onYes;
+ el.innerHTML=`<div class="modalCard"><p>${esc(msg)}</p>
+  <div class="row" style="justify-content:flex-end">
+  <button type="button" class="secondary" onclick="modalNo()">取消</button>
+  <button type="button" onclick="modalYes()">${esc(yesLabel||"確定")}</button>
+  </div></div>`;
+ el.className="show";el.setAttribute("aria-hidden","false");}
+function closeModal(){const el=$("#modal");modalCb=null;
+ if(el){el.className="";el.innerHTML="";
+  el.setAttribute("aria-hidden","true");}}
+function modalYes(){const cb=modalCb;closeModal();if(cb)cb();}
+function modalNo(){closeModal();toast("已取消，沒有做任何變更。");}
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function pick(pool,n,preferUnseen=true){let p=shuffle(pool);
+ if(preferUnseen)p.sort((a,b)=>(S.seen[a.id]?1:0)-(S.seen[b.id]?1:0));
+ return p.slice(0,Math.min(n,p.length));}
+function fmtTime(sec){sec=Math.max(0,Math.round(sec));return Math.floor(sec/60)+"分"+(sec%60)+"秒";}
+function fmtDate(ts){const d=new Date(ts),p=n=>String(n).padStart(2,"0");
+ return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds());}
+function dueConcepts(){const now=Date.now();
+ return Object.entries(S.concepts).filter(([k,c])=>c.stage<2&&c.due<=now)
+ .sort((a,b)=>a[1].due-b[1].due).map(([k,c])=>({key:k,...c}));}
+function pendingConcepts(){return Object.values(S.concepts).filter(c=>c.stage<2);}
+let timer=null;
+function stopTimer(){if(timer){clearInterval(timer);timer=null;}}
+function elapsed(run){return run.elapsedBase+(Date.now()-run.startedAt)/1000;}
+
+function home(){stopTimer();const app=$("#app");
+ const total=QUESTIONS.filter(q=>!q.variant).length;
+ const seenN=Object.keys(S.seen).filter(id=>QMAP[id]&&!QMAP[id].variant).length;
+ const mastered=Object.values(S.concepts).filter(c=>c.stage>=2).length;
+ const due=dueConcepts(),pend=pendingConcepts();
+ const tomorrow=pend.filter(c=>c.stage===1&&c.due>Date.now()).length;
+ let h="";
+ if(S.session){const r=S.session;
+  h+=`<div class="card"><span class="badge">做到一半</span><h2>${esc(r.title)}</h2>
+  <p class="muted">已完成 ${Object.keys(r.answers).length} / ${r.qids.length} 題，進度已保存在這台裝置。</p>
+  <div class="row"><button onclick="resumeRun()">繼續練習</button>
+  <button class="secondary" onclick="discardRun()">放棄這回</button></div></div>`;}
+ h+=`<div class="card"><div class="stats">
+  <div class="stat"><b>${seenN}/${total}</b>已看過的題目</div>
+  <div class="stat"><b>${due.length}</b>今天到期的概念</div>
+  <div class="stat"><b>${pend.length}</b>待複習概念</div>
+  <div class="stat"><b>${mastered}</b>已掌握概念</div></div>
+  <p class="muted">答錯、猜對、不確定答對的概念會進複習；換個問法的變式題通過、隔天再通過，才算掌握。${tomorrow?`有 ${tomorrow} 個概念明天驗證。`:""}</p></div>`;
+ h+=`<div class="card"><h2>練習模式</h2><div class="grid">
+  <button class="mode" onclick="startReview()"><b>概念複習（變式題）</b><span>${due.length?`今天有 ${due.length} 個概念到期`:"目前沒有到期概念"}，不重考原題</span></button>
+  <button class="mode" onclick="startTransfer()"><b>遷移測驗 20 題</b><span>全是沒看過的新題，考完才檢討</span></button>
+  <button class="mode" onclick="startMock()"><b>模擬測驗 25 題</b><span>全冊隨機，計時作答</span></button>
+  <button class="mode" onclick="startRandom()"><b>隨機練習 10 題</b><span>優先出沒看過的題目</span></button>
+  </div></div>`;
+ for(const ex of[1,2,3]){const us=UNITS.filter(u=>u.exam===ex);
+  h+=`<div class="card"><div class="row" style="justify-content:space-between">
+   <h2>第${"一二三"[ex-1]}次段考範圍</h2>
+   <button class="secondary" onclick="startExamRange(${ex})">範圍複習 20 題</button></div><div class="grid">`;
+  for(const u of us){const qs=QUESTIONS.filter(q=>q.unit===u.id&&!q.variant);
+   const sn=qs.filter(q=>S.seen[q.id]).length;
+   h+=`<button class="unit" onclick="startUnit('${u.id}')"><b>${esc(u.title)}</b>
+    <span class="muted"> ${esc(u.author)}・已看 ${sn}/${qs.length}</span>
+    <div class="bar"><i style="width:${qs.length?sn/qs.length*100:0}%"></i></div></button>`;}
+  h+=`</div></div>`;}
+ if(S.history.length){h+=`<div class="card"><h2>最近成績</h2><div class="tableWrap"><table>
+  <tr><th>時間</th><th>練習</th><th>分數</th><th>新題</th><th>看過</th><th></th></tr>`;
+  S.history.slice(0,10).forEach((r,i)=>{h+=`<tr><td>${esc(r.time)}</td><td>${esc(r.title)}</td>
+   <td>${r.score}</td><td>${r.newScore??"-"}</td><td>${r.seenScore??"-"}</td>
+   <td><button class="secondary" onclick="showHistory(${i})">分析／檢討</button></td></tr>`;});
+  h+=`</table></div><div class="row" style="margin-top:12px"><button type="button" onclick="showHistory(0)">🔍 最近一次弱點分析／家長報告／補強提示詞</button></div></div>`;}
+ h+=helpHtml();app.innerHTML=h;window.scrollTo(0,0);}
+
+function helpHtml(){return `<div class="card"><h2>使用與保存說明</h2>
+<details><summary>放上 GitHub Pages</summary><p>把這個 HTML 檔案放進你的 GitHub repo（例如改名為
+<code>chinese-practice.html</code> 或 <code>index.html</code>），開啟 repo 的
+Settings → Pages，選好分支後就能用網址打開。不需要伺服器、不需要安裝任何東西。</p></details>
+<details><summary>進度存在哪裡？</summary><p>學習進度（看過的題目、待複習概念、掌握階段、做到一半的練習）
+存在這台裝置的瀏覽器裡，關閉網頁後還在。換裝置或清除瀏覽器資料，進度會不見；
+可以用下方「匯出進度」備份，再到另一台裝置「匯入進度」。</p></details>
+<details><summary>成績上傳</summary><p>每次練習完成，成績會自動送到 Google 試算表的「全部總覽」與「國文」分頁，
+包含分數、新題分數、看過的題分數、猜對題數與待複習概念。第一次練完請到試算表確認有新增一列。</p></details>
+<div class="row"><button type="button" class="secondary" onclick="exportProgress()">匯出進度</button>
+<label class="btnlike">匯入進度<input type="file" accept=".json,application/json" class="fileHidden" onchange="importProgress(this)"></label>
+<button type="button" class="warn" onclick="resetProgress()">清除全部進度</button></div></div>`;}
+function downloadBlob(name,blob){const a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);a.download=name;
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(a.href),4000);}
+function exportProgress(){
+ downloadBlob("guo-yi-guo-wen-progress.json",
+  new Blob([JSON.stringify(S,null,2)],{type:"application/json"}));
+ toast("進度檔已下載，可用來備份或搬到另一台裝置。");}
+function importProgress(input){const f=input.files&&input.files[0];
+ input.value="";if(!f)return;
+ f.text().then(t=>{const s=JSON.parse(t);
+  if(!s||typeof s!=="object"||!s.seen)throw new Error("bad");
+  confirmBox("匯入會覆蓋目前這台裝置的進度，確定嗎？",()=>{
+   S=s;if(!S.concepts)S.concepts={};
+   if(!Array.isArray(S.history))S.history=[];
+   if(S.session&&(!Array.isArray(S.session.qids)||
+    S.session.qids.some(id=>!QMAP[id])))S.session=null;
+   save();home();toast("進度匯入完成。");},"確定匯入");
+ }).catch(()=>toast("匯入失敗：檔案格式不正確，請選之前匯出的進度檔。"));}
+function resetProgress(){
+ confirmBox("確定要清除全部學習進度嗎？成績紀錄也會一起清除。",
+  ()=>{S={seen:{},concepts:{},history:[],session:null};
+   save();home();toast("全部進度已清除。");},"確定清除");}
+function discardRun(){
+ confirmBox("確定放棄做到一半的練習嗎？",
+  ()=>{S.session=null;save();home();toast("已放棄這回練習。");},
+  "確定放棄");}
+function resumeRun(){const r=S.session;
+ if(!r){toast("沒有做到一半的練習，從下方選一個模式開始吧。");return home();}
+ r.startedAt=Date.now();save();renderRun();}
+
+function startRun(mode,title,qs,exam=false,extra=null){
+ if(!qs.length){toast("目前沒有可練習的題目，先做其他練習吧。");return;}
+ if(S.session){confirmBox(
+  "還有一回做到一半的練習，開始新的會放棄它，確定嗎？",
+  ()=>doStartRun(mode,title,qs,exam,extra),"放棄舊的，開始新的");
+  return;}
+ doStartRun(mode,title,qs,exam,extra);}
+function doStartRun(mode,title,qs,exam=false,extra=null){
+ S.session={mode,title,exam,qids:qs.map(q=>q.id),idx:0,answers:{},
+  seenBefore:qs.filter(q=>S.seen[q.id]).map(q=>q.id),
+  elapsedBase:0,startedAt:Date.now(),uploaded:false,
+  cur:{sel:null,conf:null,attempts:0,hint:0,phase:"answer",reason:null}};
+ if(extra)Object.assign(S.session,extra);
+ save();renderRun();}
+function startUnit(uid){const u=UMAP[uid];
+ startRun("unit",u.title+" 練習",pick(QUESTIONS.filter(q=>q.unit===uid&&!q.variant),10));}
+function startExamRange(ex){const ids=UNITS.filter(u=>u.exam===ex).map(u=>u.id);
+ startRun("range",`第${"一二三"[ex-1]}次段考範圍複習`,
+ pick(QUESTIONS.filter(q=>ids.includes(q.unit)&&!q.variant),20));}
+function startRandom(){startRun("random","全冊隨機練習",
+ pick(QUESTIONS.filter(q=>!q.variant),10));}
+function startMock(){startRun("mock","模擬測驗",
+ pick(QUESTIONS.filter(q=>!q.variant),25),true);}
+function startTransfer(){const unseen=QUESTIONS.filter(q=>!q.variant&&!S.seen[q.id]);
+ if(unseen.length<5){toast("沒看過的新題只剩 "+unseen.length+" 題，先做其他練習吧。");return;}
+ startRun("transfer","遷移測驗（全是新題）",pick(unseen,20,false),true);}
+function startReview(){const due=dueConcepts();
+ if(!due.length){toast("目前沒有到期的概念。答錯、猜對或不確定答對的題目，會自動排進複習。");return;}
+ const qs=[],targets=[];
+ for(const c of due.slice(0,10)){let q=QUESTIONS.find(x=>x.variant&&x.concept===c.key);
+  if(!q){const pool=QUESTIONS.filter(x=>!x.variant&&x.unit===c.unit&&x.cat===c.cat&&!S.seen[x.id]);
+   q=pool.length?pick(pool,1,false)[0]:null;}
+  if(!q){const pool=QUESTIONS.filter(x=>x.variant&&x.unit===c.unit);
+   q=pool.length?pick(pool,1,false)[0]:null;}
+  if(q&&!qs.some(x=>x.id===q.id)){qs.push(q);targets.push(c.key);}}
+ startRun("review","概念複習（變式題）",qs,false,{reviewTargets:targets});}
+
+function curQ(run){return QMAP[run.qids[run.idx]];}
+function renderRun(){stopTimer();const run=S.session;if(!run)return home();
+ const q=curQ(run),cur=run.cur,app=$("#app");
+ if(!q||!cur){S.session=null;save();
+  toast("之前的練習紀錄已損壞，已清除，請重新開始。");return home();}
+ if(!Array.isArray(run.seenBefore))run.seenBefore=[];
+ if(!run.answers)run.answers={};
+ const ans=run.answers[q.id];
+ let h=`<div class="card"><div class="row" style="justify-content:space-between">
+  <b>${esc(run.title)}</b><span class="muted">第 ${run.idx+1} / ${run.qids.length} 題・
+  <span id="clock">${fmtTime(elapsed(run))}</span></span></div>
+  <div class="bar"><i style="width:${run.idx/run.qids.length*100}%"></i></div>
+  <p><span class="badge">${esc(UMAP[q.unit].title)}</span> <span class="badge">${esc(q.cat)}</span>
+  ${q.variant?'<span class="badge">變式題</span>':""}
+  ${run.seenBefore.includes(q.id)?'<span class="badge">看過的題</span>':'<span class="badge">新題</span>'}</p>`;
+ if(q.passage)h+=`<div class="passage">${esc(q.passage)}</div>`;
+ h+=`<h2 style="line-height:1.6">${esc(q.q)}</h2>`;
+ q.options.forEach((op,i)=>{let cls="opt";
+  if(cur.phase==="done"||cur.phase==="reveal"){
+   if(i===q.ans)cls+=" right";else if(i===cur.sel)cls+=" wrong";}
+  else if(i===cur.sel)cls+=" sel";
+  h+=`<button type="button" class="${cls}" onclick="choose(${i})">
+   ${"ABCD"[i]}. ${esc(op)}</button>`;});
+ if(cur.msg)h+=`<div class="needMsg" role="alert">👉 ${esc(cur.msg)}</div>`;
+ if(cur.hint>=1&&cur.phase==="answer")h+=`<div class="hint">提示一：${esc(q.hint1)}</div>`;
+ if(cur.hint>=2&&cur.phase==="answer")h+=`<div class="hint">提示二：${esc(q.hint2)}</div>`;
+ if(cur.phase==="answer"){
+  h+=`<p class="muted">① 選答案　② 標一下信心　③ 按確認：</p>
+   <div class="row conf${cur.flash==="conf"?" flash":""}">
+   ${[["sure","我很確定"],["unsure","有點不確定"],["guess","用猜的"]].map(([v,t])=>
+   `<button type="button" class="${cur.conf===v?"sel":""}" onclick="setConf('${v}')">${t}</button>`).join("")}</div>
+   <div class="row" style="margin-top:14px">
+   <button type="button" onclick="confirmAnswer()">
+   ${run.exam?"確定，下一題":"確認答案"}</button>
+   ${run.exam&&run.idx>0?'<button type="button" class="secondary" onclick="prevQ()">上一題</button>':""}
+   <button type="button" class="secondary" onclick="pauseRun()">先離開（進度會保存）</button>
+   <button type="button" class="secondary" onclick="checkAllNow()">⚡ 一鍵對答案＋弱點分析</button></div>`;
+ }else if(cur.phase==="done"){
+  h+=`<div class="exp">✅ 答對了。${esc(q.exp)}${cur.conf!=="sure"?"<br>你標了不確定／用猜的，這個概念會排進複習，換個問法再驗證一次。":""}</div>
+   <div class="row"><button type="button" onclick="nextQ()">${run.idx+1>=run.qids.length?"看成績":"下一題"}</button>
+   <button type="button" class="secondary" onclick="checkAllNow()">⚡ 一鍵對答案＋弱點分析</button></div>`;
+ }else if(cur.phase==="reveal"){
+  h+=`<div class="exp">正確答案是 ${"ABCD"[q.ans]}。${esc(q.exp)}</div>
+   <p class="muted">先選一下：我剛剛錯在哪？選好才能按下一題。</p>
+   <div class="row conf${cur.flash==="reason"?" flash":""}">
+   ${["看錯題目","詞義／概念不熟","兩個選項混淆","粗心"].map(r=>
+   `<button type="button" class="${cur.reason===r?"sel":""}" onclick="setReason('${r}')">${r}</button>`).join("")}</div>
+   <div class="row" style="margin-top:14px"><button type="button" onclick="nextQ()">
+   ${run.idx+1>=run.qids.length?"看成績":"下一題"}</button>
+   <button type="button" class="secondary" onclick="checkAllNow()">⚡ 一鍵對答案＋弱點分析</button></div>`;
+ }
+ h+=`</div>`;app.innerHTML=h;
+ timer=setInterval(()=>{const c=$("#clock");if(c)c.textContent=fmtTime(elapsed(run));},1000);}
+function choose(i){const run=S.session;if(!run)return home();
+ if(run.cur.phase!=="answer"){
+  toast("這題已經公布答案了，按「下一題」繼續。");return;}
+ run.cur.sel=i;run.cur.msg=null;run.cur.flash=null;save();renderRun();}
+function setConf(v){const run=S.session;if(!run)return home();
+ run.cur.conf=v;run.cur.msg=null;run.cur.flash=null;save();renderRun();}
+function setReason(r){const run=S.session;if(!run)return home();
+ run.cur.reason=r;run.cur.msg=null;run.cur.flash=null;
+ const q=curQ(run);if(run.answers[q.id])run.answers[q.id].reason=r;save();renderRun();}
+function pauseRun(){const run=S.session;if(!run)return home();
+ run.elapsedBase=elapsed(run);run.startedAt=Date.now();
+ save();home();toast("進度已保存，下次打開可從首頁繼續。");}
+function prevQ(){const run=S.session;if(!run||run.idx===0)return;run.idx--;
+ const q=curQ(run),a=run.answers[q.id];
+ run.cur={sel:a?a.sel:null,conf:a?a.conf:null,attempts:0,hint:0,phase:"answer",reason:null};
+ save();renderRun();}
+
+function queueConcept(q,stage,due){const old=S.concepts[q.concept];
+ S.concepts[q.concept]={label:q.label,unit:q.unit,cat:q.cat,
+  stage:stage,due:due,last:Date.now()};}
+function confirmAnswer(){const run=S.session;if(!run)return home();
+ const q=curQ(run),cur=run.cur;
+ if(cur.phase!=="answer"){toast("這題已經確認過了，按「下一題」繼續。");return;}
+ if(cur.sel===null||cur.sel===undefined){
+  cur.msg="還沒選答案：先點上面 A–D 其中一個選項。";
+  cur.flash="opt";save();renderRun();return;}
+ if(!cur.conf){
+  cur.msg="還差一步：標一下信心（我很確定／有點不確定／用猜的），再按確認。";
+  cur.flash="conf";save();renderRun();return;}
+ cur.msg=null;cur.flash=null;
+ const correct=cur.sel===q.ans;
+ if(run.exam){
+  run.answers[q.id]={sel:cur.sel,conf:cur.conf,firstCorrect:correct,attempts:1};
+  save();return nextQ();}
+ if(cur.attempts===0){
+  run.answers[q.id]={sel:cur.sel,conf:cur.conf,firstCorrect:correct,attempts:1};}
+ else{run.answers[q.id].attempts=cur.attempts+1;run.answers[q.id].sel=cur.sel;}
+ if(correct){cur.phase="done";
+  if(cur.conf!=="sure"&&run.mode!=="review")queueConcept(q,0,Date.now());
+  save();return renderRun();}
+ cur.attempts++;
+ if(cur.attempts===1){cur.hint=1;cur.sel=null;cur.conf=null;
+  cur.msg="還不對，先看提示一，重新選答案和信心，再想一次。";}
+ else if(cur.attempts===2){cur.hint=2;cur.sel=null;cur.conf=null;
+  cur.msg="還不對，看提示二，重新選答案和信心，再試一次。";}
+ else{cur.phase="reveal";cur.msg=null;
+  if(run.mode!=="review")queueConcept(q,0,Date.now());}
+ save();renderRun();}
+function nextQ(){const run=S.session;if(!run)return home();
+ if(run.cur.phase==="reveal"&&!run.cur.reason){
+  run.cur.msg="先選一下剛剛錯在哪（看錯題目／概念不熟／選項混淆／粗心），選好就能進下一題。";
+  run.cur.flash="reason";save();renderRun();return;}
+ if(run.idx+1>=run.qids.length)return finishRun();
+ run.idx++;const q=curQ(run),a=run.exam?run.answers[q.id]:null;
+ run.cur={sel:a?a.sel:null,conf:a?a.conf:null,attempts:0,hint:0,phase:"answer",reason:null};
+ save();renderRun();window.scrollTo(0,0);}
+
+function finishRun(){stopTimer();const run=S.session;
+ const secs=elapsed(run);let correct=0,newT=0,newC=0,seenT=0,seenC=0,
+ guessed=0,confWrong=0;const details=[];
+ for(const id of run.qids){const q=QMAP[id],a=run.answers[id]||
+  {sel:null,conf:null,firstCorrect:false};
+  const isSeen=run.seenBefore.includes(id);
+  if(a.firstCorrect)correct++;
+  if(isSeen){seenT++;if(a.firstCorrect)seenC++;}else{newT++;if(a.firstCorrect)newC++;}
+  if(a.firstCorrect&&a.conf==="guess")guessed++;
+  if(!a.firstCorrect&&a.conf==="sure")confWrong++;
+  details.push({id,sel:a.sel,conf:a.conf,firstCorrect:!!a.firstCorrect,reason:a.reason||null,
+   attempts:a.attempts||0,seenBefore:isSeen});
+  S.seen[id]=(S.seen[id]||0)+1;
+  if(run.mode==="review"){
+   const tkey=(run.reviewTargets||[])[run.qids.indexOf(id)]||q.concept;
+   const c=S.concepts[tkey]||{label:q.label,unit:q.unit,cat:q.cat,stage:0,due:Date.now()};
+   const setStage=(stage,due)=>{S.concepts[tkey]={...c,stage,due,last:Date.now()};};
+   if(a.firstCorrect&&a.conf==="sure"){
+    if(c.stage===1&&c.due<=Date.now())setStage(2,Date.now());
+    else if(c.stage===1){/*還沒到期，維持明天驗證*/}
+    else setStage(1,Date.now()+86400000);
+   }else setStage(0,Date.now());
+  }else if(!a.firstCorrect||a.conf!=="sure"){
+   const c=S.concepts[q.concept];
+   if(!c||c.stage<2)queueConcept(q,0,Date.now());
+  }
+ }
+ const score=Math.round(correct/run.qids.length*100);
+ const rec={time:fmtDate(Date.now()),title:run.title,mode:run.mode,score,
+  correct,total:run.qids.length,wrong:run.qids.length-correct,
+  newScore:newT?Math.round(newC/newT*100):null,
+  seenScore:seenT?Math.round(seenC/seenT*100):null,
+  guessed,confWrong,timeSpent:fmtTime(secs),details,uploaded:false};
+ rec.payload={subject:CONFIG.subject,time:rec.time,
+  unit:"翰林版國一上・"+run.title,score,wrongCount:rec.wrong,
+  timeSpent:rec.timeSpent,targets:["全部總覽",CONFIG.subject],
+  correctCount:correct,totalCount:run.qids.length,mode:run.mode,
+  newScore:rec.newScore,seenScore:rec.seenScore,guessedCorrect:guessed,
+  confidentWrong:confWrong,
+  pendingConcepts:pendingConcepts().map(c=>c.label).join("、"),
+  weakConcepts:analyze(rec).weakConcepts.slice(0,8).map(c=>c.label).join("、"),
+  weakCats:analyze(rec).weakCats.map(c=>c.label+" "+c.acc+"%").join("、")};
+ S.history.unshift(rec);S.history=S.history.slice(0,50);
+ S.session=null;save();showResult(rec);
+ upload(rec);}
+
+async function upload(rec){rec.uploadStatus="uploading";save();paintUpload(rec);
+ try{await fetch(CONFIG.GOOGLE_SHEET_URL,{method:"POST",mode:"no-cors",
+  headers:{"Content-Type":"text/plain;charset=utf-8"},
+  body:JSON.stringify(rec.payload)});
+  rec.uploaded=true;rec.uploadStatus="sent";}
+ catch(e){rec.uploadStatus="failed";}
+ save();paintUpload(rec);}
+function paintUpload(rec){const el=$("#uploadStatus");if(!el)return;
+ if(rec.uploadStatus==="sent")el.innerHTML="☁️ 成績已送出到 Google 試算表（全部總覽／國文）。";
+ else if(rec.uploadStatus==="failed")el.innerHTML=
+  `⚠️ 成績上傳失敗，已保存在本機。<button class="secondary" onclick="retryUpload()">重新上傳</button>`;
+ else el.textContent="⏳ 正在上傳成績到 Google 試算表…";}
+let lastRec=null;
+function retryUpload(){if(lastRec)upload(lastRec);
+ else toast("找不到要重新上傳的成績，請回首頁查看最近成績。");}
+function detailHtml(rec){return (rec.details||[]).map((d,i)=>{const q=QMAP[d.id];
+ if(!q)return"";return `<div class="card"><p><span class="badge">${esc(UMAP[q.unit].title)}</span>
+ <span class="badge">${esc(q.cat)}</span> ${d.firstCorrect?"✅":"❌"}
+ ${d.conf==="guess"?"（用猜的）":d.conf==="unsure"?"（不確定）":""}</p>
+ ${q.passage?`<div class="passage">${esc(q.passage)}</div>`:""}
+ <p><b>${i+1}. ${esc(q.q)}</b></p>
+ <p>你的答案：${d.sel===null?"未作答":"ABCD"[d.sel]+". "+esc(q.options[d.sel])}<br>
+ 正確答案：${"ABCD"[q.ans]}. ${esc(q.options[q.ans])}</p>
+ <div class="exp">${esc(q.exp)}${d.reason?`<br>你標的錯誤原因：${esc(d.reason)}`:""}</div></div>`;}).join("");}
+function showResult(rec){lastRec=rec;const pend=pendingConcepts();
+ $("#app").innerHTML=`<div class="card" style="text-align:center">
+  <h2>${esc(rec.title)}</h2><div class="big">${rec.score} 分</div>
+  <p>答對 ${rec.correct} / ${rec.total} 題・耗時 ${esc(rec.timeSpent)}</p>
+  <div class="stats">
+   <div class="stat"><b>${rec.newScore===null?"-":rec.newScore}</b>沒看過的新題</div>
+   <div class="stat"><b>${rec.seenScore===null?"-":rec.seenScore}</b>看過的題</div>
+   <div class="stat"><b>${rec.guessed}</b>猜對題數</div>
+   <div class="stat"><b>${rec.confWrong}</b>很確定卻答錯</div></div>
+  <p class="muted">新題和看過的題分數接近，才表示真的學會；差距大就是還在背答案。</p>
+  <p id="uploadStatus"></p>
+  ${pend.length?`<p>待複習概念（${pend.length}）：${esc(pend.slice(0,8).map(c=>c.label).join("、"))}${pend.length>8?"…":""}</p>`:"<p>目前沒有待複習概念。</p>"}
+  <div class="row" style="justify-content:center">
+   <button onclick="startReview()">做概念複習</button>
+   <button class="secondary" onclick="home()">回首頁</button></div></div>
+  ${analysisHtml(rec)}
+  <h2>逐題檢討（對答案）</h2>${detailHtml(rec)}`;
+ paintUpload(rec);window.scrollTo(0,0);}
+function showHistory(i){const rec=S.history[i];
+ if(!rec){toast("找不到這筆成績紀錄。");return home();}lastRec=rec;
+ $("#app").innerHTML=`<div class="card"><h2>${esc(rec.title)}</h2>
+ <p>${esc(rec.time)}・${rec.score} 分・答對 ${rec.correct}/${rec.total}・耗時 ${esc(rec.timeSpent)}</p>
+ <p>新題 ${rec.newScore===null||rec.newScore===undefined?"-":rec.newScore} 分・看過的題 ${rec.seenScore===null||rec.seenScore===undefined?"-":rec.seenScore} 分・猜對 ${rec.guessed} 題・很確定卻答錯 ${rec.confWrong} 題</p>
+ <p id="uploadStatus"></p>
+ <button class="secondary" onclick="home()">回首頁</button></div>
+ ${analysisHtml(rec)}
+ <h2>逐題檢討（對答案）</h2>${detailHtml(rec)}`;
+ paintUpload(rec);window.scrollTo(0,0);}
+
+/* ===== 弱點分析 / 家長報告 / 補強提示詞（國文範例實驗功能） ===== */
+const GUIDE={
+ "字音":{why:"多半是聲調或形近字混淆，只看過沒唸出來。",
+  steps:["遮住注音，先自己唸出聲，再對答案","把讀錯的字和形近字寫成一組對比（如：的／得／地）","每天只練 5 個，隔天先默唸昨天的再學新的"],
+  check:"換一個含同字的句子，能正確唸出且說出意思。"},
+ "詞義":{why:"只記得詞的大概感覺，說不出精確意思，換情境就選錯。",
+  steps:["用自己的話把詞義說一遍，不准照抄課本","自己造一個新句子用這個詞","和意思相近的詞對比：差別在哪裡"],
+  check:"不看選項，能說出詞義並造出正確的新句子。"},
+ "詞義運用":{why:"知道詞義，但沒先判斷句子情境就選，屬於運用層次不熟。",
+  steps:["先遮住選項，說出空格需要什麼意思的詞","再逐個選項代入，唸出來聽順不順","錯的選項也要說出為什麼不合"],
+  check:"換一個新句子，仍能選對並說明理由。"},
+ "成語運用":{why:"成語意思記得不完整，或沒分清褒貶與使用對象。",
+  steps:["先說成語的字面故事，再說引申義","標記褒義／貶義／中性與常用對象","和易混淆的成語成對比較"],
+  check:"在新情境中選對成語，且能排除最像的干擾選項。"},
+ "修辭辨識":{why:"修辭名稱背了，但沒抓住判斷特徵，換句子就認不出。",
+  steps:["先說判斷特徵（把什麼寫成什麼／有無重複並列）","自己仿寫一句同修辭的句子","把最容易混的兩種修辭並排對比"],
+  check:"給一個沒看過的句子，能判斷修辭並指出特徵。"},
+ "文意與常識":{why:"課文主旨、作者或寫作手法只剩模糊印象。",
+  steps:["用一句話說出本課主旨和作者想傳達的道理","把人物／事件／情感變化畫成簡單流程","回課文找支持主旨的關鍵句"],
+  check:"換個問法問主旨應用，仍答得出來。"},
+ "閱讀理解":{why:"憑印象作答，沒有回短文找證據，或被選項的似是而非誤導。",
+  steps:["先看題目問什麼，再回短文圈關鍵句","每個選項都找原文證據，找不到的先排除","注意選項把原文偷換了哪個詞"],
+  check:"面對新短文，能指出答案的原文依據。"}
+};
+const guideOf=cat=>GUIDE[cat]||{why:"這個概念還不熟，需要換個問法驗證。",
+ steps:["先用自己的話說出概念","做一道換情境的變式題","隔天再驗證一次"],check:"新題答對且能說明理由。"};
+function groupStat(rows,keyFn,labelFn){
+ const m={};
+ for(const r of rows){const k=keyFn(r);
+  if(!m[k])m[k]={key:k,label:labelFn(r),unit:r.q.unit,cat:r.q.cat,total:0,correct:0,
+   wrong:0,guessed:0,unsure:0,confWrong:0,unanswered:0,evidence:[]};
+  const g=m[k];g.total++;
+  if(r.d.firstCorrect)g.correct++;else g.wrong++;
+  if(r.d.firstCorrect&&r.d.conf==="guess")g.guessed++;
+  if(r.d.firstCorrect&&r.d.conf==="unsure")g.unsure++;
+  if(!r.d.firstCorrect&&r.d.conf==="sure")g.confWrong++;
+  if(r.d.sel===null||r.d.sel===undefined)g.unanswered++;
+  if((r.d.sel!==null&&r.d.sel!==undefined)&&
+   (!r.d.firstCorrect||r.d.conf!=="sure"))g.evidence.push(r);}
+ return Object.values(m).map(g=>({...g,
+  acc:g.total?Math.round(g.correct/g.total*100):0,
+  priority:(g.wrong-g.unanswered)*3+g.confWrong*2+g.guessed*1.5+g.unsure*1}));
+}
+function analyze(rec){
+ const rows=(rec.details||[]).map((d,i)=>({d,i,q:QMAP[d.id]})).filter(r=>r.q);
+ const byCat=groupStat(rows,r=>r.q.cat,r=>r.q.cat)
+  .sort((a,b)=>a.acc-b.acc||b.priority-a.priority);
+ const byUnit=groupStat(rows,r=>r.q.unit,r=>UMAP[r.q.unit].title)
+  .sort((a,b)=>a.acc-b.acc||b.priority-a.priority);
+ const weakConcepts=groupStat(rows,r=>r.q.concept,r=>r.q.label)
+  .filter(g=>g.priority>0).sort((a,b)=>b.priority-a.priority);
+ const reasons={};let unanswered=0;
+ for(const r of rows){if(r.d.reason)reasons[r.d.reason]=(reasons[r.d.reason]||0)+1;
+  if(r.d.sel===null||r.d.sel===undefined)unanswered++;}
+ const gap=(rec.newScore!==null&&rec.newScore!==undefined&&
+  rec.seenScore!==null&&rec.seenScore!==undefined)?rec.seenScore-rec.newScore:null;
+ return{rows,byCat,byUnit,weakConcepts,reasons,unanswered,gap,
+  strengths:byCat.filter(g=>g.total>=2&&g.acc>=80),
+  weakCats:byCat.filter(g=>g.acc<80)};
+}
+function verdictOf(rec,a){
+ const parts=[];
+ if(rec.score>=90)parts.push("整體表現很好");
+ else if(rec.score>=75)parts.push("基礎大致穩定，但有明顯弱點要補");
+ else if(rec.score>=60)parts.push("及格邊緣，弱點集中，補強後進步空間大");
+ else parts.push("這回暴露的弱點較多，先抓最優先的概念補，不要盲目刷題");
+ if(a.gap!==null&&a.gap>=20)parts.push("看過的題明顯比新題高，仍有背答案的跡象，要以新題分數為準");
+ else if(a.gap!==null&&Math.abs(a.gap)<10)parts.push("新題與看過的題分數接近，比較像真的理解");
+ if(rec.guessed>0)parts.push(`有 ${rec.guessed} 題是猜對的，不能算會`);
+ if(rec.confWrong>0)parts.push(`有 ${rec.confWrong} 題「很確定卻答錯」，這是觀念錯誤，優先處理`);
+ if(a.unanswered>0)parts.push(`有 ${a.unanswered} 題未作答`);
+ return parts.join("；")+"。";
+}
+function statRows(list){return list.map(g=>`<tr><td>${esc(g.label)}</td>
+ <td>${g.correct}/${g.total}</td><td><b>${g.acc}%</b>
+ <div class="bar"><i style="width:${g.acc}%"></i></div></td>
+ <td>${g.wrong?`錯 ${g.wrong}`:""}${g.confWrong?`・確定卻錯 ${g.confWrong}`:""}
+ ${g.guessed?`・猜對 ${g.guessed}`:""}${g.unsure?`・不確定 ${g.unsure}`:""}</td></tr>`).join("");}
+function analysisHtml(rec){const a=analyze(rec);
+ const top=a.weakConcepts.slice(0,8);
+ let h=`<div class="card"><h2>🔍 學習弱點分析</h2>
+ <p>${esc(verdictOf(rec,a))}</p>
+ ${a.strengths.length?`<p>✅ 相對穩定的題型：${esc(a.strengths.map(g=>`${g.label}（${g.acc}%）`).join("、"))}</p>`:""}
+ ${Object.keys(a.reasons).length?`<p>她自標的錯誤原因：${esc(Object.entries(a.reasons).map(([k,v])=>`${k} ${v} 次`).join("、"))}</p>`:""}
+ <h3>依題型（弱到強）</h3><div class="tableWrap"><table><tr><th>題型</th><th>答對</th><th>正確率</th><th>訊號</th></tr>
+ ${statRows(a.byCat)}</table></div>
+ <h3>依課次（弱到強）</h3><div class="tableWrap"><table><tr><th>課次</th><th>答對</th><th>正確率</th><th>訊號</th></tr>
+ ${statRows(a.byUnit)}</table></div>
+ <p class="muted">樣本只有這回 ${rec.total} 題，正確率是方向參考；題數少的課次／題型不要過度解讀，累積幾回再看趨勢。</p></div>`;
+ h+=`<div class="card"><h2>🎯 不熟概念：後續引導與加強</h2>`;
+ if(!top.length)h+=`<p>這回沒有答錯、猜對或不確定的概念。下一步做 20 題遷移測驗，用全新題目確認是真的會。</p>`;
+ top.forEach((g,i)=>{const gd=guideOf(g.cat),ev=g.evidence[0];
+  h+=`<div class="weak"><p><span class="badge">優先 ${i+1}</span>
+   <b>${esc(g.label)}</b> <span class="muted">${esc(UMAP[g.unit].title)}・${esc(g.cat)}</span></p>
+   <p>${g.wrong?`錯 ${g.wrong} 題`:""}${g.confWrong?`・很確定卻錯 ${g.confWrong} 題（觀念錯誤）`:""}
+   ${g.guessed?`・猜對 ${g.guessed} 題`:""}${g.unsure?`・不確定答對 ${g.unsure} 題`:""}</p>
+   ${ev?`<div class="exp">關鍵解析：${esc(ev.q.exp)}</div>`:""}
+   <p><b>可能原因：</b>${esc(gd.why)}</p>
+   <ol>${gd.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>
+   <p><b>算學會的標準：</b>${esc(gd.check)}</p>
+   <div class="row"><button onclick="startConceptDrill('${g.key}')">加強這個概念</button>
+   <button class="secondary" onclick="startCatDrill('${g.cat}')">加強「${esc(g.cat)}」題型</button></div></div>`;});
+ const topNames=top.slice(0,3).map(g=>g.label).join("、")||"目前無弱點";
+ h+=`<h3>接下來這樣排</h3><ol>
+  <li><b>今天（約 20 分鐘）：</b>先補優先 1–3（${esc(topNames)}），每個概念先看解析、用自己的話說一遍，再按「加強這個概念」做變式題，不要重做原題。</li>
+  <li><b>明天（約 10 分鐘）：</b>做「概念複習（變式題）」，到期概念換問法再通過一次才算掌握。</li>
+  <li><b>3 天後：</b>做一次段考範圍複習或模擬測驗，檢查新題分數有沒有跟上。</li>
+  <li><b>考前：</b>只看仍未掌握的概念清單＋20 題遷移測驗；新題正確率 ≥85% 且猜對 ≤1 題，才算真的準備好。</li></ol>
+  ${top.length?`<button onclick="startWeakDrill()">⚡ 一鍵開始弱點加強練習（混合變式＋新題）</button>`:""}
+  </div>`;
+ h+=`<div class="card"><h2>👨‍👩‍👧 家長報告與快速補強提示詞</h2>
+ <p class="muted">把這回作答結果整理成給家長看的報告；也可以產生一段完整提示詞，
+ 複製到其他更強的模型，依弱點在短時間內做高效補強練習。</p>
+ <div class="row"><label>補強總時間
+  <select id="boostMinutes">
+   <option value="90">90 分鐘衝刺</option>
+   <option value="180" selected>3 小時（可分 2–3 次）</option>
+   <option value="360">6 小時（分 3 天）</option>
+   <option value="600">10 小時（分 7 天）</option>
+  </select></label>
+  <label>考試範圍
+  <select id="boostScope">
+   <option value="all" selected>翰林版國一上全冊（12 單元）</option>
+   <option value="1">第一次段考範圍</option>
+   <option value="2">第二次段考範圍</option>
+   <option value="3">第三次段考範圍</option>
+   <option value="session">只補這回練習的範圍</option>
+  </select></label></div>
+ <div class="row" style="margin-top:12px">
+  <button onclick="genReport(true)">📋 複製家長報告</button>
+  <button class="secondary" onclick="genReport(false)">查看家長報告</button>
+  <button class="secondary" onclick="downloadReport()">下載家長報告</button></div>
+ <div class="row" style="margin-top:10px">
+  <button onclick="genPrompt(true)">🚀 複製完整補強提示詞</button>
+  <button class="secondary" onclick="genPrompt(false)">查看補強提示詞</button>
+  <button class="secondary" onclick="downloadPrompt()">下載補強提示詞</button></div>
+ <p id="copyStatus" class="muted"></p>
+ <textarea id="reportBox" rows="14" readonly placeholder="家長報告會出現在這裡，可直接複製貼給家人或老師。"></textarea>
+ <textarea id="promptBox" rows="14" readonly placeholder="完整補強提示詞會出現在這裡，複製後貼到其他模型即可開始練習。"></textarea>
+ </div>`;
+ return h;}
+function checkAllNow(){const run=S.session;
+ if(!run){toast("目前沒有進行中的練習，先從首頁開始一回吧。");return;}
+ const q=curQ(run),cur=run.cur;
+ if(cur.phase==="answer"&&cur.sel!==null&&cur.sel!==undefined&&
+  (!run.answers[q.id]||run.exam)){
+  run.answers[q.id]={sel:cur.sel,conf:cur.conf||"unsure",
+   firstCorrect:cur.sel===q.ans,attempts:(cur.attempts||0)+1};}
+ const answered=Object.keys(run.answers).length;
+ const un=run.qids.length-answered;
+ save();
+ confirmBox(`一鍵對答案：已作答 ${answered} / ${run.qids.length} 題`+
+  (un?`，未作答 ${un} 題將算錯`:"")+
+  `。結束本回並顯示弱點分析，確定嗎？`,
+  ()=>{if(S.session)finishRun();},"確定對答案");}
+function drillPool(concepts,cats,n){
+ const picked=[],seenId=new Set();
+ const addQ=q=>{if(q&&!seenId.has(q.id)&&picked.length<n){
+  picked.push(q);seenId.add(q.id);}};
+ for(const c of concepts)
+  QUESTIONS.filter(q=>q.variant&&q.concept===c).forEach(addQ);
+ for(const c of concepts)
+  pick(QUESTIONS.filter(q=>!q.variant&&q.concept===c),2).forEach(addQ);
+ for(const cat of cats)
+  pick(QUESTIONS.filter(q=>!q.variant&&q.cat===cat),4).forEach(addQ);
+ if(picked.length<n)
+  pick(QUESTIONS.filter(q=>!q.variant),n).forEach(addQ);
+ return shuffle(picked).slice(0,n);}
+function startConceptDrill(concept){
+ const q0=QUESTIONS.find(q=>q.concept===concept);
+ const qs=drillPool([concept],q0?[q0.cat]:[],8);
+ startRun("drill","弱點加強："+(q0?q0.label:concept),qs);}
+function startCatDrill(cat){
+ const qs=pick(QUESTIONS.filter(q=>!q.variant&&q.cat===cat),10);
+ startRun("drill","題型加強："+cat,qs);}
+function startWeakDrill(){if(!lastRec){toast("還沒有作答紀錄，先完成一回練習再來。");return;}
+ const a=analyze(lastRec);
+ const concepts=a.weakConcepts.slice(0,6).map(g=>g.key);
+ const cats=[...new Set(a.weakConcepts.slice(0,6).map(g=>g.cat))];
+ if(!concepts.length){toast("這回沒有弱點概念，先做遷移測驗用新題確認。");return;}
+ startRun("drill","弱點加強練習",drillPool(concepts,cats,15));}
+function scopeUnits(rec,scope){
+ if(scope==="session"){
+  const ids=[...new Set(rec.details.map(d=>QMAP[d.id])
+   .filter(Boolean).map(q=>q.unit))];
+  return UNITS.filter(u=>ids.includes(u.id));}
+ if(scope==="all")return UNITS;
+ return UNITS.filter(u=>u.exam===Number(scope));}
+function evidenceLines(a,max){
+ return a.weakConcepts.flatMap(g=>g.evidence).slice(0,max||25)
+  .map(r=>{const q=r.q,d=r.d;
+   return `- [${UMAP[q.unit].title}／${q.cat}／${q.label}] ${q.q}\n`+
+   `  她的答案：${d.sel===null||d.sel===undefined?"未作答":"ABCD"[d.sel]+". "+q.options[d.sel]}`+
+   `（信心：${{sure:"很確定",unsure:"不確定",guess:"用猜的"}[d.conf]||"未標"}）\n`+
+   `  正確答案：${"ABCD"[q.ans]}. ${q.options[q.ans]}；解析：${q.exp}`+
+   (d.reason?`\n  她自標錯誤原因：${d.reason}`:"");}).join("\n");}
+function statLines(list){
+ return list.map(g=>`- ${g.label}：${g.correct}/${g.total}（${g.acc}%）`+
+  `${g.confWrong?`，很確定卻錯 ${g.confWrong}`:""}`+
+  `${g.guessed?`，猜對 ${g.guessed}`:""}`+
+  `${g.unsure?`，不確定答對 ${g.unsure}`:""}`).join("\n");}
+function buildParentReport(rec){const a=analyze(rec);
+const top=a.weakConcepts.slice(0,8);
+const pend=pendingConcepts();
+return `家長報告：國一國文學習診斷（翰林版國一上）
+時間：${rec.time}｜練習：${rec.title}｜耗時：${rec.timeSpent}
+
+一、總覽
+- 總分：${rec.score} 分（答對 ${rec.correct}/${rec.total} 題）
+- 沒看過的新題：${rec.newScore===null||rec.newScore===undefined?"無":rec.newScore+" 分"}；看過的題：${rec.seenScore===null||rec.seenScore===undefined?"無":rec.seenScore+" 分"}
+- 猜對：${rec.guessed} 題；很確定卻答錯：${rec.confWrong} 題；未作答：${a.unanswered} 題
+- 判讀：${verdictOf(rec,a)}
+- 提醒：新題分數比總分更能代表真實程度；看過的題高、新題低，通常是背答案而非理解。
+
+二、相對穩定
+${a.strengths.length?a.strengths.map(g=>`- ${g.label}：${g.acc}%（${g.correct}/${g.total}）`).join("\n"):"- 這回尚無明顯穩定題型（或題數太少），先以補弱點為主。"}
+
+三、依題型表現（弱到強）
+${statLines(a.byCat)}
+
+四、依課次表現（弱到強）
+${statLines(a.byUnit)}
+
+五、最需要補強的不熟概念（依優先順序）
+${top.length?top.map((g,i)=>{const gd=guideOf(g.cat);
+return `${i+1}. ${g.label}（${UMAP[g.unit].title}・${g.cat}）`+
+`${g.wrong?`錯 ${g.wrong} 題`:""}${g.confWrong?`、很確定卻錯 ${g.confWrong} 題`:""}`+
+`${g.guessed?`、猜對 ${g.guessed} 題`:""}${g.unsure?`、不確定答對 ${g.unsure} 題`:""}\n`+
+` 可能原因：${gd.why}\n 補強方法：${gd.steps.join("；")}\n`+
+` 算學會的標準：${gd.check}`;}).join("\n"):"- 這回沒有不熟概念，下一步用全新的遷移測驗確認。"}
+${pend.length?`\n目前累計待複習概念共 ${pend.length} 個：${pend.slice(0,12).map(c=>c.label).join("、")}${pend.length>12?"…":""}`:""}
+
+六、錯題與不確定題證據（供家長／老師檢討）
+${evidenceLines(a,25)||"- 無"}
+
+七、建議的後續安排
+1. 今天約 20 分鐘：只補優先 1–3 的概念。先讓她用自己的話說出概念，再做換情境的變式題；不要重做原題背答案。
+2. 明天約 10 分鐘：做網站的「概念複習（變式題）」，到期概念再通過一次才算掌握。
+3. 3 天後：做段考範圍複習或模擬測驗，重點看新題分數是否跟上。
+4. 考前：只複習仍未掌握的概念，並做 20 題全是新題的遷移測驗；新題 ≥85 分且猜對 ≤1 題，才算準備好。
+5. 家長陪伴方式：少問「答案是什麼」，多問「你怎麼判斷的」「換個句子還成立嗎」；答錯先給提示，不直接公布答案。
+
+八、下一次檢查重點
+- 新題分數是否提升、與看過的題差距是否縮小
+- 猜對與「很確定卻答錯」是否減少
+- 本次優先概念在變式題與隔天驗證是否都通過
+
+（本報告由這回 ${rec.total} 題作答自動產生，題數少的課次／題型僅供方向參考，累積幾回後判讀更準。）`;}
+function buildBoostPrompt(rec,minutes,scope){const a=analyze(rec);
+const units=scopeUnits(rec,scope);
+const top=a.weakConcepts.slice(0,10);
+const plan={90:"單次 90 分鐘衝刺：診斷 10 分、弱點精補 45 分、混合限時演練 25 分、檢討與概念卡 10 分。",
+180:"共 3 小時，分 2–3 次：第一次診斷＋補最弱概念，第二次變式驗證＋混合演練，第三次全範圍限時模擬＋檢討；每次之間至少隔數小時。",
+360:"共 6 小時，分 3 天：Day1 診斷與精補、Day2 間隔複習與交錯練習、Day3 全範圍模擬與考前概念卡。",
+600:"共 10 小時，分 7 天：前 4 天依弱點精補與間隔複習，第 5 天混合演練，第 6 天全範圍模擬，第 7 天只看未掌握概念與輕量熱身。"}[minutes]
+||"依可用時間分配：診斷 10%、精補 50%、混合演練 30%、檢討 10%。";
+return `你是一位擅長國中會考／段考高效補強的國文家教兼學習科學教練。請依下面的診斷資料，帶一位國一學生在極短時間內補強整個考試範圍的學習弱點，目標是取得高分，而且是真的理解、能遷移到沒看過的新題，不是背答案。
+
+## 學生與考試範圍
+- 年級／科目：國一國文，翰林版國一上
+- 本次要補強的範圍：${units.map(u=>u.title+(u.author?"（"+u.author+"）":"")).join("、")}
+- 可用總時間：約 ${minutes} 分鐘。時間分配原則：${plan}
+- 已知學習問題：她做錯題練習時容易死記答案，重考原題分數很高，但題型一變或換新考卷就明顯下滑。所以全程禁止用重考原題當作學會的證據。
+
+## 最近一次診斷結果
+- 練習：${rec.title}（${rec.time}，耗時 ${rec.timeSpent}）
+- 總分 ${rec.score} 分（答對 ${rec.correct}/${rec.total}）；新題 ${rec.newScore===null||rec.newScore===undefined?"無":rec.newScore+" 分"}；看過的題 ${rec.seenScore===null||rec.seenScore===undefined?"無":rec.seenScore+" 分"}；猜對 ${rec.guessed} 題；很確定卻答錯 ${rec.confWrong} 題；未作答 ${a.unanswered} 題
+- 整體判讀：${verdictOf(rec,a)}
+
+## 依題型表現（弱到強）
+${statLines(a.byCat)}
+
+## 依課次表現（弱到強）
+${statLines(a.byUnit)}
+
+## 最優先補強的不熟概念
+${top.length?top.map((g,i)=>`${i+1}. ${g.label}（${UMAP[g.unit].title}・${g.cat}）${g.wrong?`錯 ${g.wrong}`:""}${g.confWrong?`、確定卻錯 ${g.confWrong}`:""}${g.guessed?`、猜對 ${g.guessed}`:""}${g.unsure?`、不確定 ${g.unsure}`:""}`).join("\n"):"（這回無明顯弱點，請先用全新題目做全範圍診斷再決定重點。）"}
+
+## 錯題／猜對／不確定題證據
+${evidenceLines(a,25)||"（無）"}
+
+## 你的任務與教學規則
+1. 先排優先順序：依「出題頻率 × 弱點嚴重度 × 可快速得分」排序整個考試範圍，時間先給最優先概念；不要平均用力，也不要一開始就講完整冊課文。
+2. 每個概念用固定循環：①先出 1 道沒看過的診斷題（換情境／換問法），等她作答並標信心（很確定／不確定／用猜的）；②答錯先給兩層提示，不直接公布答案；③用對比例子講清概念與易混淆點；④立刻出 2–3 道變式題驗證；⑤請她用自己的話說出判斷方法（費曼式複述）。說不出來就不算會。
+3. 題目全部要是新題或變式題，不得照抄上面證據中的原題來測她；可以引用原題檢討觀念，但驗證必須換情境、換句子或反過來問。
+4. 交錯練習：精補完 2–3 個概念後，把不同課次、不同題型混在一起出題，訓練她自己判斷題型，不要讓她靠章節提示作答。
+5. 錯誤分類：每題錯都要歸類（觀念錯誤／詞義不熟／選項混淆／看錯題目／粗心／閱讀未找證據），並針對該類給對策；「很確定卻答錯」優先處理，猜對的一律視同未學會。
+6. 限時訓練：後段安排限時混合演練，模擬段考節奏；先求正確率，再壓時間。記錄每階段的新題正確率、猜對數、確定卻錯數。
+7. 掌握標準：某概念在新題／變式題答對、信心為「很確定」、且能說出理由，才算初步掌握；隔一段時間（或下一階段）再驗證一次仍通過，才算真正掌握。未達標就回到循環，不要跳過。
+8. 互動方式：一次只給一小組（3–5 題），等她回答後再檢討與出下一組；不要一次丟出全部題目和答案。答案與解析放在她作答之後。
+9. 若時間不足，砍掉已穩定的題型與低頻內容，保住最優先弱點＋全範圍限時演練＋考前概念卡。
+
+## 請依這個輸出結構進行
+- 第一步：先給我一張「補強作戰表」：優先概念排序、每個概念預計分鐘數、對應題型、掌握標準；總時間不超過 ${minutes} 分鐘。
+- 第二步：立刻開始第一組診斷題（3–5 題新題），附作答格式說明（選項＋信心），等她回答。
+- 之後每一階段結束，給階段小結：新題正確率、已掌握／未掌握概念、下一階段重點。
+- 全部結束時給：①預估落點與風險 ②一頁考前概念卡（只列未完全掌握的概念、判斷訣竅、易混淆對比）③給家長的簡短報告與考前一天的複習安排。
+
+現在請從「補強作戰表」開始，然後出第一組診斷題。`;}
+function copyText(text,okMsg){const st=$("#copyStatus");
+const done=()=>{if(st)st.textContent=okMsg;toast(okMsg);};
+if(navigator.clipboard&&navigator.clipboard.writeText)
+navigator.clipboard.writeText(text).then(done).catch(()=>fallbackCopy(text,done));
+else fallbackCopy(text,done);}
+function fallbackCopy(text,done){const ta=document.createElement("textarea");
+ta.value=text;ta.setAttribute("readonly","");
+ta.style.position="fixed";ta.style.opacity="0";
+document.body.appendChild(ta);ta.focus();ta.select();
+try{ta.setSelectionRange(0,text.length);}catch(e){}
+let ok=false;
+try{ok=document.execCommand("copy");}catch(e){}
+ta.remove();
+if(ok)done();
+else{const st=$("#copyStatus");
+const m="自動複製被瀏覽器擋下：內容已顯示在下方文字框，請長按全選手動複製。";
+if(st)st.textContent=m;toast(m);}}
+function downloadText(name,text){
+downloadBlob(name,new Blob([text],{type:"text/plain;charset=utf-8"}));
+toast("檔案已下載："+name);}
+function boostOpts(){const m=$("#boostMinutes"),s=$("#boostScope");
+return{minutes:m?Number(m.value):180,scope:s?s.value:"all"};}
+function genReport(copyIt){if(!lastRec){toast("還沒有作答紀錄，先完成一回練習再來。");return;}
+const t=buildParentReport(lastRec);const box=$("#reportBox");
+if(box)box.value=t;
+if(copyIt)copyText(t,"✅ 家長報告已複製，可直接貼給家人或老師。");
+else{toast("家長報告已產生，在下方文字框。");
+if(box&&box.scrollIntoView)box.scrollIntoView({behavior:"smooth",block:"center"});}}
+function genPrompt(copyIt){if(!lastRec){toast("還沒有作答紀錄，先完成一回練習再來。");return;}
+const o=boostOpts();
+const t=buildBoostPrompt(lastRec,o.minutes,o.scope);
+const box=$("#promptBox");if(box)box.value=t;
+if(copyIt)copyText(t,"✅ 完整補強提示詞已複製，貼到其他模型即可開始。");
+else{toast("完整補強提示詞已產生，在下方文字框。");
+if(box&&box.scrollIntoView)box.scrollIntoView({behavior:"smooth",block:"center"});}}
+function downloadReport(){if(!lastRec){toast("還沒有作答紀錄，先完成一回練習再來。");return;}genReport(false);
+downloadText("國一國文-家長報告.txt",buildParentReport(lastRec));}
+function downloadPrompt(){if(!lastRec){toast("還沒有作答紀錄，先完成一回練習再來。");return;}genPrompt(false);
+const o=boostOpts();
+downloadText("國一國文-快速補強提示詞.txt",
+buildBoostPrompt(lastRec,o.minutes,o.scope));}
+
+home();
+
+</script>
+</body>
+</html>
