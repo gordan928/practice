@@ -865,5 +865,198 @@ buildBoostPrompt(lastRec,o.minutes,o.scope));}
 
 home();
 </script>
+
+<script>
+/* Annie 雲端同步（進度/錯題本）：存學習紀錄 Apps Script 的 data 項目 notes 欄位，
+   id 以 annie_sync_ 開頭。開啟先 pull 合併再 push；pull 失敗絕不 push 覆蓋。 */
+(function(){
+"use strict";
+var KIND="progress"; /* progress | wrongbook */
+var SYNC_URL="https://script.google.com/macros/s/AKfycbz3m0pLFwnyLiIznVy8j3fSxcB-6PCHV09HPIcU0pLfF1Wlh83dawuigfERJm-XvBRg/exec";
+var STORAGE_KEY=(KIND==="progress"?(typeof KEY!=="undefined"?KEY:""):(typeof WB_KEY!=="undefined"?WB_KEY:""));
+if(!STORAGE_KEY||!SYNC_URL)return;
+var SUBJECT_CN=(KIND==="progress"&&typeof CONFIG!=="undefined"&&CONFIG.subject)?CONFIG.subject:((typeof SUBJECT!=="undefined")?SUBJECT:"");
+var BASE_ID="annie_sync_"+KIND+"_"+STORAGE_KEY;
+var PREFIX="ANNIE_SYNC_V1:";
+var CHUNK=30000, MAXCHARS=240000;
+var badge=null,lastHash=null,syncing=false,queued=false,debounce=null,pullDone=false;
+function hash(s){var h=0;for(var i=0;i<s.length;i++){h=((h<<5)-h+s.charCodeAt(i))|0}return s.length+":"+h}
+function readLocalRaw(){try{return localStorage.getItem(STORAGE_KEY)||""}catch(e){return""}}
+function readLocal(){try{return JSON.parse(readLocalRaw())}catch(e){return null}}
+function setBadge(t){if(badge)badge.textContent=t}
+function makeBadge(){
+ badge=document.createElement("div");badge.id="annieSyncBadge";
+ badge.style.cssText="position:fixed;left:10px;bottom:10px;z-index:9999;background:rgba(255,255,255,.92);border:1px solid #ddd;border-radius:99px;padding:4px 10px;font-size:12px;color:#666;box-shadow:0 2px 8px rgba(0,0,0,.08)";
+ badge.textContent="☁️ 同步準備中";document.body.appendChild(badge);
+}
+/* ---------- 合併邏輯 ---------- */
+function mergeProgress(a,b){ /* a=雲端 b=本機，回傳合併後（不含 session） */
+ a=a||{};b=b||{};
+ var out={seen:{},concepts:{},history:[]};
+ [a.seen||{},b.seen||{}].forEach(function(seen){
+  Object.keys(seen).forEach(function(k){out.seen[k]=Math.max(out.seen[k]||0,Number(seen[k])||0)});
+ });
+ var ckeys={};Object.keys(a.concepts||{}).forEach(function(k){ckeys[k]=1});
+ Object.keys(b.concepts||{}).forEach(function(k){ckeys[k]=1});
+ Object.keys(ckeys).forEach(function(k){
+  var x=(a.concepts||{})[k],y=(b.concepts||{})[k];
+  if(!x){out.concepts[k]=y;return} if(!y){out.concepts[k]=x;return}
+  var win=( (y.stage||0)>(x.stage||0) || ((y.stage||0)===(x.stage||0)&&(y.last||0)>=(x.last||0)) )?y:x;
+  var merged=Object.assign({},x,y,win);
+  merged.stage=Math.max(x.stage||0,y.stage||0);
+  merged.last=Math.max(x.last||0,y.last||0);
+  var tx=x.trioProgress,ty=y.trioProgress;
+  if(tx&&ty)merged.trioProgress=((ty.date||"")>(tx.date||"")||((ty.date||"")===(tx.date||"")&&(ty.done||0)>=(tx.done||0)))?ty:tx;
+  else merged.trioProgress=ty||tx;
+  out.concepts[k]=merged;
+ });
+ var hmap={};
+ [a.history||[],b.history||[]].forEach(function(hist){
+  hist.forEach(function(r){if(!r)return;
+   var key=[r.time,r.title,r.score,r.correct,r.total].join("|");
+   if(!hmap[key]||(r.details&&!hmap[key].details))hmap[key]=r;});
+ });
+ out.history=Object.values(hmap).sort(function(p,q){return String(q.time||"").localeCompare(String(p.time||""))}).slice(0,50);
+ return out;
+}
+function mergeWrongBook(a,b){
+ var map={};
+ [a||[],b||[]].forEach(function(list){(Array.isArray(list)?list:[]).forEach(function(e){
+  if(!e||!e.id)return;
+  var old=map[e.id];
+  if(!old){map[e.id]=Object.assign({},e);return}
+  var later=(String(e.lastVerifyDate||"")>String(old.lastVerifyDate||"")||
+             (String(e.date||"")>String(old.date||"")&&String(e.lastVerifyDate||"")===String(old.lastVerifyDate||"")))?e:old;
+  var merged=Object.assign({},old,e,later);
+  merged.passed=!!(old.passed||e.passed);
+  merged.streak=merged.passed?Math.max(old.streak||0,e.streak||0,2):(later.streak||0);
+  merged.reason=e.reason||old.reason||"";
+  merged.date=String(e.date||"")>String(old.date||"")?e.date:old.date;
+  merged.lastVerifyDate=String(e.lastVerifyDate||"")>String(old.lastVerifyDate||"")?e.lastVerifyDate:(old.lastVerifyDate||"");
+  var used={};(old.usedVerify||[]).concat(e.usedVerify||[]).forEach(function(u){used[u]=1});
+  merged.usedVerify=Object.keys(used);
+  map[e.id]=merged;
+ })});
+ return Object.values(map);
+}
+function mergeData(cloud,local){
+ return KIND==="progress"?mergeProgress(cloud,local):mergeWrongBook(cloud,local);
+}
+function localPayloadData(){
+ var local=readLocal();
+ if(KIND==="progress"){
+  if(!local||typeof local!=="object")return{seen:{},concepts:{},history:[]};
+  return{seen:local.seen||{},concepts:local.concepts||{},history:local.history||[]};
+ }
+ return Array.isArray(local)?local:[];
+}
+function applyMerged(merged){
+ if(KIND==="progress"){
+  var local=readLocal()||{};
+  var next=Object.assign({},local,merged); /* session 保留本機 */
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(next))}catch(e){}
+  if(typeof S!=="undefined"&&S&&typeof S==="object"){
+   S.seen=merged.seen;S.concepts=merged.concepts;S.history=merged.history;
+   if(!S.session&&typeof home==="function"){try{home()}catch(e){}}
+  }
+ }else{
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(merged))}catch(e){}
+  if(typeof renderWrongBook==="function"){try{renderWrongBook()}catch(e){}}
+ }
+ lastHash=hash(readLocalRaw());
+}
+/* ---------- 雲端讀寫 ---------- */
+function parseCloud(resources){
+ var parts={};
+ resources.forEach(function(r){
+  if(!r||String(r.id||"").indexOf(BASE_ID)!==0)return;
+  var notes=String(r.notes||"");
+  if(notes.indexOf(PREFIX)!==0)return;
+  var rest=notes.slice(PREFIX.length);
+  var m=rest.match(/^(\d+)\/(\d+):/);if(!m)return;
+  parts[Number(m[1])]={total:Number(m[2]),text:rest.slice(m[0].length)};
+ });
+ var idx=Object.keys(parts).map(Number);
+ if(!idx.length)return null;
+ var total=parts[idx[0]].total,buf="";
+ for(var i=1;i<=total;i++){if(!parts[i])return null;buf+=parts[i].text}
+ try{var blob=JSON.parse(buf);return blob&&blob.data!==undefined?blob.data:null}catch(e){return null}
+}
+function buildResources(cloudResources,data){
+ var blob=JSON.stringify({v:1,kind:KIND,subject:SUBJECT_CN,updatedAt:new Date().toISOString(),data:data});
+ if(blob.length>MAXCHARS&&KIND==="progress"&&data.history){
+  var d=JSON.parse(JSON.stringify(data));
+  while(blob.length>MAXCHARS&&d.history.length>10){d.history.pop();
+   blob=JSON.stringify({v:1,kind:KIND,subject:SUBJECT_CN,updatedAt:new Date().toISOString(),data:d});}
+  if(blob.length>MAXCHARS){d.history.forEach(function(r){delete r.details;delete r.payload});
+   blob=JSON.stringify({v:1,kind:KIND,subject:SUBJECT_CN,updatedAt:new Date().toISOString(),data:d});}
+ }
+ var chunks=[];
+ for(var i=0;i<blob.length;i+=CHUNK)chunks.push(blob.slice(i,i+CHUNK));
+ if(!chunks.length)chunks=[""];
+ var kept=cloudResources.filter(function(r){return !(r&&String(r.id||"").indexOf(BASE_ID)===0)});
+ chunks.forEach(function(text,i){
+  kept.push({
+   id:chunks.length>1?BASE_ID+"_p"+(i+1):BASE_ID,
+   subject:"同步資料",
+   title:"☁️ 同步資料｜"+(KIND==="progress"?"練習進度":"考古題錯題本")+" "+SUBJECT_CN+(chunks.length>1?"（"+(i+1)+"/"+chunks.length+"）":"")+"（勿刪）",
+   type:"sync",url:"",description:"Annie 雲端同步資料，請勿刪除或編輯",
+   duration:0,completed:false,focusSeconds:0,
+   notes:PREFIX+(i+1)+"/"+chunks.length+":"+text
+  });
+ });
+ return kept;
+}
+function syncNow(){
+ if(syncing){queued=true;return Promise.resolve(false)}
+ syncing=true;setBadge("☁️ 同步中…");
+ return fetch(SYNC_URL+"?action=getAll&t="+Date.now())
+  .then(function(res){return res.json()})
+  .then(function(result){
+   if(!result||result.status!=="success"||!Array.isArray(result.data)||!Array.isArray(result.history))
+    throw new Error("getAll format");
+   var cloudData=parseCloud(result.data);
+   var merged=mergeData(cloudData,localPayloadData());
+   applyMerged(merged);
+   var payload={action:"syncAll",data:buildResources(result.data,merged),history:result.history};
+   return fetch(SYNC_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
+    body:JSON.stringify(payload)}).then(function(res){return res.json()});
+  })
+  .then(function(result){
+   if(!result||result.status!=="success")throw new Error("syncAll fail");
+   pullDone=true;setBadge("☁️ 已同步");return true;
+  })
+  .catch(function(err){
+   setBadge("☁️ 離線待同步（已存本機）");return false;
+  })
+  .then(function(ok){syncing=false;
+   if(queued){queued=false;schedule(300)}
+   return ok;});
+}
+function schedule(ms){
+ clearTimeout(debounce);
+ debounce=setTimeout(syncNow,ms||2500);
+}
+/* 偵測本機變更（作答/訂正後 debounce 同步） */
+setInterval(function(){
+ var h=hash(readLocalRaw());
+ if(lastHash===null){lastHash=h;return}
+ if(h!==lastHash){lastHash=h;schedule(2500)}
+},2000);
+window.addEventListener("pagehide",function(){
+ /* 本機已由原程式存好；下次開啟 pull 合併補同步 */
+});
+function init(){
+ makeBadge();
+ lastHash=hash(readLocalRaw());
+ syncNow();
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);
+else init();
+/* 供測試 */
+window.__annieSync={syncNow:syncNow,mergeData:mergeData,parseCloud:parseCloud,buildResources:buildResources,BASE_ID:BASE_ID};
+})();
+
+</script>
 </body>
 </html>
