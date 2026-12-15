@@ -128,7 +128,7 @@ function elapsed(run){return run.elapsedBase+(Date.now()-run.startedAt)/1000;}
 function recentHtml(){if(!S.history.length)return `<div class="card"><h2>最近成績</h2><p class="muted">目前這台裝置還沒有成績紀錄；若剛換裝置，等左下角顯示「☁️ 已同步」後會自動出現。</p></div>`;
  let h=`<div class="card"><h2>最近成績</h2><div class="tableWrap"><table>
   <tr><th>時間</th><th>練習</th><th>分數</th><th>新題</th><th>看過</th><th>上傳</th><th></th></tr>`;
-  S.history.slice(0,5).forEach((r,i)=>{h+=`<tr><td>${esc(r.time)}</td><td>${esc(r.title)}</td>
+  S.history.slice(0,3).forEach((r,i)=>{h+=`<tr><td>${esc(r.time)}</td><td>${esc(r.title)}</td>
    <td>${r.score}</td><td>${r.newScore??"-"}</td><td>${r.seenScore??"-"}</td>
    <td>${r.uploaded?"已送出":(r.uploadStatus==="failed"?"待補送":"待上傳")}</td>
    <td><button class="secondary" onclick="showHistory(${i})">分析／檢討</button></td></tr>`;});
