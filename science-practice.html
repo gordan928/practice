@@ -120,11 +120,20 @@ function dueConcepts(){const now=Date.now();
  return Object.entries(S.concepts).filter(([k,c])=>c.stage<2&&c.due<=now)
  .sort((a,b)=>a[1].due-b[1].due).map(([k,c])=>({key:k,...c}));}
 function pendingConcepts(){return Object.values(S.concepts).filter(c=>c.stage<2);}
-let timer=null;
+let timer=null;let VIEW="home";
 function stopTimer(){if(timer){clearInterval(timer);timer=null;}}
 function elapsed(run){return run.elapsedBase+(Date.now()-run.startedAt)/1000;}
 
-function home(){stopTimer();const app=$("#app");
+function recentHtml(){if(!S.history.length)return "";
+ let h=`<div class="card"><h2>最近成績</h2><div class="tableWrap"><table>
+  <tr><th>時間</th><th>練習</th><th>分數</th><th>新題</th><th>看過</th><th>上傳</th><th></th></tr>`;
+  S.history.slice(0,10).forEach((r,i)=>{h+=`<tr><td>${esc(r.time)}</td><td>${esc(r.title)}</td>
+   <td>${r.score}</td><td>${r.newScore??"-"}</td><td>${r.seenScore??"-"}</td>
+   <td>${r.uploaded?"已送出":(r.uploadStatus==="failed"?"待補送":"待上傳")}</td>
+   <td><button class="secondary" onclick="showHistory(${i})">分析／檢討</button></td></tr>`;});
+  h+=`</table></div><div class="row" style="margin-top:12px"><button type="button" onclick="showHistory(0)">🔍 最近一次弱點分析／家長報告／補強提示詞</button></div></div>`;
+ return h;}
+function home(){VIEW="home";stopTimer();const app=$("#app");
  const total=QUESTIONS.filter(q=>!q.variant).length;
  const seenN=Object.keys(S.seen).filter(id=>QMAP[id]&&!QMAP[id].variant).length;
  const mastered=Object.values(S.concepts).filter(c=>c.stage>=2).length;
@@ -148,6 +157,7 @@ function home(){stopTimer();const app=$("#app");
   <button class="mode" onclick="startMock()"><b>模擬測驗 25 題</b><span>全冊隨機，計時作答</span></button>
   <button class="mode" onclick="startRandom()"><b>隨機練習 10 題</b><span>優先出沒看過的題目</span></button>
   </div></div>`;
+ h+=recentHtml();
  for(const ex of[1,2,3]){const us=UNITS.filter(u=>u.exam===ex);
   h+=`<div class="card"><div class="row" style="justify-content:space-between">
    <h2>第${"一二三"[ex-1]}次段考範圍</h2>
@@ -158,12 +168,6 @@ function home(){stopTimer();const app=$("#app");
     <span class="muted"> ${esc(u.author)}・已看 ${sn}/${qs.length}</span>
     <div class="bar"><i style="width:${qs.length?sn/qs.length*100:0}%"></i></div></button>`;}
   h+=`</div></div>`;}
- if(S.history.length){h+=`<div class="card"><h2>最近成績</h2><div class="tableWrap"><table>
-  <tr><th>時間</th><th>練習</th><th>分數</th><th>新題</th><th>看過</th><th></th></tr>`;
-  S.history.slice(0,10).forEach((r,i)=>{h+=`<tr><td>${esc(r.time)}</td><td>${esc(r.title)}</td>
-   <td>${r.score}</td><td>${r.newScore??"-"}</td><td>${r.seenScore??"-"}</td>
-   <td><button class="secondary" onclick="showHistory(${i})">分析／檢討</button></td></tr>`;});
-  h+=`</table></div><div class="row" style="margin-top:12px"><button type="button" onclick="showHistory(0)">🔍 最近一次弱點分析／家長報告／補強提示詞</button></div></div>`;}
  h+=helpHtml();app.innerHTML=h;window.scrollTo(0,0);}
 
 function helpHtml(){return `<div class="card"><h2>使用與保存說明</h2>
@@ -247,7 +251,7 @@ function startReview(){const due=dueConcepts();
  startRun("review","概念複習（變式題）",qs,false,{reviewTargets:targets});}
 
 function curQ(run){return QMAP[run.qids[run.idx]];}
-function renderRun(){stopTimer();const run=S.session;if(!run)return home();
+function renderRun(){VIEW="run";stopTimer();const run=S.session;if(!run)return home();
  const q=curQ(run),cur=run.cur,app=$("#app");
  if(!q||!cur){S.session=null;save();
   toast("之前的練習紀錄已損壞，已清除，請重新開始。");return home();}
@@ -410,7 +414,7 @@ function finishRun(){stopTimer();const run=S.session;
   correct,total:run.qids.length,wrong:run.qids.length-correct,
   newScore:newT?Math.round(newC/newT*100):null,
   seenScore:seenT?Math.round(seenC/seenT*100):null,
-  guessed,confWrong,timeSpent:fmtTime(secs),details,uploaded:false};
+  guessed,confWrong,timeSpent:fmtTime(secs),details,uploaded:false,uploadStatus:"pending"};
  rec.payload={subject:CONFIG.subject,time:rec.time,
   unit:"南一版國一上・"+run.title,score,wrongCount:rec.wrong,
   timeSpent:rec.timeSpent,targets:["全部總覽",CONFIG.subject],
@@ -422,19 +426,41 @@ function finishRun(){stopTimer();const run=S.session;
   weakCats:analyze(rec).weakCats.map(c=>c.label+" "+c.acc+"%").join("、")};
  S.history.unshift(rec);S.history=S.history.slice(0,50);
  S.session=null;save();showResult(rec);
- upload(rec);}
+ upload(rec);
+ if(window.__annieSync)window.__annieSync.syncNow();}
 
-async function upload(rec){rec.uploadStatus="uploading";save();paintUpload(rec);
- try{await fetch(CONFIG.GOOGLE_SHEET_URL,{method:"POST",mode:"no-cors",
+let uploadRetries={};
+function markHistory(rec){ /* 同步合併會換掉 history 物件，旗標要寫回現行紀錄 */
+ const m=S.history.find(r=>r.time===rec.time&&r.title===rec.title&&r.score===rec.score);
+ if(m&&m!==rec){m.uploaded=rec.uploaded;m.uploadStatus=rec.uploadStatus;}}
+async function upload(rec){
+ if(!rec||!rec.payload||rec.uploaded)return;
+ rec.uploadStatus="sending";markHistory(rec);save();paintUpload(rec);
+ try{await fetch(CONFIG.GOOGLE_SHEET_URL,{method:"POST",mode:"no-cors",keepalive:true,
   headers:{"Content-Type":"text/plain;charset=utf-8"},
   body:JSON.stringify(rec.payload)});
-  rec.uploaded=true;rec.uploadStatus="sent";}
- catch(e){rec.uploadStatus="failed";}
- save();paintUpload(rec);}
+  rec.uploaded=true;rec.uploadStatus="sent";delete uploadRetries[rec.time+rec.title];}
+ catch(e){rec.uploadStatus="failed";
+  const k=rec.time+rec.title,n=(uploadRetries[k]||0)+1;uploadRetries[k]=n;
+  if(n<=3)setTimeout(()=>upload(rec),[5000,15000,60000][n-1]);}
+ markHistory(rec);save();paintUpload(rec);
+ if(VIEW==="home")home();
+ else if(VIEW==="result"&&lastRec===rec){const y=window.scrollY;showResult(rec);window.scrollTo(0,y);}}
+function flushPendingUploads(){
+ /* 上次關閉太快沒送出的成績，開啟時補送；sending 視為已用 keepalive 送出，不重送避免重複列 */
+ let changed=false;
+ for(const r of S.history){
+  if(r.uploaded||!r.payload)continue;
+  if(r.uploadStatus==="sending"){r.uploaded=true;r.uploadStatus="sent";changed=true;}
+  else if(!r.uploadStatus||r.uploadStatus==="pending"||r.uploadStatus==="failed"){
+   r.uploadStatus="pending";upload(r);}}
+ if(changed)save();}
+window.addEventListener("online",()=>{flushPendingUploads();
+ if(window.__annieSync)window.__annieSync.syncNow();});
 function paintUpload(rec){const el=$("#uploadStatus");if(!el)return;
- if(rec.uploadStatus==="sent")el.innerHTML="☁️ 成績已送出到 Google 試算表（全部總覽／自然）。";
+ if(rec.uploadStatus==="sent")el.innerHTML="☁️ 成績已送出到 Google 試算表（全部總覽／自然）；瀏覽器無法確認試算表是否收到，偶爾請核對有新增一列。";
  else if(rec.uploadStatus==="failed")el.innerHTML=
-  `⚠️ 成績上傳失敗，已保存在本機。<button class="secondary" onclick="retryUpload()">重新上傳</button>`;
+  `⚠️ 成績還沒送出，已保存在本機待補送，會自動重試，下次開啟也會補送。<button class="secondary" onclick="retryUpload()">立即重送</button>`;
  else el.textContent="⏳ 正在上傳成績到 Google 試算表…";}
 let lastRec=null;
 function retryUpload(){if(lastRec)upload(lastRec);
@@ -449,7 +475,7 @@ function detailHtml(rec){return (rec.details||[]).map((d,i)=>{const q=QMAP[d.id]
  <p>你的答案：${d.sel===null?"未作答":"ABCD"[d.sel]+". "+esc(q.options[d.sel])}<br>
  正確答案：${"ABCD"[q.ans]}. ${esc(q.options[q.ans])}</p>
  <div class="exp">${esc(q.exp)}${d.reason?`<br>你標的錯誤原因：${esc(d.reason)}`:""}</div></div>`;}).join("");}
-function showResult(rec){lastRec=rec;const pend=pendingConcepts();
+function showResult(rec){VIEW="result";lastRec=rec;const pend=pendingConcepts();
  $("#app").innerHTML=`<div class="card" style="text-align:center">
   <h2>${esc(rec.title)}</h2><div class="big">${rec.score} 分</div>
   <p>答對 ${rec.correct} / ${rec.total} 題・耗時 ${esc(rec.timeSpent)}</p>
@@ -465,9 +491,10 @@ function showResult(rec){lastRec=rec;const pend=pendingConcepts();
    <button onclick="startReview()">做概念複習</button>
    <button class="secondary" onclick="home()">回首頁</button></div></div>
   ${analysisHtml(rec)}
+  ${recentHtml()}
   <h2>逐題檢討（對答案）</h2>${detailHtml(rec)}`;
  paintUpload(rec);window.scrollTo(0,0);}
-function showHistory(i){const rec=S.history[i];
+function showHistory(i){VIEW="history";const rec=S.history[i];
  if(!rec){toast("找不到這筆成績紀錄。");return home();}lastRec=rec;
  $("#app").innerHTML=`<div class="card"><h2>${esc(rec.title)}</h2>
  <p>${esc(rec.time)}・${rec.score} 分・答對 ${rec.correct}/${rec.total}・耗時 ${esc(rec.timeSpent)}</p>
@@ -861,7 +888,7 @@ const o=boostOpts();
 downloadText("國一自然-快速補強提示詞.txt",
 buildBoostPrompt(lastRec,o.minutes,o.scope));}
 
-home();
+home();flushPendingUploads();
 </script>
 
 <script>
@@ -877,7 +904,7 @@ var SUBJECT_CN=(KIND==="progress"&&typeof CONFIG!=="undefined"&&CONFIG.subject)?
 var BASE_ID="annie_sync_"+KIND+"_"+STORAGE_KEY;
 var PREFIX="ANNIE_SYNC_V1:";
 var CHUNK=30000, MAXCHARS=240000;
-var badge=null,lastHash=null,syncing=false,queued=false,debounce=null,pullDone=false;
+var badge=null,lastHash=null,syncing=false,queued=false,debounce=null,pullDone=false,lastCloud=null,failCount=0,retryTimer=null;
 function hash(s){var h=0;for(var i=0;i<s.length;i++){h=((h<<5)-h+s.charCodeAt(i))|0}return s.length+":"+h}
 function readLocalRaw(){try{return localStorage.getItem(STORAGE_KEY)||""}catch(e){return""}}
 function readLocal(){try{return JSON.parse(readLocalRaw())}catch(e){return null}}
@@ -955,7 +982,7 @@ function applyMerged(merged){
   try{localStorage.setItem(STORAGE_KEY,JSON.stringify(next))}catch(e){}
   if(typeof S!=="undefined"&&S&&typeof S==="object"){
    S.seen=merged.seen;S.concepts=merged.concepts;S.history=merged.history;
-   if(!S.session&&typeof home==="function"){try{home()}catch(e){}}
+   if(!S.session&&(typeof VIEW==="undefined"||VIEW==="home")&&typeof home==="function"){try{home()}catch(e){}}
   }
  }else{
   try{localStorage.setItem(STORAGE_KEY,JSON.stringify(merged))}catch(e){}
@@ -1013,37 +1040,56 @@ function syncNow(){
   .then(function(result){
    if(!result||result.status!=="success"||!Array.isArray(result.data)||!Array.isArray(result.history))
     throw new Error("getAll format");
-   var cloudData=parseCloud(result.data);
+   var cloudData=parseCloud(result.data);lastCloud={data:result.data,history:result.history,cloudData:cloudData};
    var merged=mergeData(cloudData,localPayloadData());
    applyMerged(merged);
    var payload={action:"syncAll",data:buildResources(result.data,merged),history:result.history};
-   return fetch(SYNC_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
+   return fetch(SYNC_URL,{method:"POST",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},
     body:JSON.stringify(payload)}).then(function(res){return res.json()});
   })
   .then(function(result){
    if(!result||result.status!=="success")throw new Error("syncAll fail");
-   pullDone=true;setBadge("☁️ 已同步");return true;
+   pullDone=true;failCount=0;setBadge("☁️ 已同步");return true;
   })
   .catch(function(err){
-   setBadge("☁️ 離線待同步（已存本機）");return false;
+   failCount++;setBadge("☁️ 待同步（已存本機，會自動重試）");
+   clearTimeout(retryTimer);
+   retryTimer=setTimeout(syncNow,[5000,15000,30000,60000][Math.min(failCount-1,3)]);
+   return false;
   })
-  .then(function(ok){syncing=false;
-   if(queued){queued=false;schedule(300)}
+  .then(function(ok){syncing=false;lastHash=hash(readLocalRaw());
+   if(queued){queued=false;schedule(200)}
    return ok;});
 }
 function schedule(ms){
  clearTimeout(debounce);
- debounce=setTimeout(syncNow,ms||2500);
+ debounce=setTimeout(syncNow,ms||800);
 }
 /* 偵測本機變更（作答/訂正後 debounce 同步） */
 setInterval(function(){
  var h=hash(readLocalRaw());
  if(lastHash===null){lastHash=h;return}
- if(h!==lastHash){lastHash=h;schedule(2500)}
-},2000);
-window.addEventListener("pagehide",function(){
- /* 本機已由原程式存好；下次開啟 pull 合併補同步 */
-});
+ if(h!==lastHash){lastHash=h;setBadge("☁️ 待同步…");schedule(800)}
+},800);
+function flushOnHide(){
+ var h=hash(readLocalRaw());
+ if(h===lastHash&&pullDone)return;
+ if(lastCloud&&navigator.sendBeacon){
+  try{
+   var merged=mergeData(lastCloud.cloudData,localPayloadData());
+   var payload=JSON.stringify({action:"syncAll",
+    data:buildResources(lastCloud.data,merged),history:lastCloud.history});
+   if(payload.length<60000&&navigator.sendBeacon(SYNC_URL,
+     new Blob([payload],{type:"text/plain;charset=utf-8"}))){
+    lastHash=h;return;}
+  }catch(e){}
+ }
+ /* 資料太大或無雲端快取：本機已存，下次開啟 pull 合併補同步 */
+ syncNow();
+}
+window.addEventListener("pagehide",flushOnHide);
+document.addEventListener("visibilitychange",function(){
+ if(document.visibilityState==="hidden")flushOnHide();});
 function init(){
  makeBadge();
  lastHash=hash(readLocalRaw());
