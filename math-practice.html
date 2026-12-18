@@ -124,7 +124,7 @@ function pendingConcepts(){return Object.values(S.concepts).filter(c=>c.stage<2)
 let timer=null;let VIEW="home";
 function stopTimer(){if(timer){clearInterval(timer);timer=null;}}
 function elapsed(run){return run.elapsedBase+(Date.now()-run.startedAt)/1000;}
-function timeLimitFor(mode,n){return ["unit","random","transfer","range","mock"].includes(mode)?n*45:null;}
+function timeLimitFor(mode,n){return ["unit","random","transfer","range","mock"].includes(mode)?n*60:null;}
 function remainingSec(run){return run.timeLimitSec?Math.max(0,run.timeLimitSec-elapsed(run)):null;}
 function clockText(run){const r=remainingSec(run);return r===null?fmtTime(elapsed(run)):"⏳ 剩 "+fmtTime(r);}
 function expireRun(){const run=S.session;if(!run||run.timedOut)return;run.timedOut=true;
@@ -164,15 +164,15 @@ function home(){VIEW="home";stopTimer();const app=$("#app");
   <p class="muted">答錯、猜對、不確定答對的概念會進複習；換個問法的變式題通過、隔天再通過，才算掌握。${tomorrow?`有 ${tomorrow} 個概念明天驗證。`:""}</p></div>`;
  h+=`<div class="card"><h2>練習模式</h2><div class="grid">
   <button class="mode" onclick="startReview()"><b>概念複習（變式題）</b><span>${due.length?`今天有 ${due.length} 個概念到期`:"目前沒有到期概念"}，不重考原題</span></button>
-  <button class="mode" onclick="startTransfer()"><b>遷移測驗 20 題・15分鐘</b><span>全是沒看過的新題，考完才檢討，時間到自動交卷</span></button>
-  <button class="mode" onclick="startMock()"><b>模擬測驗 35 題・26分15秒</b><span>全冊隨機，倒數計時，時間到自動交卷</span></button>
-  <button class="mode" onclick="startRandom()"><b>隨機練習 15 題・11分15秒</b><span>優先出沒看過的題目，時間到自動交卷</span></button>
+  <button class="mode" onclick="startTransfer()"><b>遷移測驗 20 題・20分鐘</b><span>全是沒看過的新題，考完才檢討，時間到自動交卷</span></button>
+  <button class="mode" onclick="startMock()"><b>模擬測驗 35 題・35分鐘</b><span>全冊隨機，倒數計時，時間到自動交卷</span></button>
+  <button class="mode" onclick="startRandom()"><b>隨機練習 15 題・15分鐘</b><span>優先出沒看過的題目，時間到自動交卷</span></button>
   </div></div>`;
  h+=recentHtml();
  for(const ex of[1,2,3]){const us=UNITS.filter(u=>u.exam===ex);
   h+=`<div class="card"><div class="row" style="justify-content:space-between">
    <h2>第${"一二三"[ex-1]}次段考範圍</h2>
-   <button class="secondary" onclick="startExamRange(${ex})">範圍複習 40 題・30分鐘</button></div><div class="grid">`;
+   <button class="secondary" onclick="startExamRange(${ex})">範圍複習 40 題・40分鐘</button></div><div class="grid">`;
   for(const u of us){const qs=QUESTIONS.filter(q=>q.unit===u.id&&!q.variant);
    const sn=qs.filter(q=>S.seen[q.id]).length;
    h+=`<button class="unit" onclick="startUnit('${u.id}')"><b>${esc(u.title)}</b>
