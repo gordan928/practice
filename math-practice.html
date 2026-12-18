@@ -124,6 +124,16 @@ function pendingConcepts(){return Object.values(S.concepts).filter(c=>c.stage<2)
 let timer=null;let VIEW="home";
 function stopTimer(){if(timer){clearInterval(timer);timer=null;}}
 function elapsed(run){return run.elapsedBase+(Date.now()-run.startedAt)/1000;}
+function timeLimitFor(mode,n){return ["unit","random","transfer","range","mock"].includes(mode)?n*45:null;}
+function remainingSec(run){return run.timeLimitSec?Math.max(0,run.timeLimitSec-elapsed(run)):null;}
+function clockText(run){const r=remainingSec(run);return r===null?fmtTime(elapsed(run)):"⏳ 剩 "+fmtTime(r);}
+function expireRun(){const run=S.session;if(!run||run.timedOut)return;run.timedOut=true;
+ const q=curQ(run),cur=run.cur;
+ if(q&&cur&&cur.phase==="answer"&&cur.sel!==null&&cur.sel!==undefined&&
+  (!run.answers[q.id]||run.exam)){
+  run.answers[q.id]={sel:cur.sel,conf:cur.conf||"unsure",
+   firstCorrect:cur.sel===q.ans,attempts:(cur.attempts||0)+1};}
+ save();toast("時間到，自動交卷對答案。");finishRun();}
 
 function recentHtml(){if(!S.history.length)return `<div class="card"><h2>最近成績</h2><p class="muted">目前這台裝置還沒有成績紀錄；若剛換裝置，等左下角顯示「☁️ 已同步」後會自動出現。</p></div>`;
  let h=`<div class="card"><h2>最近成績</h2><div class="tableWrap"><table>
@@ -154,15 +164,15 @@ function home(){VIEW="home";stopTimer();const app=$("#app");
   <p class="muted">答錯、猜對、不確定答對的概念會進複習；換個問法的變式題通過、隔天再通過，才算掌握。${tomorrow?`有 ${tomorrow} 個概念明天驗證。`:""}</p></div>`;
  h+=`<div class="card"><h2>練習模式</h2><div class="grid">
   <button class="mode" onclick="startReview()"><b>概念複習（變式題）</b><span>${due.length?`今天有 ${due.length} 個概念到期`:"目前沒有到期概念"}，不重考原題</span></button>
-  <button class="mode" onclick="startTransfer()"><b>遷移測驗 20 題</b><span>全是沒看過的新題，考完才檢討</span></button>
-  <button class="mode" onclick="startMock()"><b>模擬測驗 25 題</b><span>全冊隨機，計時作答</span></button>
-  <button class="mode" onclick="startRandom()"><b>隨機練習 10 題</b><span>優先出沒看過的題目</span></button>
+  <button class="mode" onclick="startTransfer()"><b>遷移測驗 20 題・15分鐘</b><span>全是沒看過的新題，考完才檢討，時間到自動交卷</span></button>
+  <button class="mode" onclick="startMock()"><b>模擬測驗 35 題・26分15秒</b><span>全冊隨機，倒數計時，時間到自動交卷</span></button>
+  <button class="mode" onclick="startRandom()"><b>隨機練習 15 題・11分15秒</b><span>優先出沒看過的題目，時間到自動交卷</span></button>
   </div></div>`;
  h+=recentHtml();
  for(const ex of[1,2,3]){const us=UNITS.filter(u=>u.exam===ex);
   h+=`<div class="card"><div class="row" style="justify-content:space-between">
    <h2>第${"一二三"[ex-1]}次段考範圍</h2>
-   <button class="secondary" onclick="startExamRange(${ex})">範圍複習 20 題</button></div><div class="grid">`;
+   <button class="secondary" onclick="startExamRange(${ex})">範圍複習 30 題・22分30秒</button></div><div class="grid">`;
   for(const u of us){const qs=QUESTIONS.filter(q=>q.unit===u.id&&!q.variant);
    const sn=qs.filter(q=>S.seen[q.id]).length;
    h+=`<button class="unit" onclick="startUnit('${u.id}')"><b>${esc(u.title)}</b>
@@ -224,19 +234,19 @@ function startRun(mode,title,qs,exam=false,extra=null){
 function doStartRun(mode,title,qs,exam=false,extra=null){
  S.session={mode,title,exam,qids:qs.map(q=>q.id),idx:0,answers:{},
   seenBefore:qs.filter(q=>S.seen[q.id]).map(q=>q.id),
-  elapsedBase:0,startedAt:Date.now(),uploaded:false,
+  elapsedBase:0,startedAt:Date.now(),uploaded:false,timeLimitSec:timeLimitFor(mode,qs.length),timedOut:false,
   cur:{sel:null,conf:null,attempts:0,hint:0,phase:"answer",reason:null}};
  if(extra)Object.assign(S.session,extra);
  save();renderRun();}
 function startUnit(uid){const u=UMAP[uid];
- startRun("unit",u.title+" 練習",pickMixed(QUESTIONS.filter(q=>q.unit===uid&&!q.variant),10));}
+ startRun("unit",u.title+" 練習",pickMixed(QUESTIONS.filter(q=>q.unit===uid&&!q.variant),20));}
 function startExamRange(ex){const ids=UNITS.filter(u=>u.exam===ex).map(u=>u.id);
  startRun("range",`第${"一二三"[ex-1]}次段考範圍複習`,
- pickMixed(QUESTIONS.filter(q=>ids.includes(q.unit)&&!q.variant),20));}
+ pickMixed(QUESTIONS.filter(q=>ids.includes(q.unit)&&!q.variant),30));}
 function startRandom(){startRun("random","全冊隨機練習",
- pickMixed(QUESTIONS.filter(q=>!q.variant),10));}
+ pickMixed(QUESTIONS.filter(q=>!q.variant),15));}
 function startMock(){startRun("mock","模擬測驗",
- pickMixed(QUESTIONS.filter(q=>!q.variant),25),true);}
+ pickMixed(QUESTIONS.filter(q=>!q.variant),35),true);}
 function startTransfer(){const unseen=QUESTIONS.filter(q=>!q.variant&&!S.seen[q.id]);
  if(unseen.length<5){toast("沒看過的新題只剩 "+unseen.length+" 題，先做其他練習吧。");return;}
  startRun("transfer","遷移測驗（全是新題）",pickMixed(unseen,20,false),true);}
@@ -261,7 +271,7 @@ function renderRun(){VIEW="run";stopTimer();const run=S.session;if(!run)return h
  const ans=run.answers[q.id];
  let h=`<div class="card"><div class="row" style="justify-content:space-between">
   <b>${esc(run.title)}</b><span class="muted">第 ${run.idx+1} / ${run.qids.length} 題・
-  <span id="clock">${fmtTime(elapsed(run))}</span></span></div>
+  <span id="clock"${remainingSec(run)!==null&&remainingSec(run)<=60?' style="color:#c0392b;font-weight:700"':""}>${clockText(run)}</span></span></div>
   <div class="bar"><i style="width:${run.idx/run.qids.length*100}%"></i></div>
   <p><span class="badge">${esc(UMAP[q.unit].title)}</span> <span class="badge">${esc(q.cat)}</span>
   ${q.variant?'<span class="badge">變式題</span>':""}
@@ -305,7 +315,11 @@ function renderRun(){VIEW="run";stopTimer();const run=S.session;if(!run)return h
    <button type="button" class="secondary" onclick="checkAllNow()">⚡ 一鍵對答案＋弱點分析</button></div>`;
  }
  h+=`</div>`;app.innerHTML=h;
- timer=setInterval(()=>{const c=$("#clock");if(c)c.textContent=fmtTime(elapsed(run));},1000);}
+ timer=setInterval(()=>{if(S.session!==run){stopTimer();return;}
+  const r=remainingSec(run),c=$("#clock");
+  if(c){c.textContent=clockText(run);
+   if(r!==null&&r<=60){c.style.color="#c0392b";c.style.fontWeight="700";}}
+  if(r!==null&&r<=0)expireRun();},250);}
 function choose(i){const run=S.session;if(!run)return home();
  if(run.cur.phase!=="answer"){
   toast("這題已經公布答案了，按「下一題」繼續。");return;}
@@ -363,8 +377,8 @@ function nextQ(){const run=S.session;if(!run)return home();
  run.cur={sel:a?a.sel:null,conf:a?a.conf:null,attempts:0,hint:0,phase:"answer",reason:null};
  save();renderRun();window.scrollTo(0,0);}
 
-function finishRun(){stopTimer();const run=S.session;
- const secs=elapsed(run);let correct=0,newT=0,newC=0,seenT=0,seenC=0,
+function finishRun(){stopTimer();const run=S.session;if(!run)return;
+ const secs=run.timeLimitSec?Math.min(elapsed(run),run.timeLimitSec):elapsed(run);let correct=0,newT=0,newC=0,seenT=0,seenC=0,
  guessed=0,confWrong=0;const details=[];
  for(const id of run.qids){const q=QMAP[id],a=run.answers[id]||
   {sel:null,conf:null,firstCorrect:false};
@@ -415,7 +429,7 @@ function finishRun(){stopTimer();const run=S.session;
   correct,total:run.qids.length,wrong:run.qids.length-correct,
   newScore:newT?Math.round(newC/newT*100):null,
   seenScore:seenT?Math.round(seenC/seenT*100):null,
-  guessed,confWrong,timeSpent:fmtTime(secs),details,uploaded:false,uploadStatus:"pending"};
+  guessed,confWrong,timeSpent:fmtTime(secs),timedOut:!!run.timedOut,timeLimitSec:run.timeLimitSec||null,details,uploaded:false,uploadStatus:"pending"};
  rec.payload={subject:CONFIG.subject,time:rec.time,
   unit:"南一版國一上・"+run.title,score,wrongCount:rec.wrong,
   timeSpent:rec.timeSpent,targets:["全部總覽",CONFIG.subject],
@@ -479,7 +493,7 @@ function detailHtml(rec){return (rec.details||[]).map((d,i)=>{const q=QMAP[d.id]
 function showResult(rec){VIEW="result";lastRec=rec;const pend=pendingConcepts();
  $("#app").innerHTML=`<div class="card" style="text-align:center">
   <h2>${esc(rec.title)}</h2><div class="big">${rec.score} 分</div>
-  <p>答對 ${rec.correct} / ${rec.total} 題・耗時 ${esc(rec.timeSpent)}</p>
+  <p>答對 ${rec.correct} / ${rec.total} 題・耗時 ${esc(rec.timeSpent)}${rec.timedOut?"・⏰ 時間到自動交卷":""}</p>
   <div class="stats">
    <div class="stat"><b>${rec.newScore===null?"-":rec.newScore}</b>沒看過的新題</div>
    <div class="stat"><b>${rec.seenScore===null?"-":rec.seenScore}</b>看過的題</div>
