@@ -172,7 +172,7 @@ function home(){VIEW="home";stopTimer();const app=$("#app");
  for(const ex of[1,2,3]){const us=UNITS.filter(u=>u.exam===ex);
   h+=`<div class="card"><div class="row" style="justify-content:space-between">
    <h2>第${"一二三"[ex-1]}次段考範圍</h2>
-   <button class="secondary" onclick="startExamRange(${ex})">範圍複習 30 題・22分30秒</button></div><div class="grid">`;
+   <button class="secondary" onclick="startExamRange(${ex})">範圍複習 40 題・30分鐘</button></div><div class="grid">`;
   for(const u of us){const qs=QUESTIONS.filter(q=>q.unit===u.id&&!q.variant);
    const sn=qs.filter(q=>S.seen[q.id]).length;
    h+=`<button class="unit" onclick="startUnit('${u.id}')"><b>${esc(u.title)}</b>
@@ -242,7 +242,7 @@ function startUnit(uid){const u=UMAP[uid];
  startRun("unit",u.title+" 練習",pickMixed(QUESTIONS.filter(q=>q.unit===uid&&!q.variant),20));}
 function startExamRange(ex){const ids=UNITS.filter(u=>u.exam===ex).map(u=>u.id);
  startRun("range",`第${"一二三"[ex-1]}次段考範圍複習`,
- pickMixed(QUESTIONS.filter(q=>ids.includes(q.unit)&&!q.variant),30));}
+ pickMixed(QUESTIONS.filter(q=>ids.includes(q.unit)&&!q.variant),40));}
 function startRandom(){startRun("random","全冊隨機練習",
  pickMixed(QUESTIONS.filter(q=>!q.variant),15));}
 function startMock(){startRun("mock","模擬測驗",
