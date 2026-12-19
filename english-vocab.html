@@ -32,6 +32,12 @@ function uploadScore(modeTitle,correct,total,detail){
 window.addEventListener('online',flushPend);flushPend();
 let mode='cards',unit='all',idx=0,flip=false,queue=[],qi=0,score=0,timer=null,left=0;
 const $=s=>document.querySelector(s),view=$('#view');
+// 網址參數直進混合測驗開始頁（例 ?mode=mixed&unit=all）：只到開始頁，不自動計時，按「開始」才計時
+const _q=new URLSearchParams(location.search);
+if(_q.get('mode')==='mixed'||_q.has('mixed'))mode='mixed';
+if(['all','0','1','2','3','4','5','6'].includes(_q.get('unit')))unit=_q.get('unit');
+document.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));
+document.querySelectorAll('[data-u]').forEach(b=>b.classList.toggle('on',b.dataset.u===unit));
 $('#total').textContent=W.length;
 const wrongKey='annie_vocab_wrong_u56_v1';
 const getWrong=()=>JSON.parse(localStorage.getItem(wrongKey)||'[]');
