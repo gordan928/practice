@@ -1,0 +1,143 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Annie 英文單字小天地 Unit 5/6（預覽）</title>
+<style>*{box-sizing:border-box}body{margin:0;font-family:"PingFang TC","Microsoft JhengHei",sans-serif;background:linear-gradient(160deg,#fff7ed,#fdf2f8 55%,#eff6ff);color:#334155;min-height:100vh}.wrap{max-width:760px;margin:auto;padding:18px 16px 40px}.badge{display:inline-block;background:#f59e0b;color:#fff;padding:4px 12px;border-radius:999px;font-weight:700;font-size:13px}h1{font-size:30px;margin:10px 0 4px}.sub{color:#64748b}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.tabs button,.btn{border:0;border-radius:999px;padding:12px 18px;font-size:16px;font-weight:700;cursor:pointer;background:#fff;box-shadow:0 2px 8px #0001}.tabs button.on{background:#ec4899;color:#fff}.btn.primary{background:#8b5cf6;color:#fff}.card{background:#fff;border-radius:24px;padding:28px 22px;box-shadow:0 10px 30px #ec489922;text-align:center;min-height:280px}.unit{color:#ec4899;font-weight:800}.word{font-size:44px;font-weight:800;margin:14px 0 4px}.pos{color:#94a3b8}.zh{font-size:26px;margin:14px}.ex{color:#475569;font-size:18px;background:#fdf2f8;border-radius:14px;padding:14px}.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}.opt{display:block;width:100%;text-align:left;margin:10px 0;padding:16px;border:2px solid #fbcfe8;background:#fff;border-radius:16px;font-size:19px;cursor:pointer}.opt.ok{background:#dcfce7;border-color:#22c55e}.opt.no{background:#fee2e2;border-color:#ef4444}input{font-size:24px;padding:14px;border-radius:14px;border:2px solid #c4b5fd;width:100%;text-align:center}.bar{height:12px;background:#e2e8f0;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#ec4899,#8b5cf6)}.meta{display:flex;justify-content:space-between;font-weight:700;margin:10px 0}.timer{color:#dc2626}.list{display:grid;grid-template-columns:1fr 1fr;gap:10px}.item{background:#fff;border-radius:16px;padding:14px;box-shadow:0 2px 8px #0001}.hide{display:none}@media(max-width:520px){.word{font-size:36px}.list{grid-template-columns:1fr}}</style></head>
+<body><div class="wrap"><span class="badge">預覽版・尚未上傳</span><h1>🌸 Annie 英文單字小天地</h1><div class="sub">翰林七上 Unit 5 What's the Date?・Unit 6 There Are Some Elephants Over There｜共 <span id="total"></span> 字</div>
+<div class="tabs"><button data-m="cards" class="on">🃏 單字卡</button><button data-m="enzh">英→中選擇</button><button data-m="zhen">中→英選擇</button><button data-m="spell">中→英拼字</button><button data-m="phrase">🧩 片語檢測</button><button data-m="context">🔎 上下文推測</button><button data-m="wrong">📌 錯字複習 <span id="wc"></span></button></div>
+<div class="tabs"><button data-u="all" class="on">全部</button><button data-u="5">Unit 5 日期節日</button><button data-u="6">Unit 6 動物位置</button></div>
+<section id="view"></section></div>
+<script>
+const W=[["January", "一月", "n.", "My birthday is in January.", "5"], ["February", "二月", "n.", "Valentine's Day is in February.", "5"], ["March", "三月", "n.", "Spring comes in March.", "5"], ["April", "四月", "n.", "It often rains in April.", "5"], ["May", "五月", "n.", "Mother's Day is in May.", "5"], ["June", "六月", "n.", "School ends in June.", "5"], ["July", "七月", "n.", "We swim in July.", "5"], ["August", "八月", "n.", "Father's Day is in August.", "5"], ["September", "九月", "n.", "School starts in September.", "5"], ["October", "十月", "n.", "Halloween is in October.", "5"], ["November", "十一月", "n.", "Thanksgiving is in November.", "5"], ["December", "十二月", "n.", "Christmas is in December.", "5"], ["date", "日期", "n.", "What's the date today?", "5"], ["birthday", "生日", "n.", "Her birthday is on May 5th.", "5"], ["holiday", "節日；假日", "n.", "New Year's Day is a holiday.", "5"], ["festival", "節慶", "n.", "The festival is in October.", "5"], ["Christmas", "聖誕節", "n.", "Christmas is on December 25th.", "5"], ["Halloween", "萬聖節", "n.", "Halloween is on October 31st.", "5"], ["Thanksgiving", "感恩節", "n.", "We eat turkey on Thanksgiving.", "5"], ["turkey", "火雞", "n.", "There is a turkey on the table.", "5"], ["party", "派對", "n.", "The party is on June 14th.", "5"], ["gift", "禮物", "n.", "This gift is for you.", "5"], ["card", "卡片", "n.", "I write a card for Mom.", "5"], ["calendar", "月曆", "n.", "Look at the calendar.", "5"], ["month", "月份", "n.", "December is the twelfth month.", "5"], ["year", "年", "n.", "There are twelve months in a year.", "5"], ["today", "今天", "n.", "Today is December 19th.", "5"], ["tomorrow", "明天", "n.", "Tomorrow is Saturday.", "5"], ["yesterday", "昨天", "n.", "Yesterday was Friday.", "5"], ["first", "第一", "adj.", "January is the first month.", "5"], ["second", "第二", "adj.", "February is the second month.", "5"], ["third", "第三", "adj.", "March is the third month.", "5"], ["fifth", "第五", "adj.", "My birthday is on April fifth.", "5"], ["eighth", "第八", "adj.", "It's March eighth.", "5"], ["ninth", "第九", "adj.", "September is the ninth month.", "5"], ["twelfth", "第十二", "adj.", "December is the twelfth month.", "5"], ["twentieth", "第二十", "adj.", "The party is on January twentieth.", "5"], ["elephant", "大象", "n.", "There are some elephants over there.", "6"], ["lion", "獅子", "n.", "There is a lion under the tree.", "6"], ["zebra", "斑馬", "n.", "There are two zebras in the zoo.", "6"], ["monkey", "猴子", "n.", "There are three monkeys in the tree.", "6"], ["horse", "馬", "n.", "There is a horse on the farm.", "6"], ["bear", "熊", "n.", "Are there any bears in this zoo?", "6"], ["tiger", "老虎", "n.", "There is a tiger over there.", "6"], ["panda", "貓熊", "n.", "There aren't any pandas here.", "6"], ["hippo", "河馬", "n.", "There are hippos in the river.", "6"], ["giraffe", "長頸鹿", "n.", "The giraffe is tall.", "6"], ["kangaroo", "袋鼠", "n.", "There is a kangaroo in Australia.", "6"], ["koala", "無尾熊", "n.", "Koalas sleep in trees.", "6"], ["penguin", "企鵝", "n.", "There are penguins in the zoo.", "6"], ["snake", "蛇", "n.", "There is a snake on the grass.", "6"], ["rabbit", "兔子", "n.", "There are rabbits on the farm.", "6"], ["animal", "動物", "n.", "There are many animals here.", "6"], ["zoo", "動物園", "n.", "Let's go to the zoo.", "6"], ["farm", "農場", "n.", "There are horses on the farm.", "6"], ["river", "河流", "n.", "There are fish in the river.", "6"], ["tree", "樹", "n.", "There are birds in the tree.", "6"], ["grass", "草；草地", "n.", "The zebra is on the grass.", "6"], ["forest", "森林", "n.", "There are bears in the forest.", "6"], ["over there", "在那裡", "phr.", "Look! There are elephants over there.", "6"], ["some", "一些", "adj.", "There are some birds in the tree.", "6"], ["any", "任何；一些", "adj.", "Are there any cats here?", "6"], ["many", "許多", "adj.", "There are many animals in the zoo.", "6"], ["clean up", "打掃乾淨", "phr.", "Let's clean up the classroom.", "6"], ["thanks to", "多虧；幸好有", "phr.", "Thanks to your help, I am safe.", "6"], ["safe", "安全的", "adj.", "The animals are safe now.", "6"], ["full", "吃飽的；滿的", "adj.", "The oxpeckers are full and happy.", "6"]].map(a=>({w:a[0],zh:a[1],pos:a[2],ex:a[3],u:a[4]}));
+const PHRASES=[
+["on my birthday","在我生日那天","We have a party ___.","5",["in December","over there","in the zoo"]],
+["in December","在十二月","Christmas is ___.","5",["on my birthday","on the farm","under the tree"]],
+["on December 25th","在12月25日","Christmas is ___.","5",["in May","over there","a lot of"]],
+["New Year's Day","元旦","___ is on January 1st.","5",["Mother's Day","Father's Day","Halloween"]],
+["Mother's Day","母親節","___ is in May.","5",["Father's Day","New Year's Day","Christmas"]],
+["Father's Day","父親節","___ is in August.","5",["Mother's Day","Thanksgiving","Halloween"]],
+["look at the calendar","看月曆","Please ___ to find today's date.","5",["clean up","write a card","go to the zoo"]],
+["write a card","寫卡片","I ___ for Mom on Mother's Day.","5",["look at the calendar","clean up","thanks to"]],
+["over there","在那裡","Look! There are elephants ___.","6",["in December","on my birthday","write a card"]],
+["a lot of","許多","There are ___ animals in the zoo.","6",["thanks to","over there","clean up"]],
+["in the zoo","在動物園裡","There are lions and zebras ___.","6",["on my birthday","in December","write a card"]],
+["on the farm","在農場","There are horses and cows ___.","6",["in May","over there","thanks to"]],
+["in the tree","在樹上","There are monkeys ___.","6",["in December","on my birthday","a lot of"]],
+["under the tree","在樹下","There is a lion ___; it is sleeping in the shade.","6",["in the tree","in December","write a card"]],
+["clean up","打掃乾淨","Let's ___ the classroom together.","6",["look at the calendar","thanks to","over there"]],
+["thanks to","多虧；幸好有","___ your help, I am safe now.","6",["a lot of","clean up","over there"]],
+["full and happy","吃飽又開心","The oxpeckers are ___ after eating the bugs.","6",["in the zoo","on the farm","in December"]],
+["on June 14th","在6月14日","The party is ___.","5",["in May","over there","in the zoo"]],
+["a birthday party","生日派對","We have ___ for her on May 5th.","5",["a lot of","thanks to","clean up"]],
+["in the river","在河裡","There are fish ___.","6",["in December","on my birthday","write a card"]],
+["on the grass","在草地上","The zebra is eating ___.","6",["in May","thanks to","write a card"]],
+["There are some","有一些","___ elephants over there.","6",["Thanks to","Clean up","Look at"]]
+].map(a=>({w:a[0],zh:a[1],ex:a[2],u:a[3],dis:a[4],pos:"phr."}));
+const CONTEXT=[
+["Christmas is on ___ 25th.","December","December","十二月","5",["October","November","January"]],
+["Halloween is on ___ 31st.","October","October","十月","5",["December","August","March"]],
+["New Year's Day is on ___ 1st.","January","January","一月","5",["June","July","September"]],
+["Mother's Day is in ___.","May","May","五月","5",["August","October","December"]],
+["Father's Day is in ___.","August","August","八月","5",["May","February","November"]],
+["Thanksgiving is in ___, and we eat turkey.","November","November","十一月","5",["April","July","September"]],
+["What's the ___ today? It's May 5th.","date","date","日期","5",["gift","card","calendar"]],
+["Her ___ is on May 5th, so we have a party for her.","birthday","birthday","生日","5",["holiday","festival","calendar"]],
+["This ___ is for you. Happy birthday!","gift","gift","禮物","5",["card","turkey","date"]],
+["I write a ___ for Mom on Mother's Day.","card","card","卡片","5",["gift","calendar","party"]],
+["Look at the ___ to find today's date.","calendar","calendar","月曆","5",["card","gift","month"]],
+["December is the ___ month of the year.","twelfth","twelfth","第十二","5",["first","second","fifth"]],
+["January is the ___ month of the year.","first","first","第一","5",["third","eighth","twelfth"]],
+["Today is Friday, so ___ is Saturday.","tomorrow","tomorrow","明天","5",["yesterday","today","month"]],
+["___ was Friday, and today is Saturday.","Yesterday","yesterday","昨天","5",["Tomorrow","Today","December"]],
+["We eat ___ on Thanksgiving.","turkey","turkey","火雞","5",["gift","card","calendar"]],
+["The ___ is very big and has a long nose.","elephant","elephant","大象","6",["zebra","monkey","rabbit"]],
+["A ___ has black and white stripes.","zebra","zebra","斑馬","6",["lion","horse","bear"]],
+["The ___ likes bananas and climbs trees.","monkey","monkey","猴子","6",["hippo","penguin","snake"]],
+["We can ride a ___ on the farm.","horse","horse","馬","6",["panda","koala","giraffe"]],
+["A ___ is big and likes honey.","bear","bear","熊","6",["tiger","zebra","rabbit"]],
+["The ___ has a very long neck.","giraffe","giraffe","長頸鹿","6",["elephant","lion","kangaroo"]],
+["A ___ carries its baby in a pouch.","kangaroo","kangaroo","袋鼠","6",["koala","panda","hippo"]],
+["The ___ is a black-and-white bird that cannot fly.","penguin","penguin","企鵝","6",["snake","monkey","horse"]],
+["A ___ is long and has no legs.","snake","snake","蛇","6",["rabbit","zebra","bear"]],
+["The ___ has long ears and likes carrots.","rabbit","rabbit","兔子","6",["tiger","giraffe","lion"]],
+["There are many ___ in the zoo: lions, zebras, and monkeys.","animals","animal","動物","6",["farms","rivers","trees"]],
+["Let's go to the ___ to see elephants and lions.","zoo","zoo","動物園","6",["farm","river","forest"]],
+["There are horses and cows on the ___.","farm","farm","農場","6",["zoo","river","tree"]],
+["Fish swim in the ___.","river","river","河流","6",["forest","grass","farm"]],
+["Birds are singing in the ___.","tree","tree","樹","6",["river","grass","zoo"]],
+["The zebra is eating ___ on the ground.","grass","grass","草；草地","6",["tree","river","forest"]],
+["There are bears in the ___ with many trees.","forest","forest","森林","6",["river","zoo","farm"]],
+["Are there ___ pandas here?","any","any","任何；一些","6",["some","many","full"]],
+["There are ___ elephants over there.","some","some","一些","6",["any","safe","full"]],
+["Thanks to your help, I am ___ now.","safe","safe","安全的","6",["full","many","any"]],
+["The oxpeckers are ___ and happy after eating bugs.","full","full","吃飽的；滿的","6",["safe","many","any"]]
+].map(a=>({sentence:a[0],ans:a[1],w:a[2],zh:a[3],u:a[4],dis:a[5]}));
+let mode='cards',unit='all',idx=0,flip=false,queue=[],qi=0,score=0,timer=null,left=0;
+const $=s=>document.querySelector(s),view=$('#view');
+$('#total').textContent=W.length;
+const wrongKey='annie_vocab_wrong_u56_v1';
+const getWrong=()=>JSON.parse(localStorage.getItem(wrongKey)||'[]');
+const setWrong=a=>{localStorage.setItem(wrongKey,JSON.stringify([...new Set(a)]));$('#wc').textContent=getWrong().length?'('+getWrong().length+')':''};
+setWrong(getWrong());
+const pool=()=>unit==='all'?W:W.filter(x=>x.u===unit);
+const shuffle=a=>[...a].sort(()=>Math.random()-.5);
+function speak(t){const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}
+function stopTimer(){clearInterval(timer);timer=null}
+function startTimer(sec,onEnd){stopTimer();left=sec;const tick=()=>{const el=$('#timer');if(el)el.textContent='⏳ 剩 '+Math.floor(left/60)+'分'+String(left%60).padStart(2,'0')+'秒';if(left<=0){stopTimer();onEnd()}left--};tick();timer=setInterval(tick,1000)}
+function render(){stopTimer();if(mode==='cards')cards();else if(mode==='spell')spellStart();else if(mode==='wrong')wrongView();else choiceStart(mode)}
+function cards(){const p=pool();idx=(idx+p.length)%p.length;const x=p[idx];
+view.innerHTML=`<div class="meta"><span>${idx+1} / ${p.length}</span><span>點卡片翻面</span></div><div class="bar"><i style="width:${(idx+1)/p.length*100}%"></i></div>
+<div class="card" id="fc" style="margin-top:14px"><div class="unit">Unit ${x.u}</div><div class="word">${x.w}</div><div class="pos">${x.pos}</div>
+${flip?`<div class="zh">${x.zh}</div><div class="ex">${x.ex}</div>`:'<div class="zh">🤔 先想想中文意思，點一下看答案</div>'}
+<div class="row"><button class="btn" id="say">🔊 發音</button><button class="btn" id="sayEx">🔊 唸例句</button></div></div>
+<div class="row"><button class="btn" id="prev">⬅ 上一個</button><button class="btn primary" id="next">下一個 ➡</button><button class="btn" id="shuf">🔀 隨機</button></div>`;
+$('#fc').onclick=e=>{if(e.target.tagName!=='BUTTON'){flip=!flip;cards()}};
+$('#say').onclick=()=>speak(x.w);$('#sayEx').onclick=()=>speak(x.ex);
+$('#prev').onclick=()=>{idx--;flip=false;cards()};$('#next').onclick=()=>{idx++;flip=false;cards()};
+$('#shuf').onclick=()=>{idx=Math.floor(Math.random()*p.length);flip=false;cards()}}
+const MODES={
+enzh:{icon:"🔤",title:"英→中選擇",desc:"看英文，選出正確的中文意思<br>20 題限時 5 分鐘",n:20,sec:300},
+zhen:{icon:"🔡",title:"中→英選擇",desc:"看中文，選出正確的英文單字<br>20 題限時 5 分鐘",n:20,sec:300},
+phrase:{icon:"🧩",title:"片語檢測",desc:"片語意思＋例句挖空選片語，混出<br>10 題限時 4 分鐘",n:10,sec:240},
+context:{icon:"🔎",title:"上下文推測",desc:"看例句的上下文線索，推測空格該填哪個單字<br>15 題限時 6 分鐘",n:15,sec:360}};
+let curKind='enzh';
+function distractors(x,n){const same=shuffle(W.filter(y=>y!==x&&y.u===x.u&&y.pos===x.pos));const rest=shuffle(W.filter(y=>y!==x&&!same.includes(y)));return[...same,...rest].slice(0,n)}
+function buildQueue(kind){
+ if(kind==='enzh')return shuffle(pool()).slice(0,MODES[kind].n).map(x=>({x,prompt:x.w,sub:"這個英文是什麼意思？",speak:x.w,opts:shuffle([x,...distractors(x,3)]).map(o=>({label:o.zh,ok:o===x})),full:x.w+" "+x.zh+"｜"+x.ex}));
+ if(kind==='zhen')return shuffle(pool()).slice(0,MODES[kind].n).map(x=>({x,prompt:x.zh,sub:"這個中文的英文怎麼說？",speak:x.w,opts:shuffle([x,...distractors(x,3)]).map(o=>({label:o.w,ok:o===x})),full:x.w+" "+x.zh+"｜"+x.ex}));
+ if(kind==='phrase'){const p=unit==='all'?PHRASES:PHRASES.filter(x=>x.u===unit);return shuffle(p).slice(0,MODES[kind].n).map((x,i)=>{
+   if(i%2===0)return{x,prompt:x.w,sub:"這個片語是什麼意思？",speak:x.w,opts:shuffle([{label:x.zh,ok:true},...x.dis.map(d=>{const f=PHRASES.find(y=>y.w===d);return{label:f?f.zh:d,ok:false}})]),full:x.w+" "+x.zh+"｜"+x.ex.replace('___',x.w)};
+   return{x,prompt:x.ex,sub:"選出最適合填入空格的片語",speak:x.ex.replace('___',x.w),opts:shuffle([{label:x.w,ok:true},...x.dis.map(d=>({label:d,ok:false}))]),full:x.w+" "+x.zh+"｜"+x.ex.replace('___',x.w)}})}
+ const p=unit==='all'?CONTEXT:CONTEXT.filter(x=>x.u===unit);
+ return shuffle(p).slice(0,MODES[kind].n).map(c=>({x:c,prompt:c.sentence,sub:"依上下文線索，空格該填哪個單字？",speak:c.sentence.replace('___',c.ans),opts:shuffle([{label:c.ans,ok:true},...c.dis.map(d=>({label:d,ok:false}))]),full:c.sentence.replace('___',c.ans)+"（"+c.w+" "+c.zh+"）"}));
+}
+function choiceStart(kind){curKind=kind;const m=MODES[kind];
+view.innerHTML=`<div class="card"><div class="word" style="font-size:30px">${m.icon} ${m.title}</div><p>${m.desc}</p><button class="btn primary" id="go">開始測驗</button></div>`;
+$('#go').onclick=()=>{queue=buildQueue(kind);qi=0;score=0;choiceQ();startTimer(m.sec,choiceEnd)}}
+function choiceQ(){if(qi>=queue.length)return choiceEnd();const q=queue[qi],x=q.x;
+view.innerHTML=`<div class="meta"><span>第 ${qi+1} / ${queue.length} 題</span><span class="timer" id="timer"></span></div><div class="bar"><i style="width:${qi/queue.length*100}%"></i></div>
+<div class="card" style="margin-top:14px;min-height:auto"><div class="unit">Unit ${x.u}・${MODES[curKind].title}</div><p class="sub">${q.sub}</p><div class="word" style="font-size:${q.prompt.length>24?'24px':'38px'};line-height:1.35">${q.prompt}</div><button class="btn" id="say">🔊 發音</button><div id="opts">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}">${o.label}</button>`).join('')}</div><div id="fb"></div></div>`;
+$('#say').onclick=()=>speak(q.speak);
+document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=q.opts[+b.dataset.i].ok;if(ok)score++;else setWrong([...getWrong(),x.w]);
+document.querySelectorAll('.opt').forEach((o,i)=>{o.disabled=true;if(q.opts[i].ok)o.classList.add('ok')});if(!ok)b.classList.add('no');
+$('#fb').innerHTML=`<p>${ok?'🎉 答對了！':'💡 再看一次正確答案'}</p><p class="ex">${q.full}</p><button class="btn primary" id="nx">下一題 ➡</button>`;
+$('#nx').onclick=()=>{qi++;choiceQ()}})}
+function choiceEnd(){stopTimer();view.innerHTML=`<div class="card"><div class="word" style="font-size:34px">🏁 ${MODES[curKind].title}完成</div><p style="font-size:22px">答對 ${score} / ${queue.length} 題</p><p>錯字已加入「錯字複習」</p><div class="row"><button class="btn primary" onclick="render()">再測一次</button></div></div>`}
+function spellStart(){view.innerHTML=`<div class="card"><div class="word" style="font-size:30px">✍️ 中→英拼字</div><p>10 題限時 5 分鐘<br>看中文和例句提示，拼出英文單字</p><button class="btn primary" id="go">開始拼字</button></div>`;
+$('#go').onclick=()=>{queue=shuffle(pool().filter(x=>!x.w.includes(' '))).slice(0,10);qi=0;score=0;spellQ();startTimer(300,spellEnd)}}
+function spellQ(){if(qi>=queue.length)return spellEnd();const x=queue[qi],hint=x.w[0]+' _'.repeat(x.w.length-1);
+view.innerHTML=`<div class="meta"><span>第 ${qi+1} / ${queue.length} 題</span><span class="timer" id="timer"></span></div>
+<div class="card" style="margin-top:14px;min-height:auto"><div class="unit">Unit ${x.u}・${x.pos}</div><div class="zh">${x.zh}</div><p>提示：<b>${hint}</b>（${x.w.length} 個字母）</p><p class="ex">${x.ex.replace(new RegExp(x.w,'i'),'______')}</p>
+<input id="inp" autocomplete="off" placeholder="輸入英文單字"><div class="row"><button class="btn" id="say">🔊 聽發音</button><button class="btn primary" id="chk">檢查</button></div><div id="fb"></div></div>`;
+$('#say').onclick=()=>speak(x.w);$('#inp').focus();
+const check=()=>{const v=$('#inp').value.trim().toLowerCase(),ok=v===x.w.toLowerCase();if(ok)score++;else setWrong([...getWrong(),x.w]);
+$('#fb').innerHTML=`<p>${ok?'🎉 拼對了！':'💡 正確拼法：<b>'+x.w+'</b>'}</p><button class="btn primary" id="nx">下一題 ➡</button>`;$('#chk').disabled=true;$('#nx').onclick=()=>{qi++;spellQ()}};
+$('#chk').onclick=check;$('#inp').onkeydown=e=>{if(e.key==='Enter')check()}}
+function spellEnd(){stopTimer();view.innerHTML=`<div class="card"><div class="word" style="font-size:34px">🏁 拼字完成</div><p style="font-size:22px">拼對 ${score} / ${queue.length} 題</p><button class="btn primary" onclick="render()">再練一次</button></div>`}
+function wrongView(){const list=getWrong().map(w=>W.find(x=>x.w===w)||PHRASES.find(x=>x.w===w)).filter(Boolean).map(x=>({...x,ex:x.ex.replace('___',x.w)}));
+if(!list.length){view.innerHTML='<div class="card"><div class="word" style="font-size:30px">🎉 目前沒有錯字</div><p>測驗答錯的單字會自動收進來複習。</p></div>';return}
+view.innerHTML=`<div class="meta"><span>錯字 ${list.length} 個</span><button class="btn" id="clear">清空</button></div><div class="list">${list.map(x=>`<div class="item"><b style="font-size:20px">${x.w}</b> <span class="unit">U${x.u}</span><br>${x.zh}<br><small>${x.ex}</small><br><button class="btn" data-say="${x.w}">🔊</button> <button class="btn" data-del="${x.w}">學會了 ✓</button></div>`).join('')}</div>`;
+$('#clear').onclick=()=>{setWrong([]);wrongView()};
+document.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>speak(b.dataset.say));
+document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{setWrong(getWrong().filter(w=>w!==b.dataset.del));wrongView()})}
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-m]').forEach(x=>x.classList.remove('on'));b.classList.add('on');mode=b.dataset.m;render()});
+document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-u]').forEach(x=>x.classList.remove('on'));b.classList.add('on');unit=b.dataset.u;idx=0;flip=false;render()});
+render();
+</script></body></html>
