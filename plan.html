@@ -274,7 +274,10 @@ function buildResources(resources){const blob=JSON.stringify(snapshot()),chunks=
 async function pushNow(){if(pushing){pushQueued=true;return}pushing=true;st('☁️ 同步中…先不要關閉');
  try{const fresh=await pullCloud();mergeState(fresh.cloud);norm();
   const payload={action:'syncAll',data:buildResources(fresh.resources),history:fresh.history};
-  const r=await fetch(SYNC_URL,{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
+  const body=JSON.stringify(payload);
+  /* keepalive 的 body 上限 64KiB：既有同步資料＋計劃整包已超過，硬用會讓 fetch 直接失敗。
+     小 payload 才用 keepalive（關頁也能送完），大 payload 改一般 fetch。 */
+  const r=await fetch(SYNC_URL,{method:'POST',keepalive:new Blob([body]).size<=60000,headers:{'Content-Type':'text/plain;charset=utf-8'},body});
   const j=await r.json();if(!j||j.status!=='success')throw new Error('syncAll fail');
   saveLocal();st('☁️ 已同步 '+now())}
  catch(e){st('⚠️ 同步失敗（已存本機，會自動重試）');clearTimeout(pushTmr);pushTmr=setTimeout(pushNow,15000)}
