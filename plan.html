@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Annie 每日讀書計劃</title>
+<style>
+:root{--bg:#faf7f2;--card:#fff;--tx:#2b2b2b;--mu:#777;--bd:#e6e0d6;--ac:#e07a5f}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1c1e;--card:#2a2a2d;--tx:#eee;--mu:#9a9a9a;--bd:#3d3d40}}
+*{box-sizing:border-box}body{margin:0 auto;background:var(--bg);color:var(--tx);font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;padding:12px;max-width:1200px}
+h1{font-size:1.3rem;margin:4px 0}header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+button,select,input{font:inherit;color:inherit}
+button{border:1px solid var(--bd);background:var(--card);border-radius:8px;padding:6px 12px;cursor:pointer}
+.ex{background:var(--card);border:1px solid var(--bd);border-left:5px solid var(--ac);border-radius:10px;padding:8px 12px;margin:8px 0;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline}
+.ex .big{font-size:1.1rem}.ex b{font-size:1.6rem;color:var(--ac)}
+.nav{display:flex;gap:6px;align-items:center;margin:8px 0;flex-wrap:wrap}
+.bar{height:8px;background:var(--bd);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}
+.week{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin:10px 0}
+.day{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px}
+.day.today{border:2px solid var(--ac)}
+.day h2{font-size:1rem;margin:0 0 2px;display:flex;justify-content:space-between}
+.sm{font-size:.78rem;color:var(--mu)}
+.t{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--bd)}
+.t input[type=checkbox]{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--ac)}
+.t.done .nm{text-decoration:line-through;opacity:.5}
+.tag{display:inline-block;color:#fff;border-radius:5px;padding:0 6px;font-size:.75rem;margin-right:4px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.t a{font-size:.8rem}
+.ed{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:100%}.ed input,.ed select{width:100%;padding:4px;border:1px solid var(--bd);border-radius:6px;background:var(--bg)}
+.ed .w{grid-column:1/-1}.ed .del{grid-column:1/-1;justify-self:end;font-size:.7rem;padding:2px 8px;color:var(--mu);border-radius:6px;margin-top:2px}
+.adm{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-top:10px}
+.row{display:flex;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap}.row input{padding:4px;border:1px solid var(--bd);border-radius:6px;background:var(--bg)}
+#pp{display:none}.ex{align-items:stretch;gap:8px 16px}.xl{flex:1 1 200px}.xr{flex:3 1 300px;display:flex;gap:8px}
+.xd{flex:1;min-width:0;background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:6px 8px;font-size:.9rem}.xd.on{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
+.xr2{font-size:.82rem;color:var(--mu);margin-top:2px;word-break:break-all}
+.msg{flex-basis:100%;font-size:.95rem}
+@media print{
+ :root{--bg:#fff;--tx:#000;--mu:#555;--bd:#ccc}
+ @page{size:A4 portrait;margin:10mm}
+ body>*:not(#pp){display:none!important}
+ body{padding:0;max-width:none;background:#fff;color:#222;font-size:9pt}
+ #pp{display:block;max-height:275mm;overflow:hidden;break-after:avoid}
+ .pcard{break-inside:avoid}
+ .ph{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:.5mm solid #7aa588;padding-bottom:2mm;margin-bottom:3mm}
+ .ph h1{font-size:16pt;margin:0}.pw{font-size:9pt;color:#555}
+ .pe{text-align:right;font-size:9pt;color:#4a3f7a}.pe b{font-size:10pt}.pk{font-size:8pt;color:#777;margin-top:1mm}
+ .pg{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm}
+ .pcard{height:105mm;border:.4mm solid #ccc;border-radius:3mm;padding:2mm;overflow:hidden}
+ .pnote{border-style:dashed}
+ .nl{height:86mm;background:repeating-linear-gradient(to bottom,transparent 0,transparent 7.7mm,#ddd 7.7mm,#ddd 8mm);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .pch{display:flex;justify-content:space-between;font-size:9pt;border-bottom:.2mm dashed #ccc;padding-bottom:1mm;margin-bottom:1.5mm}
+ .pt{display:flex;gap:1.5mm;background:#f7f5f0;border-radius:1.5mm;padding:1.2mm;margin-bottom:1.5mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .pt.dn .pn{text-decoration:line-through;color:#999}
+ .cb{flex:none;width:3.6mm;height:3.6mm;border:.4mm solid #666;border-radius:.8mm;font-size:7pt;line-height:3.4mm;text-align:center}
+ .pt.dn .cb{background:#8fb89a;border-color:#8fb89a;color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .pm{font-size:7pt;color:#666}.pm .tag{font-size:7pt;padding:0 1.5mm}.pn{font-size:8.5pt;line-height:1.3}
+}
+</style></head><body>
+<div style="padding:10px 16px 0;display:flex;gap:8px;flex-wrap:wrap"><a href="https://annie-learning.netlify.app" style="display:inline-block;padding:8px 16px;border-radius:99px;background:#e8f6ec;color:#1d7a3a;font-weight:700;text-decoration:none;font-size:14px">🏠 回學習首頁</a><a href="https://jh-islands.web.app/jh-islands/" target="_blank" rel="noopener" style="display:inline-block;padding:8px 16px;border-radius:99px;background:#e3f0fb;color:#1a5fa8;font-weight:700;text-decoration:none;font-size:14px">🏝️ 全科學習島</a><a href="https://spell0227.github.io/social-comics/" target="_blank" rel="noopener" style="display:inline-block;padding:8px 16px;border-radius:99px;background:#fdeeda;color:#b45f06;font-weight:700;text-decoration:none;font-size:14px">💬 社會漫畫</a></div>
+<header><h1>📚 Annie 每日讀書計劃</h1>
+<div class="np"><span class="sm" id="ss"></span> <button id="pr">🖨 列印 / 匯出 A4</button> <button id="pm"></button></div></header>
+<div id="ex"></div>
+<div class="nav np"><button id="pv">◀ 上週</button><button id="tw">本週</button><button id="nx">下週 ▶</button></div>
+<div class="sm" id="wlab" style="margin:2px 0"></div>
+<div style="display:flex;justify-content:space-between;align-items:baseline"><b id="rg"></b><span class="sm" id="wt"></span></div>
+<div class="bar"><i id="wb"></i></div>
+<div class="week" id="wk"></div>
+<div id="pp"></div>
+<div id="adm" class="np"></div>
+<script>
+const SYNC_URL="https://script.google.com/macros/s/AKfycbz3m0pLFwnyLiIznVy8j3fSxcB-6PCHV09HPIcU0pLfF1Wlh83dawuigfERJm-XvBRg/exec",PW_HASH="03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4",SEED={"plan": [[{"id": "w0a", "s": "國文", "n": "看教學影片+讀課文筆記", "a": "19:00", "b": "20:00", "u": "", "l": "https://gordan928.github.io/learning/learning.html"}, {"id": "w0v", "s": "英文", "n": "背英文單字", "a": "20:00", "b": "20:30", "u": "", "l": ""}, {"id": "w0b", "s": "歷史", "n": "做練習+訂正錯題", "a": "21:30", "b": "22:30", "u": "第5章 清帝國時期農商業的發展", "l": "https://gordan928.github.io/practice/social-practice.html"}], [{"id": "w1a", "s": "自然", "n": "看教學影片+讀課文筆記", "a": "19:00", "b": "20:00", "u": "4-1 神經系統", "l": "https://gordan928.github.io/learning/learning.html"}, {"id": "w1v", "s": "英文", "n": "背英文單字", "a": "20:00", "b": "20:30", "u": "", "l": ""}, {"id": "w1b", "s": "國文", "n": "做練習+訂正錯題", "a": "21:30", "b": "22:30", "u": "L7 兒時記趣", "l": "https://gordan928.github.io/practice/chinese-practice.html"}], [{"id": "w2a", "s": "地理", "n": "看教學影片+讀課文筆記", "a": "19:00", "b": "20:00", "u": "第5章 天氣與氣候", "l": "https://gordan928.github.io/learning/learning.html"}, {"id": "w2v", "s": "英文", "n": "背英文單字", "a": "20:00", "b": "20:30", "u": "", "l": ""}, {"id": "w2b", "s": "自然", "n": "做練習+訂正錯題", "a": "21:30", "b": "22:30", "u": "4-1 神經系統", "l": "https://gordan928.github.io/practice/science-practice.html"}], [{"id": "w3a", "s": "公民", "n": "看教學影片+讀課文筆記", "a": "19:00", "b": "20:00", "u": "第5章 學生權利與校園生活", "l": "https://gordan928.github.io/learning/learning.html"}, {"id": "w3v", "s": "英文", "n": "背英文單字", "a": "20:00", "b": "20:30", "u": "", "l": ""}, {"id": "w3b", "s": "地理", "n": "做練習+訂正錯題", "a": "21:30", "b": "22:30", "u": "第5章 天氣與氣候", "l": "https://gordan928.github.io/practice/social-practice.html"}], [{"id": "w4a", "s": "數學", "n": "看教學影片+讀課文筆記", "a": "19:00", "b": "20:00", "u": "2-4 指數律", "l": "https://gordan928.github.io/learning/learning.html"}, {"id": "w4v", "s": "英文", "n": "背英文單字", "a": "20:00", "b": "20:30", "u": "", "l": ""}, {"id": "w4b", "s": "公民", "n": "做練習+訂正錯題", "a": "21:30", "b": "22:30", "u": "第5章 學生權利與校園生活", "l": "https://gordan928.github.io/practice/social-practice.html"}], [{"id": "w5a", "s": "英文", "n": "看教學影片+讀課文筆記", "a": "19:00", "b": "20:00", "u": "L5 What's the Date?", "l": "https://gordan928.github.io/learning/learning.html"}, {"id": "w5v", "s": "英文", "n": "背英文單字", "a": "20:00", "b": "20:30", "u": "", "l": ""}, {"id": "w5b", "s": "數學", "n": "做練習+訂正錯題", "a": "21:30", "b": "22:30", "u": "2-4 指數律", "l": "https://gordan928.github.io/practice/math-practice.html"}], [{"id": "w6a", "s": "歷史", "n": "看教學影片+讀課文筆記", "a": "19:00", "b": "20:00", "u": "第5章 清帝國時期農商業的發展", "l": "https://gordan928.github.io/learning/learning.html"}, {"id": "w6v", "s": "英文", "n": "背英文單字", "a": "20:00", "b": "20:30", "u": "", "l": ""}, {"id": "w6b", "s": "英文", "n": "做練習+訂正錯題", "a": "21:30", "b": "22:30", "u": "L5 What's the Date?", "l": "https://gordan928.github.io/practice/english-practice.html"}]], "exams": [{"name": "第三次段考", "days": [{"date": "2027-01-19", "range": "自然【L4~L5】，英文【L5~L6】，社會【L5~L6】"}, {"date": "2027-01-20", "range": "國文【L7~L10+自學三】，數學【2-4~3-3】"}]}, {"name": "", "days": [{"date": "", "range": ""}]}], "start": "19:00", "done": {"2026-11-23:d0t0": {"v": 1, "ts": 0}, "2026-11-23:d0t1": {"v": 1, "ts": 0}, "2026-12-14:w0a": {"v": 1, "ts": 0}, "2026-12-14:w0b": {"v": 1, "ts": 0}, "2026-12-14:w0v": {"v": 1, "ts": 0}, "2026-12-14:w1a": {"v": 1, "ts": 0}, "2026-12-14:w1b": {"v": 1, "ts": 0}, "2026-12-14:w1m": {"v": 1, "ts": 0}, "2026-12-14:w1v": {"v": 1, "ts": 0}, "2026-12-14:w2a": {"v": 1, "ts": 0}, "2026-12-14:w2b": {"v": 1, "ts": 0}, "2026-12-14:w2v": {"v": 1, "ts": 0}, "2026-12-14:w3a": {"v": 1, "ts": 0}, "2026-12-14:w3b": {"v": 1, "ts": 0}, "2026-12-14:w3c": {"v": 1, "ts": 0}, "2026-12-14:w3v": {"v": 1, "ts": 0}, "2026-12-14:w4a": {"v": 1, "ts": 0}, "2026-12-14:w4b": {"v": 1, "ts": 0}, "2026-12-14:w4v": {"v": 1, "ts": 0}, "2026-12-14:w5a": {"v": 1, "ts": 0}, "2026-12-14:w5b": {"v": 1, "ts": 0}, "2026-12-14:w5v": {"v": 1, "ts": 0}, "2026-12-14:w6a": {"v": 1, "ts": 0}, "2026-12-14:w6b": {"v": 1, "ts": 0}, "2026-12-14:w6v": {"v": 1, "ts": 0}}};
+const SJ={國文:'#e07a5f',英文:'#3d85c6',數學:'#6a994e',自然:'#8e7dbe',社會:'#c99700',地理:'#2a9d8f',歷史:'#b5651d',公民:'#4361ee',閱讀:'#d9638b',複習:'#6b7a8f',考試:'#c0392b'};
+const DN=['週一','週二','週三','週四','週五','週六','週日'];
+const uid=()=>'n'+Math.random().toString(36).slice(2,8);
+const RAW=[
+[['數學',"課本習題＋訂正",50],['英文',"單字＋課文朗讀",40],['國文',"課文／生字詞",40],['自然',"課本重點＋習作",40],['閱讀',"課外閱讀",30]],
+[['英文',"文法＋習作",50],['數學',"練習卷",40],['社會',"歷史：課文＋筆記",40],['國文',"作文／閱讀測驗",40],['自然',"重點複習",30]],
+[['數學',"課本習題＋訂正",50],['國文',"課文／語文常識",40],['英文',"單字默寫＋聽力",40],['社會',"地理：課文＋圖表",40],['閱讀',"課外閱讀",30]],
+[['自然',"課本重點＋習作",50],['英文',"閱讀理解",40],['數學',"錯題訂正",40],['社會',"公民：課文＋筆記",40],['國文',"成語／國學常識",30]],
+[['數學',"練習卷",40],['英文',"單字＋文法複習",40],['國文',"作文練習",30],['自然',"實驗／觀念整理",30],['複習',"本週錯題整理",50]],
+[['數學',"週末加強題",60],['英文',"閱讀＋寫作",50],['自然',"章節總複習",40],['社會',"章節總複習",40],['複習',"錯題本",30]],
+[['國文',"閱讀＋作文",50],['英文',"聽力＋口說",40],['閱讀',"課外閱讀",40],['複習',"下週課程預習",40],['複習',"規劃下週計畫",20]]];
+const defPlan=()=>RAW.map((r,i)=>r.map(([s,n,m],j)=>({id:`d${i}t${j}`,s,n,m,u:'',l:''})));
+
+// ---- 六週預載進度（到第三次段考 1/20 為止，1/21 後不排）：依週一日期自動選週，上/下週切換顯示不同內容 ----
+// 每日節奏不變：19:00 看影片+讀課文（當日科目）→20:00 背英文單字→21:30 前一天科目練習+訂正
+// 輪替：週一國文、週二自然、週三地理、週四公民、週五數學、週六英文、週日歷史；週一練習接前一週週日歷史
+const ROT=['國文','自然','地理','公民','數學','英文','歷史'];
+const LEARN='https://gordan928.github.io/learning/learning.html',PRAC_BASE='https://gordan928.github.io/practice/',OLD_PRAC_INDEX=PRAC_BASE+'practice-index.html',VOCAB='https://gordan928.github.io/practice/english-vocab.html?mode=mixed&unit=all',CROSS='https://gordan928.github.io/practice/cross-reading.html';
+// 練習+訂正直接連到該科目頁面（地理/歷史/公民同屬社會科頁面），不經練習入口頁
+const PRAC={國文:PRAC_BASE+'chinese-practice.html',數學:PRAC_BASE+'math-practice.html',社會:PRAC_BASE+'social-practice.html',地理:PRAC_BASE+'social-practice.html',歷史:PRAC_BASE+'social-practice.html',公民:PRAC_BASE+'social-practice.html',自然:PRAC_BASE+'science-practice.html',英文:PRAC_BASE+'english-practice.html'};
+function fixPracticeLinks(pl){if(!Array.isArray(pl))return;pl.forEach(ts=>{if(Array.isArray(ts))ts.forEach(t=>{if((t.n==='做練習+訂正錯題'||t.n==='考古題模擬+訂正錯題')&&t.a==='21:30'&&(!t.l||t.l===OLD_PRAC_INDEX)&&PRAC[t.s])t.l=PRAC[t.s]})})}
+const WEEK_UNITS=[
+ {start:'2026-12-14',label:'第1週・新進度',u:{國文:'L7 兒時記趣',自然:'4-1 神經系統',地理:'第5章 天氣與氣候',公民:'第5章 學生權利與校園生活',數學:'2-4 指數律',英文:"L5 What's the Date?",歷史:'第5章 清帝國時期農商業的發展'}},
+ {start:'2026-12-21',label:'第2週・新進度＋複習',u:{國文:'L8 朋友相交',自然:'4-2 內分泌系統＋4-3 植物的感應',地理:'第5章 天氣與氣候（複習）',公民:'第5章 學生權利與校園生活（複習）',數學:'3-1',英文:"L5 What's the Date?（複習）",歷史:'第5章 清帝國時期農商業的發展（複習）'}},
+ {start:'2026-12-28',label:'第3週・新進度',u:{國文:'L9 音樂家與職籃巨星',自然:'5-1 呼吸與氣體的恆定＋5-2 血糖的恆定',地理:'第6章 水文',公民:'第6章 部落與公民參與',數學:'3-2',英文:'Unit 6',歷史:'第6章 清帝國時期社會文化的變遷'}},
+ {start:'2027-01-04',label:'第4週・新進度＋複習',u:{國文:'L10 玫瑰淚＋自學三',自然:'5-3 排泄與水分的恆定＋5-4 體溫的恆定',地理:'第6章 水文（複習）',公民:'第6章 部落與公民參與（複習）',數學:'3-3',英文:'Unit 6（複習）',歷史:'第6章 清帝國時期社會文化的變遷（複習）'}},
+ {start:'2027-01-11',label:'第5週・全範圍複習＋考古題模擬',full:true,u:{國文:'L7–L10＋自學三',自然:'第4–5章',地理:'第5–6章',公民:'第5–6章',數學:'2-4～3-3',英文:'Unit 5–6',歷史:'第5–6章'}},
+ {start:'2027-01-18',label:'第6週・段考週（1/19–20 考試）',examWeek:true,u:{國文:'1/20 考試 L7–L10＋自學三',自然:'1/19 考試 第4–5章',地理:'1/19 考試 第5–6章',公民:'1/19 考試 第5–6章',數學:'1/20 考試 2-4～3-3',英文:'1/19 考試 Unit 5–6',歷史:'1/19 考試 第5–6章'}}
+];
+function genWeek(wi){const W=WEEK_UNITS[wi],prev=WEEK_UNITS[wi-1];
+ if(W.examWeek){const idp=i=>`w${wi}_${i}`;
+  const vocab=i=>({id:idp(i)+'v',s:'英文',n:'背英文單字',a:'20:00',b:'20:30',u:'混合測驗 50題・20分鐘',l:VOCAB});
+  return [
+   // 週一 1/18：明天考自然、英文、社會，最後複習＋早點休息
+   [{id:idp(0)+'a',s:'自然',n:'段考前最後複習：自然第4–5章錯題',a:'19:00',b:'19:40',u:'第4–5章',l:PRAC['自然']},
+    {id:idp(0)+'c',s:'社會',n:'段考前最後複習：社會第5–6章錯題',a:'19:40',b:'20:20',u:'地理／歷史／公民第5–6章',l:PRAC['社會']},
+    {id:idp(0)+'d',s:'英文',n:'段考前最後複習：英文 Unit 5–6 單字文法',a:'20:20',b:'21:00',u:'Unit 5–6',l:PRAC['英文']},
+    {id:idp(0)+'e',s:'複習',n:'整理考試用品・早點休息',a:'21:00',b:'21:30',u:'明天考自然、英文、社會',l:''}],
+   // 週二 1/19：考試日（自然、英文、社會）；晚上複習明天國文、數學
+   [{id:idp(1)+'a',s:'考試',n:'📝 第三次段考：自然、英文、社會',a:'08:00',b:'16:00',u:'自然第4–5章｜英文 Unit 5–6｜社會第5–6章',l:''},
+    {id:idp(1)+'c',s:'國文',n:'段考前最後複習：國文 L7–L10＋自學三',a:'19:00',b:'19:50',u:'L7–L10＋自學三（自學三看課本）',l:PRAC['國文']},
+    {id:idp(1)+'b',s:'數學',n:'段考前最後複習：數學 2-4～3-3 錯題',a:'20:30',b:'21:30',u:'2-4～3-3',l:PRAC['數學']}],
+   // 週三 1/20：考試日（國文、數學）；考完休息
+   [{id:idp(2)+'a',s:'考試',n:'📝 第三次段考：國文、數學',a:'08:00',b:'16:00',u:'國文 L7–L10＋自學三｜數學 2-4～3-3',l:''},
+    {id:idp(2)+'c',s:'複習',n:'考完了・休息放鬆',a:'19:00',b:'20:00',u:'今晚不排新進度',l:''},
+    vocab(2)],
+   // 週四 1/21 起不排（預排只到 1/20 段考結束）
+   [],[],[],[]
+  ]}
+ return ROT.map((sj,i)=>{const ps=ROT[(i+6)%7];
+  // 全範圍週（第5週1/11起）週一21:30歷史也要用全範圍第5–6章，不沿用上週第6章複習
+  const pu=(i===0&&prev&&!W.full)?prev.u[ps]:W.u[ps];
+  const idp=wi===0?`w${i}`:`w${wi}_${i}`; // 第1週沿用既有 id，完成勾選紀錄不失效
+  const isRev=String(W.u[sj]).includes('（複習）'),revU=String(W.u[sj]).replace('（複習）','');
+  const items=[
+   // 複習週（第2週12/21、第4週1/4的地理/公民/歷史/英文）：該章上一週已看影片讀完，不再重看影片，
+   // 19:00–19:30 複習課文筆記＋19:30–20:00 做練習訂正（直達該科頁面）；隔天21:30原練習保留，間隔再練一次
+   ...(isRev?[{id:idp+'a',s:sj,n:'複習：讀課文筆記+重點整理',a:'19:00',b:'19:30',u:revU,l:''},
+              {id:idp+'p',s:sj,n:'做練習+訂正錯題',a:'19:30',b:'20:00',u:revU,l:PRAC[sj]}]
+            // 全範圍週（第5週1/11起）各科19:00不再看影片複習，當日科目直接考古題模擬+訂正（直達該科頁面），與21:30前一科考古題模擬一致
+            :[{id:idp+'a',s:sj,n:W.full?'考古題模擬+訂正錯題':'看教學影片+讀課文筆記',a:'19:00',b:'20:00',u:W.u[sj],l:W.full?PRAC[sj]:LEARN}]),
+   {id:idp+'v',s:'英文',n:'背英文單字',a:'20:00',b:'20:30',u:'混合測驗 50題・20分鐘',l:VOCAB},
+   {id:idp+'b',s:ps,n:W.full?'考古題模擬+訂正錯題':'做練習+訂正錯題',a:'21:30',b:'22:30',u:pu,l:PRAC[ps]}];
+  // 數學原本一週只練一天（週六21:30練週五進度），週二20:30再加一次數學練習（20:30–21:00洗澡休息時段前半）；段考週週二為考試日不加。
+  // 週二當週數學還沒看影片（週五才教），所以練上週已教單元；第1週練2-4、第5週全範圍
+  if(i===1)items.push({id:idp+'m',s:'數學',n:'做練習+訂正錯題',a:'20:30',b:'21:00',u:(W.full||!prev)?W.u['數學']:prev.u['數學'],l:PRAC['數學']});
+  // 國文原本一週只練一天（週二21:30練週一進度），週四20:30再加一次國文練習（20:30–21:00洗澡休息時段前半，週四無跨單元閱讀不衝突）；段考週週四1/21不排故不加。
+  // 國文週一已看影片讀完、週二已練一次，週四練當週單元間隔複習；第5週全範圍
+  if(i===3)items.push({id:idp+'c',s:'國文',n:'做練習+訂正錯題',a:'20:30',b:'21:00',u:W.u['國文'],l:PRAC['國文']});
+  // 12/21 週一20:30補一次國文L7練習（L7上週只看影片、還沒練到；只加這一天，20:30–21:00洗澡休息時段前半，21:00–21:30仍休息，21:30歷史練習不變）
+  if(wi===1&&i===0)items.push({id:idp+'c',s:'國文',n:'做練習+訂正錯題',a:'20:30',b:'21:00',u:'L7 兒時記趣',l:PRAC['國文']});
+  // 跨單元閱讀：2026-12-23 起，週三英文閱讀、週五英文克漏字、週六國文白話文，逐週下一回；段考前第5週（2027-01-11 起）暫停，只排到第4週（1/10 那週）
+  if(wi>=1&&wi<=3&&i===2)items.push({id:idp+'r',s:'英文',n:'跨單元閱讀：英文閱讀一般 第'+(wi+10)+'回',a:'20:30',b:'21:05',u:'20題・限時35分鐘',l:CROSS+'?type=english&round='+(wi+10)});
+  if(wi>=1&&wi<=3&&i===4)items.push({id:idp+'r',s:'英文',n:'跨單元閱讀：英文克漏字一般 第'+String(wi).padStart(2,'0')+'份',a:'20:30',b:'21:00',u:'30題・限時30分鐘',l:CROSS+'?type=cloze&round='+wi});
+  if(wi>=1&&wi<=3&&i===5)items.push({id:idp+'r',s:'國文',n:'跨單元閱讀：白話文入門 第'+(wi+10)+'回',a:'20:30',b:'20:55',u:'15題・限時25分鐘',l:CROSS+'?type=chinese&round='+(wi+10)});
+  return items.sort((x,y)=>x.a.localeCompare(y.a))})}
+let WEEKS={};WEEK_UNITS.forEach((W,wi)=>WEEKS[W.start]=genWeek(wi));
+try{const saved=JSON.parse(localStorage.getItem('annie_plan_weeks_v1')||'{}');
+ Object.keys(saved).forEach(k=>{if(WEEKS[k]&&Array.isArray(saved[k]))WEEKS[k]=saved[k]})}catch(e){}
+// 本機存過的舊預載計劃，練習+訂正連結也要由入口頁改為該科目頁面（保留原 item id 與其他編輯）
+Object.values(WEEKS).forEach(fixPracticeLinks);
+// 本機存過的舊預載計劃也要補上單字測驗連結（只補背英文單字那格，不動其他編輯與勾選 id）
+Object.values(WEEKS).forEach(pl=>pl.forEach(ts=>ts.forEach(t=>{if(t.n==='背英文單字'&&t.a==='20:00'){t.u='混合測驗 50題・20分鐘';t.l=VOCAB}})));
+// 本機存過的舊預載計劃也要補上自然 4-2（只改第2–4週自然舊進度字串，不動其他編輯與勾選 id）
+const SCI_FIX={'2026-12-21':['4-3 植物的感應＋5-1 呼吸與氣體的恆定','4-2 內分泌系統＋4-3 植物的感應'],'2026-12-28':['5-2 血糖的恆定＋5-3 排泄與水分的恆定','5-1 呼吸與氣體的恆定＋5-2 血糖的恆定'],'2027-01-04':['5-4 體溫的恆定','5-3 排泄與水分的恆定＋5-4 體溫的恆定']};
+Object.entries(SCI_FIX).forEach(([k,[oldU,newU]])=>{if(WEEKS[k])WEEKS[k].forEach(ts=>ts.forEach(t=>{if(t.s==='自然'&&t.u===oldU)t.u=newU}))});
+// 第6週只排到 1/20：本機若存過含 1/21 後預排的舊版，移除那四天的預排格（保留家長自訂項目與其他勾選 id）
+if(WEEKS['2027-01-18'])WEEKS['2027-01-18'].forEach((ts,i)=>{if(i>=3)WEEKS['2027-01-18'][i]=ts.filter(t=>!(t.id===`w5_${i}a`||t.id===`w5_${i}v`))});
+// 1/19 考試日晚上不背英文單字：本機若存過舊版，移除週二背單字格（只移除預載格 w5_1v，保留家長自訂項目與其他勾選 id）
+if(WEEKS['2027-01-18']&&WEEKS['2027-01-18'][1])WEEKS['2027-01-18'][1]=WEEKS['2027-01-18'][1].filter(t=>t.id!=='w5_1v');
+// 本機存過的舊預載計劃也要補上跨單元閱讀（週三英文閱讀/週五克漏字/週六國文白話文 20:30，只補缺漏、把舊版週三國文與週六英文對換、把舊版週日克漏字移至週五，不動其他編輯與勾選 id）；段考前第5週暫停，舊版已排入的要移除
+Object.entries(WEEKS).forEach(([k,pl])=>{const wi=WEEK_UNITS.findIndex(w=>w.start===k);
+ if(wi>=4){pl.forEach((ts,i)=>{pl[i]=ts.filter(t=>!(t.id===`w${wi}_${i}r`&&String(t.n||'').startsWith('跨單元閱讀')))});return}
+ if(wi<1)return;
+ const eng={s:'英文',n:'跨單元閱讀：英文閱讀一般 第'+(wi+10)+'回',a:'20:30',b:'21:05',u:'20題・限時35分鐘',l:CROSS+'?type=english&round='+(wi+10)};
+ const chi={s:'國文',n:'跨單元閱讀：白話文入門 第'+(wi+10)+'回',a:'20:30',b:'20:55',u:'15題・限時25分鐘',l:CROSS+'?type=chinese&round='+(wi+10)};
+ const cloze={s:'英文',n:'跨單元閱讀：英文克漏字一般 第'+String(wi).padStart(2,'0')+'份',a:'20:30',b:'21:00',u:'30題・限時30分鐘',l:CROSS+'?type=cloze&round='+wi};
+ pl.forEach((ts,i)=>ts.forEach(t=>{if(t.id!==`w${wi}_${i}r`)return;
+  if(i===2&&String(t.n||'').startsWith('跨單元閱讀：白話文'))Object.assign(t,eng);
+  if(i===5&&String(t.n||'').startsWith('跨單元閱讀：英文閱讀'))Object.assign(t,chi)}));
+ const add=(i,item)=>{if(pl[i]&&!pl[i].some(t=>t.id===item.id)){pl[i].push(item);pl[i].sort((x,y)=>x.a.localeCompare(y.a))}};
+ const idp=i=>`w${wi}_${i}`;
+ add(2,{id:idp(2)+'r',...eng});
+ add(5,{id:idp(5)+'r',...chi});
+ // 舊版克漏字在週日：整格移至週五 20:30（保留原 item id，完成勾選不失效）；週五已有克漏字時只移除週日舊格，兩邊都沒有時補上週五
+ const isCloze=t=>String(t.n||'').startsWith('跨單元閱讀：英文克漏字')||String(t.l||'').includes('type=cloze');
+ let moved=null;
+ if(pl[6])pl[6]=pl[6].filter(t=>{if(isCloze(t)){if(!moved)moved=t;return false}return true});
+ if(pl[4]&&pl[4].some(isCloze)){pl[4].forEach(t=>{if(isCloze(t))Object.assign(t,cloze)})}
+ else if(moved){Object.assign(moved,cloze);add(4,moved)}
+ else add(4,{id:idp(4)+'r',...cloze});
+ if(pl[4])pl[4].sort((x,y)=>x.a.localeCompare(y.a));});
+// 本機存過的舊預載計劃也要套用複習週調整（第2、4週地理/公民/歷史/英文：19:00看影片格改複習＋加19:30練習格，保留原a格id與其他編輯；家長已改過該格名稱時不覆寫、不加格）
+Object.entries(WEEKS).forEach(([k,pl])=>{const wi=WEEK_UNITS.findIndex(w=>w.start===k);
+ if(wi!==1&&wi!==3)return;
+ pl.forEach((ts,i)=>{const sj=ROT[i],unit=String(WEEK_UNITS[wi].u[sj]||'');
+  if(!unit.includes('（複習）'))return;
+  const idp=`w${wi}_${i}`,revU=unit.replace('（複習）',''),a=ts.find(t=>t.id===idp+'a');
+  if(a&&a.n==='看教學影片+讀課文筆記'&&a.a==='19:00'){a.n='複習：讀課文筆記+重點整理';a.b='19:30';a.u=revU;a.l=''}
+  if(a&&a.n==='複習：讀課文筆記+重點整理'&&!ts.some(t=>t.id===idp+'p')){
+   ts.push({id:idp+'p',s:sj,n:'做練習+訂正錯題',a:'19:30',b:'20:00',u:revU,l:PRAC[sj]});
+   ts.sort((x,y)=>x.a.localeCompare(y.a))}})});
+// 本機存過的舊預載計劃也要套用第5週（2027-01-11起）調整：各科19:00舊「全範圍複習看影片」改考古題模擬+訂正（直達該科頁面）、
+// 週一21:30歷史範圍由上週第6章改全範圍第5–6章；保留原 item id 與勾選，家長已改過名稱/連結者不覆寫
+if(WEEKS['2027-01-11'])WEEKS['2027-01-11'].forEach((ts,i)=>{const sj=ROT[i];
+ ts.forEach(t=>{
+  if(t.id===`w4_${i}a`&&t.s===sj&&t.n==='全範圍複習：看教學影片+讀課文筆記'&&t.a==='19:00'&&(!t.l||t.l===LEARN)){t.n='考古題模擬+訂正錯題';t.l=PRAC[sj]}
+  if(t.id==='w4_0b'&&t.s==='歷史'&&t.n==='考古題模擬+訂正錯題'&&t.u==='第6章 清帝國時期社會文化的變遷（複習）')t.u='第5–6章'})});
+// 本機存過的舊預載計劃也要補上週二數學練習（第1–5週週二20:30–21:00，只補缺漏，不動其他編輯與勾選 id）；段考週週二為考試日不補
+Object.entries(WEEKS).forEach(([k,pl])=>{const wi=WEEK_UNITS.findIndex(w=>w.start===k);
+ if(wi<0||wi>4||!pl[1])return;
+ const id=(wi===0?'w1':`w${wi}_1`)+'m';
+ if(!pl[1].some(t=>t.id===id)){pl[1].push({id,s:'數學',n:'做練習+訂正錯題',a:'20:30',b:'21:00',u:(WEEK_UNITS[wi].full||wi===0)?WEEK_UNITS[wi].u['數學']:WEEK_UNITS[wi-1].u['數學'],l:PRAC['數學']});
+  pl[1].sort((x,y)=>x.a.localeCompare(y.a))}});
+// 本機存過的舊預載計劃也要補上週四國文練習（第1–5週週四20:30–21:00，只補缺漏，不動其他編輯與勾選 id）；段考週週四1/21不排不補
+Object.entries(WEEKS).forEach(([k,pl])=>{const wi=WEEK_UNITS.findIndex(w=>w.start===k);
+ if(wi<0||wi>4||!pl[3])return;
+ const id=(wi===0?'w3':`w${wi}_3`)+'c';
+ if(!pl[3].some(t=>t.id===id)){pl[3].push({id,s:'國文',n:'做練習+訂正錯題',a:'20:30',b:'21:00',u:WEEK_UNITS[wi].u['國文'],l:PRAC['國文']});
+  pl[3].sort((x,y)=>x.a.localeCompare(y.a))}});
+// 本機存過的舊預載計劃也要補上 12/21 週一20:30國文L7練習（只補這一天缺漏，不動其他編輯與勾選 id）
+if(WEEKS['2026-12-21']&&WEEKS['2026-12-21'][0]&&!WEEKS['2026-12-21'][0].some(t=>t.id==='w1_0c')){
+ WEEKS['2026-12-21'][0].push({id:'w1_0c',s:'國文',n:'做練習+訂正錯題',a:'20:30',b:'21:00',u:'L7 兒時記趣',l:PRAC['國文']});
+ WEEKS['2026-12-21'][0].sort((x,y)=>x.a.localeCompare(y.a))}
+const weekKey=()=>iso(mon(off));
+const isPreloaded=()=>!!WEEKS[weekKey()];
+const curPlan=()=>WEEKS[weekKey()]||S.plan;
+function weekLabel(){const W=WEEK_UNITS.find(w=>w.start===weekKey());
+ if(!W)return'';
+ const sum=ROT.map(sj=>sj+' '+W.u[sj]).join('｜');
+ return `📅 ${W.label}（${W.start.slice(5).replace('-','/').replace(/^0/,'').replace('/0','/')} 起）：${sum}`}
+
+let S={plan:defPlan(),exams:[],start:'16:30',done:{}},off=parseInt(new URLSearchParams(location.search).get('off'))||0,edit=false,pw=sessionStorage.getItem('pw')||'',busy=0;
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const mon=o=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7)+o*7);return d};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const addT=(st,a)=>{let[h,m]=st.split(':').map(Number);m+=h*60+a;return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const mn=(a,b)=>{const f=x=>{const[h,m]=x.split(':').map(Number);return h*60+m};return Math.max(0,f(b)-f(a))};
+function norm(){normEx();[...Object.values(WEEKS),S.plan].forEach(pl=>pl.forEach(ts=>{let acc=0;ts.forEach(t=>{if(!t.a||!t.b){const m=t.m||30;t.a=addT(S.start,acc);t.b=addT(S.start,acc+m);acc+=m+10}})}))}
+const st=t=>document.getElementById('ss').textContent=t;
+const now=()=>new Date().toLocaleTimeString('zh-TW',{hour12:false});
+/* ---- GitHub Pages 版同步：改用學習紀錄 Apps Script（與五科練習同一套 getAll/syncAll）----
+   計劃整包存 data 項目 notes，id=annie_sync_plan_annie_plan_v1（勿刪）。
+   合併：weeks/plan/exams 各自以修改時間新者勝；done 逐格以時間新者勝（取消勾選也同步）。
+   pull 失敗或雲端資料損壞絕不 push；push 前再 pull 一次，避免整包覆蓋其他科同步資料。 */
+const PLAN_BASE_ID='annie_sync_plan_annie_plan_v1',PLAN_PREFIX='ANNIE_SYNC_V1:',PLAN_CHUNK=30000,PLAN_LS='annie_plan_gh_v1';
+let secTs={weeks:0,plan:0,exams:0},dirtySec={},pushTmr=null,pushing=false,pushQueued=false;
+function doneVal(k){const d=S.done[k];return !!(d&&(typeof d==='object'?d.v:d))}
+function snapshot(){return{v:1,weeks:WEEKS,plan:S.plan,exams:S.exams,start:S.start,done:S.done,secTs}}
+function saveLocal(){try{localStorage.setItem(PLAN_LS,JSON.stringify(snapshot()))}catch(e){}}
+function loadLocal(){try{const d=JSON.parse(localStorage.getItem(PLAN_LS)||'null');if(!d)return false;
+ if(d.weeks)Object.keys(d.weeks).forEach(k=>{if(WEEKS[k]&&Array.isArray(d.weeks[k]))WEEKS[k]=d.weeks[k]});
+ if(d.plan)S.plan=d.plan;if(d.exams)S.exams=d.exams;if(d.start)S.start=d.start;if(d.done)S.done=d.done;
+ if(d.secTs)secTs=d.secTs;return true}catch(e){return false}}
+function mergeState(cloud){if(!cloud)return false;let changed=false;const cts=cloud.secTs||{};
+ if((cts.weeks||0)>secTs.weeks&&cloud.weeks){Object.keys(cloud.weeks).forEach(k=>{if(WEEKS[k]&&Array.isArray(cloud.weeks[k]))WEEKS[k]=cloud.weeks[k]});secTs.weeks=cts.weeks;changed=true}
+ if((cts.plan||0)>secTs.plan&&cloud.plan){S.plan=cloud.plan;secTs.plan=cts.plan;changed=true}
+ if((cts.exams||0)>secTs.exams&&cloud.exams){S.exams=cloud.exams;if(cloud.start)S.start=cloud.start;secTs.exams=cts.exams;changed=true}
+ Object.entries(cloud.done||{}).forEach(([k,d])=>{const cd=(d&&typeof d==='object')?d:{v:d?1:0,ts:0},ld=S.done[k];
+  if(!ld||(cd.ts||0)>(ld.ts||0)){S.done[k]=cd;changed=true}});
+ return changed}
+function parsePlanCloud(resources){const items=resources.filter(r=>r&&String(r.id||'').indexOf(PLAN_BASE_ID)===0);
+ if(!items.length)return{data:null,present:false,error:false};
+ const parts={};let total=null;
+ for(const r of items){const notes=String(r.notes||'');if(notes.indexOf(PLAN_PREFIX)!==0)continue;
+  const rest=notes.slice(PLAN_PREFIX.length),m=rest.match(/^(\d+)\/(\d+):/);if(!m)continue;
+  if(total!==null&&total!==Number(m[2]))return{data:null,present:true,error:true};
+  total=Number(m[2]);if(parts[m[1]])return{data:null,present:true,error:true};
+  parts[m[1]]=rest.slice(m[0].length)}
+ if(!total)return{data:null,present:true,error:true};
+ let buf='';for(let i=1;i<=total;i++){if(parts[i]===undefined)return{data:null,present:true,error:true};buf+=parts[i]}
+ try{const d=JSON.parse(buf);return d&&typeof d==='object'?{data:d,present:true,error:false}:{data:null,present:true,error:true}}
+ catch(e){return{data:null,present:true,error:true}}}
+async function pullCloud(){const r=await fetch(SYNC_URL+'?action=getAll&t='+Date.now());const j=await r.json();
+ if(!j||j.status!=='success'||!Array.isArray(j.data)||!Array.isArray(j.history))throw new Error('getAll format');
+ const st=parsePlanCloud(j.data);if(st.error)throw new Error('cloud plan unreadable');
+ return{resources:j.data,history:j.history,cloud:st.data,present:st.present}}
+function buildResources(resources){const blob=JSON.stringify(snapshot()),chunks=[];
+ for(let i=0;i<blob.length;i+=PLAN_CHUNK)chunks.push(blob.slice(i,i+PLAN_CHUNK));
+ const kept=resources.filter(r=>!(r&&String(r.id||'').indexOf(PLAN_BASE_ID)===0));
+ chunks.forEach((text,i)=>kept.push({id:chunks.length>1?PLAN_BASE_ID+'_p'+(i+1):PLAN_BASE_ID,
+  subject:'同步資料',title:'☁️ 同步資料｜讀書計劃'+(chunks.length>1?'（'+(i+1)+'/'+chunks.length+'）':'')+'（勿刪）',
+  type:'sync',url:'',description:'Annie 讀書計劃雲端同步資料，請勿刪除或編輯',
+  duration:0,completed:false,focusSeconds:0,notes:PLAN_PREFIX+(i+1)+'/'+chunks.length+':'+text}));
+ return kept}
+async function pushNow(){if(pushing){pushQueued=true;return}pushing=true;st('☁️ 同步中…先不要關閉');
+ try{const fresh=await pullCloud();mergeState(fresh.cloud);norm();
+  const payload={action:'syncAll',data:buildResources(fresh.resources),history:fresh.history};
+  const r=await fetch(SYNC_URL,{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
+  const j=await r.json();if(!j||j.status!=='success')throw new Error('syncAll fail');
+  saveLocal();st('☁️ 已同步 '+now())}
+ catch(e){st('⚠️ 同步失敗（已存本機，會自動重試）');clearTimeout(pushTmr);pushTmr=setTimeout(pushNow,15000)}
+ pushing=false;if(pushQueued){pushQueued=false;schedulePush(200)}}
+function schedulePush(ms){clearTimeout(pushTmr);pushTmr=setTimeout(pushNow,ms||800)}
+async function pull(){if(edit||busy||pushing)return;
+ try{const f=await pullCloud();const changed=mergeState(f.cloud);norm();saveLocal();
+  st('☁️ 已同步 '+now());if(changed)render();
+  if(!f.present)schedulePush(500)/* 雲端尚無計劃：把本機（含舊站種子）推上去建立 */}
+ catch(e){st('⚠️ 無法連線雲端（顯示本機計劃）')}}
+function markDirty(sec){dirtySec[sec]=1}
+let tmr,dirty=0;
+function sortAll(){[...Object.values(WEEKS),S.plan].forEach(pl=>pl.forEach(ts=>ts.sort((p,q)=>p.a.localeCompare(q.a))));S.exams.forEach(e=>e.days.sort((a,b)=>(a.date||'~').localeCompare(b.date||'~')))}
+function saveCfg(){busy=1;clearTimeout(tmr);tmr=setTimeout(()=>{sortAll();
+ const nowTs=Date.now();
+ if(dirtySec.weeks||dirtySec.plan)secTs[isPreloaded()?'weeks':'plan']=nowTs;
+ if(dirtySec.exams)secTs.exams=nowTs;
+ dirtySec={};saveLocal();st('💾 已存本機，同步中…');schedulePush(300);busy=0},600)}
+const MSG={
+far:["慢慢累積，每天進步一點點就很棒！","穩穩地走，段考就在前方等你！","今天的努力，都是未來的底氣 💪"],
+mid:["進入衝刺準備期了，保持節奏！","把錯題弄懂，比多寫十題更有用 ✨","你已經走了很遠，繼續加油！"],
+near:["最後一週，複習重點、早點睡！","相信自己的準備，你比想像中更強 🌟","重點整理＋錯題回顧，穩穩拿分！"],
+two:["只剩幾天了，作息正常最重要！","不求多，只求每個重點都記牢 📝"],
+one:["明天就是段考！今晚早點休息，你已經準備好了 🌙"],
+zero:["今天就是段考！深呼吸，相信自己，你可以的！🍀"]};
+function cheer(n){n=Math.max(0,n);const a=n>=21?MSG.far:n>=8?MSG.mid:n>=4?MSG.near:n>=2?MSG.two:n==1?MSG.one:MSG.zero;return a[n%a.length]}
+const NUM=['一','二','三','四','五'],WD=['日','一','二','三','四','五','六'];
+function normEx(){const out=[],m={};(S.exams||[]).forEach(e=>{if(e.days){out.push(e);return}
+ const k=e.name||'',d={date:e.date||'',range:e.range||''};
+ if(k&&m[k])m[k].days.push(d);else{const x={name:k,days:[d]};out.push(x);if(k)m[k]=x}});
+ out.forEach(e=>e.days.sort((a,b)=>(a.date||'~').localeCompare(b.date||'~')));S.exams=out}
+function exList(){const n0=new Date();n0.setHours(0,0,0,0);
+ return S.exams.map(e=>{const ds=(e.days||[]).filter(d=>d.date);if(!ds.length)return null;
+  return{e,ds,n:Math.round((new Date(ds[0].date+'T00:00')-n0)/864e5),end:new Date(ds[ds.length-1].date+'T00:00')}})
+ .filter(x=>x&&x.end>=n0).sort((a,b)=>a.ds[0].date.localeCompare(b.ds[0].date))}
+const nextExam=()=>exList()[0]||null;
+const dlab=d=>{const t=new Date(d.date+'T00:00');return`${t.getMonth()+1}/${t.getDate()}（${WD[t.getDay()]}）`};
+function examHtml(){const L=exList();
+ if(!L.length)return`<div class="ex sm">📝 尚未設定段考日期${edit?'':'（家長模式可新增）'}</div>`;
+ const x=L[0],td=iso(new Date()),n=x.n;
+ const hd=n>0?`倒數 <b>${n}</b> 天`:n==0?'<b>就是今天！加油！</b>':'<b>段考進行中，加油！</b>';
+ const days=x.ds.map((d,i)=>`<div class="xd${d.date===td?' on':''}"><b>第${NUM[i]||i+1}天</b> ${dlab(d)}<div class="xr2">${d.range?esc(d.range):'—'}</div></div>`).join('');
+ return`<div class="ex"><div class="xl"><div>📝 ${esc(x.e.name||'段考')}</div><div class="big">${hd}</div><div class="msg">💬 ${cheer(n)}</div></div><div class="xr">${days}</div>${L.slice(1).map(y=>`<span class="sm" style="flex-basis:100%">${esc(y.e.name||'段考')} ${y.ds[0].date} 起・還有 ${y.n} 天</span>`).join('')}</div>`}
+function render(){
+ const m0=mon(off),wk=iso(m0),m6=new Date(m0);m6.setDate(m6.getDate()+6);
+ document.getElementById('wlab').textContent=weekLabel();
+ document.getElementById('rg').textContent=`${m0.getMonth()+1}/${m0.getDate()} – ${m6.getMonth()+1}/${m6.getDate()}`;
+ document.getElementById('pm').textContent=edit?'🔓 結束家長模式':'🔒 家長模式';
+ document.getElementById('ex').innerHTML=examHtml();
+ const td=iso(new Date());let tot=0,dn=0,h='',pr='';
+ curPlan().forEach((ts,i)=>{const d=new Date(m0);d.setDate(d.getDate()+i);let acc=0,mins=0,dd=0,pcs=[];
+  const rows=ts.map(t=>{const ck=doneVal(wk+':'+t.id);tot++;mins+=mn(t.a,t.b);if(ck){dn++;dd++}
+   const s0=t.a,e0=t.b;
+   pcs.push(`<div class="pt${ck?' dn':''}"><span class="cb">${ck?'✔':''}</span><div><div class="pm"><span class="tag" style="background:${SJ[t.s]||'#888'}">${esc(t.s)}</span> ${s0}–${e0}</div><div class="pn">${esc(t.n)}${t.u?'（'+esc(t.u)+'）':''}</div></div></div>`);
+   if(edit)return`<div class="t"><div class="ed"><select data-f="s" data-d="${i}" data-id="${t.id}">${Object.keys(SJ).map(s=>`<option${s==t.s?' selected':''}>${s}</option>`).join('')}</select><div style="display:flex;gap:2px"><input type="time" value="${t.a}" data-f="a" data-d="${i}" data-id="${t.id}"><input type="time" value="${t.b}" data-f="b" data-d="${i}" data-id="${t.id}"></div><input class="w" placeholder="內容" value="${esc(t.n)}" data-f="n" data-d="${i}" data-id="${t.id}"><input placeholder="單元" value="${esc(t.u)}" data-f="u" data-d="${i}" data-id="${t.id}"><input placeholder="連結 https://" value="${esc(t.l)}" data-f="l" data-d="${i}" data-id="${t.id}"><button class="del" data-act="del" data-d="${i}" data-id="${t.id}">✕ 刪除</button></div></div>`;
+   const lk=/^https?:\/\//.test(t.l)?` <a href="${esc(t.l)}" target="_blank" rel="noopener">🔗開啟</a>`:'';
+   return`<label class="t${ck?' done':''}"><input type="checkbox" data-act="chk" data-id="${t.id}"${ck?' checked':''}><div><div class="nm"><span class="tag" style="background:${SJ[t.s]||'#888'}">${esc(t.s)}</span>${esc(t.n)}${lk}</div><div class="sm">${s0}–${e0} · ${mn(s0,e0)} 分鐘${t.u?' · '+esc(t.u):''}</div></div></label>`}).join('');
+  h+=`<div class="day${iso(d)===td?' today':''}"><h2><span>${DN[i]} ${d.getMonth()+1}/${d.getDate()}</span><span class="sm">${dd}/${ts.length}</span></h2><div class="sm">共 ${(mins/60).toFixed(1)} 小時</div>${rows}${edit?`<button data-act="add" data-d="${i}" style="margin-top:6px">＋新增</button>`:''}</div>`;pr+=`<div class="pcard"><div class="pch"><span><b>${DN[i]}</b> ${d.getMonth()+1}/${d.getDate()}</span><span>${dd}/${ts.length}</span></div>${pcs.join('')}</div>`});
+ document.getElementById('wk').innerHTML=h;const ne=nextExam(),pct=tot?Math.round(dn/tot*100):0;
+ document.getElementById('pp').innerHTML=`<div class="ph"><div><h1>Annie的每日讀書計劃表</h1><div class="pw">週次：${wk} ～ ${iso(m6)}</div></div><div class="pe">${ne?`<b>${esc(ne.e.name||'段考')}（${ne.n>0?'倒數 '+ne.n+' 天':ne.n==0?'就是今天':'進行中'}）</b>${ne.ds.map((d,k)=>`<div>第${NUM[k]||k+1}天 ${dlab(d)}${d.range?'：'+esc(d.range):''}</div>`).join('')}<div class="pk">💬 ${cheer(ne.n)}</div>`:''}</div></div><div class="pg">${pr}<div class="pcard pnote"><div class="pch"><b>📝 本週備忘與錯題筆記</b></div><div class="nl"></div></div></div>`;
+ document.getElementById('wb').style.width=(tot?dn/tot*100:0)+'%';
+ document.getElementById('wt').textContent=`本週完成 ${dn}/${tot}（${tot?Math.round(dn/tot*100):0}%）`;
+ document.getElementById('adm').innerHTML=edit?`<div class="adm"><b>家長設定</b><div><b class="sm">段考日期</b></div>${S.exams.map((e,i)=>`<div style="border:1px solid var(--bd);border-radius:8px;padding:6px 8px;margin:6px 0"><div class="row"><input placeholder="名稱（如 第二次段考）" value="${esc(e.name||'')}" data-ef="name" data-ei="${i}"><button data-act="xdel" data-ei="${i}">刪除整個段考</button></div>${e.days.map((d,j)=>`<div class="row"><b class="sm">第${NUM[j]||j+1}天</b><input type="date" value="${d.date||''}" data-ef="date" data-ei="${i}" data-di="${j}"><input placeholder="範圍（如 國文 L4-L6、數學 2-1~2-4）" value="${esc(d.range||'')}" data-ef="range" data-ei="${i}" data-di="${j}" style="flex:1;min-width:180px"><button data-act="ddel" data-ei="${i}" data-di="${j}">✕</button></div>`).join('')}<button data-act="dadd" data-ei="${i}">＋新增考試日</button></div>`).join('')}<div class="row"><button data-act="xadd">＋新增段考</button><button data-act="reset">還原預設計畫</button></div></div>`:'';
+}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(!a)return;const id=a.dataset.id,d=+a.dataset.d,act=a.dataset.act;
+ if(act==='add'){markDirty('weeks');markDirty('plan');{const L=curPlan()[d].reduce((m,t)=>t.b>m?t.b:m,''),a=L?addT(L,10):S.start;curPlan()[d].push({id:uid(),s:'數學',n:'新項目',a,b:addT(a,30),u:'',l:''})}saveCfg();render()}
+ if(act==='del'){markDirty('weeks');markDirty('plan');if(!confirm('確定要刪除這個項目嗎？'))return;curPlan()[d]=curPlan()[d].filter(t=>t.id!==id);saveCfg();render()}
+ if(act==='xadd'){markDirty('exams');S.exams.push({name:'',days:[{date:'',range:''}]});saveCfg();render()}
+ if(act==='dadd'){markDirty('exams');S.exams[+a.dataset.ei].days.push({date:'',range:''});saveCfg();render()}
+ if(act==='ddel'){markDirty('exams');const e=S.exams[+a.dataset.ei];if(e.days.length>1){e.days.splice(+a.dataset.di,1);saveCfg();render()}}
+ if(act==='xdel'){markDirty('exams');S.exams.splice(+a.dataset.ei,1);saveCfg();render()}
+ if(act==='reset'){markDirty('weeks');markDirty('plan')}if(act==='reset'&&confirm('確定還原預設計畫？')){const wi=WEEK_UNITS.findIndex(w=>w.start===weekKey());if(wi>=0)WEEKS[weekKey()]=genWeek(wi);else S.plan=defPlan();norm();saveCfg();render()}});
+document.addEventListener('change',async e=>{const x=e.target;
+ if(x.dataset.act==='chk'){const k=iso(mon(off))+':'+x.dataset.id;
+  S.done[k]={v:x.checked?1:0,ts:Date.now()};saveLocal();render();schedulePush(500);return}
+ if(x.dataset.f){markDirty('weeks');markDirty('plan');const t=curPlan()[+x.dataset.d].find(t=>t.id===x.dataset.id);const f=x.dataset.f;if((f==='a'||f==='b')&&!x.value){dirty=1;return}t[f]=x.value;if(f==='a'||f==='b'){dirty=1;saveCfg();return}saveCfg();render();return}
+ if(x.dataset.ef){markDirty('exams');const e=S.exams[+x.dataset.ei];if(x.dataset.di!==undefined){e.days[+x.dataset.di][x.dataset.ef]=x.value;if(x.dataset.ef==='date'){dirty=1;saveCfg();return}}else e[x.dataset.ef]=x.value;saveCfg();render();return}
+});
+document.addEventListener('focusout',()=>{setTimeout(()=>{const a=document.activeElement;if(!dirty||(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)))return;dirty=0;sortAll();render()},400)});
+document.getElementById('pv').onclick=()=>{off--;render()};
+document.getElementById('nx').onclick=()=>{off++;render()};
+document.getElementById('tw').onclick=()=>{off=0;render()};
+document.getElementById('pr').onclick=()=>window.print();
+document.getElementById('pm').onclick=async()=>{
+ if(edit){edit=false;render();pull();return}
+ const p=pw||prompt('請輸入家長密碼');if(p===null)return;
+ const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(p));
+ const hex=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+ if(hex===PW_HASH){pw=p;sessionStorage.setItem('pw',p);edit=true;render()}
+ else{pw='';sessionStorage.removeItem('pw');alert('密碼錯誤')}};
+if(!loadLocal()){S.plan=SEED.plan||S.plan;S.exams=SEED.exams||[];S.start=SEED.start||S.start;S.done=SEED.done||{}}
+norm();render();pull();setInterval(pull,60000);setInterval(()=>{if(!edit)document.getElementById('ex').innerHTML=examHtml()},60000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});
+</script></body></html>
