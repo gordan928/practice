@@ -277,7 +277,7 @@ async function pushNow(){if(pushing){pushQueued=true;return}pushing=true;st('☁
   const body=JSON.stringify(payload);
   /* keepalive 的 body 上限 64KiB：既有同步資料＋計劃整包已超過，硬用會讓 fetch 直接失敗。
      小 payload 才用 keepalive（關頁也能送完），大 payload 改一般 fetch。 */
-  const r=await fetch(SYNC_URL,{method:'POST',keepalive:new Blob([body]).size<=8000,headers:{'Content-Type':'text/plain;charset=utf-8'},body});
+  const r=await fetch(SYNC_URL,{method:'POST',keepalive:new Blob([body]).size<=5000,headers:{'Content-Type':'text/plain;charset=utf-8'},body});
   const j=await r.json();if(!j||j.status!=='success')throw new Error('syncAll fail');
   saveLocal();st('☁️ 已同步 '+now())}
  catch(e){st('⚠️ 同步失敗（已存本機，會自動重試）');clearTimeout(pushTmr);pushTmr=setTimeout(pushNow,15000)}
@@ -369,6 +369,6 @@ document.getElementById('pm').onclick=async()=>{
  if(hex===PW_HASH){pw=p;sessionStorage.setItem('pw',p);edit=true;render()}
  else{pw='';sessionStorage.removeItem('pw');alert('密碼錯誤')}};
 if(!loadLocal()){S.plan=SEED.plan||S.plan;S.exams=SEED.exams||[];S.start=SEED.start||S.start;S.done=SEED.done||{}}
-norm();render();pull();setInterval(pull,8000);setInterval(()=>{if(!edit)document.getElementById('ex').innerHTML=examHtml()},8000);
+norm();render();pull();setInterval(pull,5000);setInterval(()=>{if(!edit)document.getElementById('ex').innerHTML=examHtml()},5000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});
 </script></body></html>
