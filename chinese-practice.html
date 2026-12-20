@@ -442,8 +442,8 @@ function finishRun(){stopTimer();const run=S.session;if(!run)return;
   weakCats:analyze(rec).weakCats.map(c=>c.label+" "+c.acc+"%").join("、")};
  S.history.unshift(rec);S.history=S.history.slice(0,50);
  S.session=null;save();showResult(rec);
- upload(rec);
- if(window.__annieSync)window.__annieSync.syncNow();}
+ if(window.__annieSync)window.__annieSync.syncNow(true); /* 交卷優先雲端同步 */
+ upload(rec);}
 
 let uploadRetries={};
 function markHistory(rec){ /* 同步合併會換掉 history 物件，旗標要寫回現行紀錄 */
@@ -501,6 +501,7 @@ function showResult(rec){VIEW="result";lastRec=rec;const pend=pendingConcepts();
    <div class="stat"><b>${rec.confWrong}</b>很確定卻答錯</div></div>
   <p class="muted">新題和看過的題分數接近，才表示真的學會；差距大就是還在背答案。</p>
   <p id="uploadStatus"></p>
+  <p id="syncStatusBanner" style="font-weight:700">⏳ 成績同步到雲端中，先不要關閉這一頁，等顯示「☁️ 已同步」再離開。</p>
   ${pend.length?`<p>待複習概念（${pend.length}）：${esc(pend.slice(0,8).map(c=>c.label).join("、"))}${pend.length>8?"…":""}</p>`:"<p>目前沒有待複習概念。</p>"}
   <div class="row" style="justify-content:center">
    <button onclick="startReview()">做概念複習</button>
@@ -936,10 +937,20 @@ var BASE_ID="annie_sync_"+KIND+"_"+STORAGE_KEY;
 var PREFIX="ANNIE_SYNC_V1:";
 var CHUNK=30000, MAXCHARS=240000;
 var badge=null,lastHash=null,syncing=false,queued=false,debounce=null,pullDone=false,lastCloud=null,failCount=0,retryTimer=null;
+var PENDING_KEY=STORAGE_KEY+"_sync_pending_v1"; /* 待同步佇列標記：未同步完成就關閉，下次開啟補推 */
+var dirtyGen=0,syncedGen=0;
+function hasPendingKey(){try{return!!localStorage.getItem(PENDING_KEY)}catch(e){return false}}
+function isPending(){return dirtyGen>syncedGen||hasPendingKey()}
+function markPending(){dirtyGen++;
+ try{localStorage.setItem(PENDING_KEY,JSON.stringify({at:Date.now()}))}catch(e){}
+ paintBanner();}
+function paintBanner(){var el=document.getElementById("syncStatusBanner");if(!el)return;
+ if(isPending()||queued){el.textContent="⏳ 成績同步到雲端中，先不要關閉這一頁，等顯示「☁️ 已同步」再離開。";el.style.color="#b45309";}
+ else if(pullDone){el.textContent="☁️ 成績已同步到雲端，可以離開了。";el.style.color="#15803d";}}
 function hash(s){var h=0;for(var i=0;i<s.length;i++){h=((h<<5)-h+s.charCodeAt(i))|0}return s.length+":"+h}
 function readLocalRaw(){try{return localStorage.getItem(STORAGE_KEY)||""}catch(e){return""}}
 function readLocal(){try{return JSON.parse(readLocalRaw())}catch(e){return null}}
-function setBadge(t){if(badge)badge.textContent=t}
+function setBadge(t){if(badge)badge.textContent=t;paintBanner()}
 function makeBadge(){
  badge=document.createElement("div");badge.id="annieSyncBadge";
  badge.style.cssText="position:fixed;left:10px;bottom:10px;z-index:9999;background:rgba(255,255,255,.92);border:1px solid #ddd;border-radius:99px;padding:4px 10px;font-size:12px;color:#666;box-shadow:0 2px 8px rgba(0,0,0,.08)";
@@ -1103,16 +1114,19 @@ function pullCloud(){
    return{data:result.data,history:result.history,cloudData:st.data,present:st.present};
   });
 }
-function syncNow(){
- if(syncing){queued=true;return Promise.resolve(false)}
- syncing=true;setBadge("☁️ 同步中…");
+function syncNow(urgent){
+ if(urgent){markPending();clearTimeout(debounce);}
+ if(syncing){queued=true;paintBanner();return Promise.resolve(false)}
+ syncing=true;setBadge(isPending()?"☁️ 同步中…先不要關閉":"☁️ 同步中…");
+ var genAtPayload=null;
  return pullCloud()
   .then(function(first){
    lastCloud=first;
    var merged=mergeData(first.cloudData,localPayloadData());
+   if(JSON.stringify(merged)!==JSON.stringify(first.cloudData||(KIND==="progress"?{seen:{},concepts:{},history:[]}:[]))&&!isPending())markPending();
    if(wouldShrink(first.cloudData,merged))throw new Error("merge would shrink; abort push");
    applyMerged(merged);
-   if(isEmptyData(merged)){pullDone=true;failCount=0;
+   if(isEmptyData(merged)){genAtPayload=dirtyGen;pullDone=true;failCount=0;
     setBadge("☁️ 已同步（尚無進度）");return null;}
    /* push 前再 pull 一次，避免整包 data 覆蓋其他科目剛更新的同步資料 */
    return pullCloud().then(function(fresh){
@@ -1120,6 +1134,7 @@ function syncNow(){
     var merged2=mergeData(fresh.cloudData,localPayloadData());
     if(wouldShrink(fresh.cloudData,merged2))throw new Error("merge would shrink; abort push");
     applyMerged(merged2);
+    genAtPayload=dirtyGen;
     if(isEmptyData(merged2))return null;
     var payload={action:"syncAll",data:buildResources(fresh.data,merged2),history:fresh.history};
     return fetch(SYNC_URL,{method:"POST",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},
@@ -1127,12 +1142,21 @@ function syncNow(){
    });
   })
   .then(function(result){
-   if(result===null)return true;
+   if(result===null){pullDone=true;failCount=0;
+    if(genAtPayload!==null)syncedGen=Math.max(syncedGen,genAtPayload);
+    if(syncedGen>=dirtyGen){try{localStorage.removeItem(PENDING_KEY)}catch(e){}}
+    setBadge(isPending()?"☁️ 待同步…":"☁️ 已同步（尚無進度）");return true;}
    if(!result||result.status!=="success")throw new Error("syncAll fail");
-   pullDone=true;failCount=0;setBadge("☁️ 已同步");return true;
+   pullDone=true;failCount=0;
+   if(genAtPayload!==null)syncedGen=Math.max(syncedGen,genAtPayload);
+   if(syncedGen>=dirtyGen){try{localStorage.removeItem(PENDING_KEY)}catch(e){}}
+   setBadge(isPending()?"☁️ 待同步…":"☁️ 已同步");return true;
   })
   .catch(function(err){
-   failCount++;setBadge("☁️ 待同步（已存本機，會自動重試）");
+   failCount++;
+   try{localStorage.setItem(PENDING_KEY,JSON.stringify({at:Date.now(),failed:true}))}catch(e){}
+   if(dirtyGen<=syncedGen)dirtyGen=syncedGen+1;
+   setBadge("☁️ 待同步（已存本機，會自動重試，先不要關閉）");
    clearTimeout(retryTimer);
    retryTimer=setTimeout(syncNow,[5000,15000,30000,60000][Math.min(failCount-1,3)]);
    return false;
@@ -1149,7 +1173,8 @@ function schedule(ms){
 setInterval(function(){
  var h=hash(readLocalRaw());
  if(lastHash===null){lastHash=h;return}
- if(h!==lastHash){lastHash=h;setBadge("☁️ 待同步…");schedule(800)}
+ if(h!==lastHash){lastHash=h;markPending();setBadge("☁️ 待同步…先不要關閉");schedule(800)}
+ paintBanner();
 },800);
 function flushOnHide(){
  var h=hash(readLocalRaw());
@@ -1157,18 +1182,23 @@ function flushOnHide(){
  /* 不用舊雲端快照 sendBeacon 整包覆蓋（會回退其他科目）；走 pull-merge-push */
  syncNow();
 }
+window.addEventListener("beforeunload",function(e){
+ if(hash(readLocalRaw())!==lastHash)markPending();
+ if(isPending()||queued||(!pullDone&&!isEmptyData(localPayloadData()))){
+  e.preventDefault();e.returnValue="成績同步中，先不要關閉";return e.returnValue;}});
 window.addEventListener("pagehide",flushOnHide);
 document.addEventListener("visibilitychange",function(){
  if(document.visibilityState==="hidden")flushOnHide();});
 function init(){
  makeBadge();
  lastHash=hash(readLocalRaw());
+ if(hasPendingKey()){dirtyGen=1;setBadge("☁️ 待同步補推中…先不要關閉");}
  syncNow();
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);
 else init();
 /* 供測試 */
-window.__annieSync={syncNow:syncNow,mergeData:mergeData,parseCloud:parseCloud,buildResources:buildResources,BASE_ID:BASE_ID};
+window.__annieSync={syncNow:syncNow,mergeData:mergeData,parseCloud:parseCloud,buildResources:buildResources,BASE_ID:BASE_ID,isPending:isPending,paintBanner:paintBanner};
 })();
 
 </script>
