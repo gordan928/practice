@@ -143,8 +143,23 @@ function genWeek(wi){const W=WEEK_UNITS[wi],prev=WEEK_UNITS[wi-1];
   if(wi>=1&&wi<=3&&i===5)items.push({id:idp+'r',s:'國文',n:'跨單元閱讀：白話文入門 第'+(wi+10)+'回',a:'20:30',b:'20:55',u:'15題・限時25分鐘',l:CROSS+'?type=chinese&round='+(wi+10)});
   return items.sort((x,y)=>x.a.localeCompare(y.a))})}
 let WEEKS={};WEEK_UNITS.forEach((W,wi)=>WEEKS[W.start]=genWeek(wi));
-try{const saved=JSON.parse(localStorage.getItem('annie_plan_weeks_v1')||'{}');
- Object.keys(saved).forEach(k=>{if(WEEKS[k]&&Array.isArray(saved[k]))WEEKS[k]=saved[k]})}catch(e){}
+// 預載週結構驗證：必須是 7 天的陣列。截斷/損壞的週（例如只剩週一）不可直接蓋掉完整預載，
+// 改以 genWeek 重建，再把來源裡的格子依 id 合回去（同 id 用來源版、保留家長編輯；自訂格保留在原星期）。
+function sanitizeWeek(wi,src){
+ if(Array.isArray(src)&&src.length===7&&src.every(d=>Array.isArray(d)))return{week:src,repaired:false};
+ const base=genWeek(wi);
+ if(Array.isArray(src))src.forEach((day,i)=>{if(!Array.isArray(day))return;day.forEach(t=>{
+  if(!t||typeof t!=='object')return;let found=false;
+  base.forEach(bd=>{const j=bd.findIndex(x=>x.id&&x.id===t.id);if(j>=0){bd[j]=t;found=true}});
+  if(!found)base[Math.min(Math.max(i,0),6)].push(t)})});
+ base.forEach(ts=>ts.sort((x,y)=>String(x.a||'').localeCompare(String(y.a||''))));
+ return{week:base,repaired:true}}
+function ingestWeeks(src){let repaired=false;if(!src||typeof src!=='object'||Array.isArray(src))return repaired;
+ WEEK_UNITS.forEach((W,wi)=>{if(!(W.start in src))return;
+  const r=sanitizeWeek(wi,src[W.start]);WEEKS[W.start]=r.week;if(r.repaired)repaired=true});
+ return repaired}
+try{const saved=JSON.parse(localStorage.getItem('annie_plan_weeks_v1')||'{}');ingestWeeks(saved)}catch(e){}
+function applyMigrations(){
 // 本機存過的舊預載計劃，練習+訂正連結也要由入口頁改為該科目頁面（保留原 item id 與其他編輯）
 Object.values(WEEKS).forEach(fixPracticeLinks);
 // 本機存過的舊預載計劃也要補上單字測驗連結（只補背英文單字那格，不動其他編輯與勾選 id）
@@ -209,7 +224,8 @@ Object.entries(WEEKS).forEach(([k,pl])=>{const wi=WEEK_UNITS.findIndex(w=>w.star
 // 本機存過的舊預載計劃也要補上 12/21 週一20:30國文L7練習（只補這一天缺漏，不動其他編輯與勾選 id）
 if(WEEKS['2026-12-21']&&WEEKS['2026-12-21'][0]&&!WEEKS['2026-12-21'][0].some(t=>t.id==='w1_0c')){
  WEEKS['2026-12-21'][0].push({id:'w1_0c',s:'國文',n:'做練習+訂正錯題',a:'20:30',b:'21:00',u:'L7 兒時記趣',l:PRAC['國文']});
- WEEKS['2026-12-21'][0].sort((x,y)=>x.a.localeCompare(y.a))}
+ WEEKS['2026-12-21'][0].sort((x,y)=>x.a.localeCompare(y.a))}}
+applyMigrations();
 const weekKey=()=>iso(mon(off));
 const isPreloaded=()=>!!WEEKS[weekKey()];
 const curPlan=()=>WEEKS[weekKey()]||S.plan;
@@ -233,16 +249,19 @@ const now=()=>new Date().toLocaleTimeString('zh-TW',{hour12:false});
    pull 失敗或雲端資料格式錯誤絕不 push；push 前再 pull 一次合併，避免覆蓋其他裝置的新修改。
    每 5 秒輪詢一次。 */
 const PLAN_LS='annie_plan_gh_v1';
-let secTs={weeks:0,plan:0,exams:0},dirtySec={},pushTmr=null,pushing=false,pushQueued=false;
+let secTs={weeks:0,plan:0,exams:0},dirtySec={},pushTmr=null,pushing=false,pushQueued=false,needPush=false;
 function doneVal(k){const d=S.done[k];return !!(d&&(typeof d==='object'?d.v:d))}
 function snapshot(){return{v:1,weeks:WEEKS,plan:S.plan,exams:S.exams,start:S.start,done:S.done,secTs}}
 function saveLocal(){try{localStorage.setItem(PLAN_LS,JSON.stringify(snapshot()))}catch(e){}}
 function loadLocal(){try{const d=JSON.parse(localStorage.getItem(PLAN_LS)||'null');if(!d)return false;
- if(d.weeks)Object.keys(d.weeks).forEach(k=>{if(WEEKS[k]&&Array.isArray(d.weeks[k]))WEEKS[k]=d.weeks[k]});
+ const repaired=d.weeks?ingestWeeks(d.weeks):false;
  if(d.plan)S.plan=d.plan;if(d.exams)S.exams=d.exams;if(d.start)S.start=d.start;if(d.done)S.done=d.done;
- if(d.secTs)secTs=d.secTs;return true}catch(e){return false}}
+ if(d.secTs)secTs=d.secTs;
+ if(repaired){secTs.weeks=Math.max(Date.now(),(secTs.weeks||0)+1);needPush=true}
+ return true}catch(e){return false}}
 function mergeState(cloud){if(!cloud)return false;let changed=false;const cts=cloud.secTs||{};
- if((cts.weeks||0)>secTs.weeks&&cloud.weeks){Object.keys(cloud.weeks).forEach(k=>{if(WEEKS[k]&&Array.isArray(cloud.weeks[k]))WEEKS[k]=cloud.weeks[k]});secTs.weeks=cts.weeks;changed=true}
+ if((cts.weeks||0)>secTs.weeks&&cloud.weeks){const repaired=ingestWeeks(cloud.weeks);secTs.weeks=cts.weeks;changed=true;
+  if(repaired){secTs.weeks=Math.max(Date.now(),cts.weeks+1);needPush=true}}
  if((cts.plan||0)>secTs.plan&&cloud.plan){S.plan=cloud.plan;secTs.plan=cts.plan;changed=true}
  if((cts.exams||0)>secTs.exams&&cloud.exams){S.exams=cloud.exams;if(cloud.start)S.start=cloud.start;secTs.exams=cts.exams;changed=true}
  Object.entries(cloud.done||{}).forEach(([k,d])=>{const cd=(d&&typeof d==='object')?d:{v:d?1:0,ts:0},ld=S.done[k];
@@ -260,20 +279,22 @@ async function pullCloud(){const r=await fetch(API_BASE+'/state?t='+Date.now(),{
  const cloud=unwrapState(await r.json());
  return{cloud,present:!!cloud}}
 async function pushNow(){if(pushing){pushQueued=true;return}pushing=true;st('☁️ 同步中…先不要關閉');
- try{const fresh=await pullCloud();mergeState(fresh.cloud);norm();
+ try{const fresh=await pullCloud();mergeState(fresh.cloud);
+  if(ingestWeeks(WEEKS))secTs.weeks=Math.max(Date.now(),(secTs.weeks||0)+1);
+  norm();
   const body=JSON.stringify({password:PLAN_PW,plan:snapshot()});
   const r=await fetch(API_BASE+'/config',{method:'POST',keepalive:new Blob([body]).size<=60000,
    headers:{'Content-Type':'application/json'},body});
   if(!r.ok)throw new Error('config '+r.status);
   const j=await r.json().catch(()=>null);if(j&&j.ok===false)throw new Error('config fail');
-  saveLocal();st('☁️ 已同步 '+now())}
+  needPush=false;saveLocal();st('☁️ 已同步 '+now())}
  catch(e){st('⚠️ 同步失敗（已存本機，會自動重試）');clearTimeout(pushTmr);pushTmr=setTimeout(pushNow,15000)}
  pushing=false;if(pushQueued){pushQueued=false;schedulePush(200)}}
 function schedulePush(ms){clearTimeout(pushTmr);pushTmr=setTimeout(pushNow,ms||800)}
 async function pull(){if(edit||busy||pushing)return;
  try{const f=await pullCloud();const changed=mergeState(f.cloud);norm();saveLocal();
   st('☁️ 已同步 '+now());if(changed)render();
-  if(!f.present)schedulePush(500)/* 雲端尚無計劃：把本機（含舊站種子）推上去建立 */}
+  if(!f.present||needPush)schedulePush(500)/* 雲端尚無計劃或本機修復了截斷週：把完整計劃推上去建立/修復雲端 */}
  catch(e){st('⚠️ 無法連線雲端（顯示本機計劃）')}}
 function markDirty(sec){dirtySec[sec]=1}
 let tmr,dirty=0;
@@ -356,6 +377,7 @@ document.getElementById('pm').onclick=async()=>{
  if(hex===PW_HASH){pw=p;sessionStorage.setItem('pw',p);edit=true;render()}
  else{pw='';sessionStorage.removeItem('pw');alert('密碼錯誤')}};
 if(!loadLocal()){S.plan=SEED.plan||S.plan;S.exams=SEED.exams||[];S.start=SEED.start||S.start;S.done=SEED.done||{}}
+applyMigrations();
 norm();render();pull();setInterval(pull,5000);setInterval(()=>{if(!edit)document.getElementById('ex').innerHTML=examHtml()},5000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});
 </script></body></html>
