@@ -103,13 +103,13 @@ function spellExplainHTML(x,v,ok){
 }
 const KIND_LABELS=[['enzh','英→中選擇'],['zhen','中→英選擇'],['spell','中→英拼字'],['phrase','片語檢測'],['context','上下文推測']];
 function mixedPlan(){const phrasePool=unit==='all'?PHRASES:PHRASES.filter(x=>x.u===unit);const contextPool=unit==='all'?CONTEXT:CONTEXT.filter(x=>x.u===unit);
-const counts={enzh:Math.min(10,pool().length),zhen:Math.min(10,pool().length),spell:Math.min(10,pool().filter(x=>/^[A-Za-z][A-Za-z'-]*$/.test(x.w)).length),phrase:Math.min(10,phrasePool.length),context:Math.min(10,contextPool.length)};
+const counts={enzh:Math.min(5,pool().length),zhen:Math.min(5,pool().length),spell:Math.min(5,pool().filter(x=>/^[A-Za-z][A-Za-z'-]*$/.test(x.w)).length),phrase:Math.min(5,phrasePool.length),context:Math.min(5,contextPool.length)};
 const total=Object.values(counts).reduce((a,b)=>a+b,0);return{counts,total,sec:Math.round(total*24/60)*60}}
 function buildMixedQueue(){const plan=mixedPlan(),used=new Set(),groups={};
 for(const kind of ['phrase','context','spell','enzh','zhen']){groups[kind]=kind==='spell'?takeItems(pool().filter(x=>/^[A-Za-z][A-Za-z'-]*$/.test(x.w)),plan.counts[kind],used).map(x=>({kind,x})):buildQueue(kind,plan.counts[kind],used);groups[kind].forEach(q=>used.add(q.x.w))}
 const out=[];while(out.length<plan.total){for(const kind of shuffle(Object.keys(groups).filter(k=>groups[k].length))){if(groups[kind].length)out.push(groups[kind].shift())}}return out}
 function mixedStart(){const plan=mixedPlan();
-const rows=KIND_LABELS.map(([k,label])=>`<p>${MODES[k].icon} ${label}：<b>${plan.counts[k]} 題</b>${plan.counts[k]<10?'（此範圍題池只有 '+plan.counts[k]+' 題，全部出）':''}</p>`).join('');
+const rows=KIND_LABELS.map(([k,label])=>`<p>${MODES[k].icon} ${label}：<b>${plan.counts[k]} 題</b>${plan.counts[k]<5?'（此範圍題池只有 '+plan.counts[k]+' 題，全部出）':''}</p>`).join('');
 view.innerHTML=`<div class="card"><div class="word" style="font-size:30px">📝 混合測驗</div><p>五種題型混合成一份，不能只挑簡單的做喔！<br>共 <b>${plan.total} 題</b>，限時 <b>${plan.sec/60} 分鐘</b>，題型會交錯出現。</p>${rows}<p>答錯和沒寫完的會進「錯字複習」，成績一次上傳。</p><button class="btn primary" id="go">開始混合測驗</button></div>`;
 $('#go').onclick=()=>{queue=buildMixedQueue();qi=0;score=0;runStart=Date.now();runWrong=[];questionQ();startTimer(plan.sec,mixedEnd)}}
 function questionQ(){if(qi>=queue.length)return mixedEnd();const q=queue[qi];if(q.kind==='spell')spellQ(q);else choiceQ(q)}
