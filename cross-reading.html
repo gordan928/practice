@@ -334,8 +334,10 @@ function syncNow(){
     applyMerged(merged2);
     if(isEmptyData(merged2))return null;
     var payload={action:"syncAll",data:buildResources(fresh.data,merged2),history:fresh.history};
-    return fetch(SYNC_URL,{method:"POST",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},
-     body:JSON.stringify(payload)}).then(function(res){return res.json()});
+    var body=JSON.stringify(payload);
+    /* keepalive body 上限 64KiB，超過會直接失敗；大 payload 改一般 fetch（同 plan.html 修法） */
+    return fetch(SYNC_URL,{method:"POST",keepalive:new Blob([body]).size<=60000,headers:{"Content-Type":"text/plain;charset=utf-8"},
+     body:body}).then(function(res){return res.json()});
    });
   })
   .then(function(result){
