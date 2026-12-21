@@ -86,10 +86,11 @@ const ROT=['國文','自然','地理','公民','數學','英文','歷史'];
 const LEARN='https://gordan928.github.io/learning/learning.html',PRAC_BASE='https://gordan928.github.io/practice/',OLD_PRAC_INDEX=PRAC_BASE+'practice-index.html',VOCAB='https://gordan928.github.io/practice/english-vocab.html?mode=mixed&unit=all',CROSS='https://gordan928.github.io/practice/cross-reading.html',PAST='https://gordan928.github.io/past-exam/past-exam.html';
 // 練習+訂正直接連到該科目頁面（地理/歷史/公民同屬社會科頁面），不經練習入口頁
 const PRAC={國文:PRAC_BASE+'chinese-practice.html',數學:PRAC_BASE+'math-practice.html',社會:PRAC_BASE+'social-practice.html',地理:PRAC_BASE+'social-practice.html',歷史:PRAC_BASE+'social-practice.html',公民:PRAC_BASE+'social-practice.html',自然:PRAC_BASE+'science-practice.html',英文:PRAC_BASE+'english-practice.html'};
-// 週日20:30加生物練習（12/27、1/3、1/10、1/17；20:30–21:00洗澡休息時段前半），範圍依已教進度累積，段考前週日改全範圍考古題模擬
+// 週日20:30加生物練習（12/27、1/3、1/10、1/17；20:30–21:00洗澡休息時段前半），範圍依已教進度累積
 const BIO_U={1:'4-1～4-3',2:'4-1～5-2',3:'第4–5章',4:'第4–5章'};
-// 1/17（第5週週日）生物改考古題模擬+訂正錯題，模擬需35分鐘，時段延至21:05（21:05–21:30仍休息）
-const bioItem=wi=>wi===4?{id:'w4_6bio',s:'生物',n:'考古題模擬+訂正錯題',a:'20:30',b:'21:05',u:BIO_U[4],l:PAST}
+// 1/17（第5週週日）生物改錯題訂正＋4-3補強（使用者批准）：鴻安模擬已排1/13且無4-3題、1/16下午已排自然考古題模擬，
+// 不再塞整卷；時段20:30–21:05不變（21:05–21:30仍休息），連自然練習頁（無深連結參數，範圍欄寫明做法）
+const bioItem=wi=>wi===4?{id:'w4_6bio',s:'生物',n:'生物錯題訂正＋4-3植物感應補強',a:'20:30',b:'21:05',u:'先訂正鴻安模擬錯題，再做4-3植物感應練習',l:PRAC['自然']}
  :({id:`w${wi}_6bio`,s:'生物',n:'做練習+訂正錯題',a:'20:30',b:'21:00',u:BIO_U[wi],l:PRAC['自然']});
 // 考前最後假日 1/16–17 下午考古題模擬（全範圍、直達該科練習頁）：週六國文/自然/地理、週日數學/公民/英文
 const WEEKEND_PM={5:[['國文','14:00','15:00','L7–L10＋自學三'],['自然','15:20','16:20','第4–5章'],['地理','16:40','17:40','第5–6章']],
@@ -276,8 +277,8 @@ if(WEEKS['2026-12-21']&&WEEKS['2026-12-21'][0]&&!WEEKS['2026-12-21'][0].some(t=>
 Object.entries(WEEKS).forEach(([k,pl])=>{const wi=WEEK_UNITS.findIndex(w=>w.start===k);
  if(wi<1||wi>4||!pl[6])return;
  const it=bioItem(wi),ex=pl[6].find(t=>t.id===it.id);
- // 1/17舊版生物格（做練習+訂正錯題／範圍含考古題模擬字樣）改為考古題模擬版；家長已改過名稱者不覆寫
- if(wi===4&&ex&&ex.n==='做練習+訂正錯題'&&ex.u==='第4–5章考古題模擬'){Object.assign(ex,it);migDirty=true}
+ // 1/17舊版生物格改為錯題訂正＋4-3補強版：舊考古題模擬預設格（標籤/時間/範圍/連結全符）與更舊的做練習版都換；家長已改過名稱者不覆寫
+ if(wi===4&&ex&&((ex.s==='生物'&&ex.n==='考古題模擬+訂正錯題'&&ex.a==='20:30'&&ex.b==='21:05'&&ex.u==='第4–5章'&&ex.l===PAST)||(ex.n==='做練習+訂正錯題'&&ex.u==='第4–5章考古題模擬'))){Object.assign(ex,it);migDirty=true}
  else if(!ex&&!pl[6].some(t=>t.s==='生物'&&t.a==='20:30')){pl[6].push(it);
   pl[6].sort((x,y)=>x.a.localeCompare(y.a));migDirty=true}});
 // 舊雲端/本機計劃補上 1/16–17 下午考古題模擬（只補缺漏、不重複，不動家長編輯與勾選 id），
