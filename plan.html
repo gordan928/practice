@@ -94,6 +94,8 @@ const bioItem=wi=>wi===4?{id:'w4_6bio',s:'生物',n:'考古題模擬+訂正錯�
 // 考前最後假日 1/16–17 下午考古題模擬（全範圍、直達該科練習頁）：週六國文/自然/地理、週日數學/公民/英文
 const WEEKEND_PM={5:[['國文','14:00','15:00','L7–L10＋自學三'],['自然','15:20','16:20','第4–5章'],['地理','16:40','17:40','第5–6章']],
  6:[['數學','14:00','15:00','2-4～3-3'],['公民','15:20','16:20','第5–6章'],['英文','16:40','17:40','Unit 5–6']]};
+// 考古題模擬一律35分鐘：結束=開始+35（開始時間不變）
+const mockEnd=a=>{const[h,m]=String(a).split(':').map(Number);const t=h*60+m+35;return String(Math.floor(t/60)%24).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
 const weekendPmItems=i=>(WEEKEND_PM[i]||[]).map(([s,a,b,u],k)=>({id:`w4_${i}pm${k+1}`,s,n:'考古題模擬+訂正錯題',a,b,u,l:PAST}));
 // 第5週社會整卷只有5份：地/歷/公8格改為社會5格（整卷各做一次）＋英文補2格＋週日歷史改錯題訂正
 const SOC_U='地理／歷史／公民第5–6章';
@@ -170,7 +172,8 @@ function genWeek(wi){const W=WEEK_UNITS[wi],prev=WEEK_UNITS[wi-1];
   if(wi>=1&&wi<=3&&i===5)items.push({id:idp+'r',s:'國文',n:'跨單元閱讀：白話文入門 第'+(wi+10)+'回',a:'20:30',b:'20:55',u:'15題・限時25分鐘',l:CROSS+'?type=chinese&round='+(wi+10)});
   if(wi>=1&&wi<=4&&i===6)items.push(bioItem(wi));
   if(wi===4&&(i===5||i===6))items.push(...weekendPmItems(i));
-  if(wi===4)items.forEach(t=>{if(W4_FIX[t.id])Object.assign(t,W4_FIX[t.id])});
+  if(wi===4)items.forEach(t=>{if(W4_FIX[t.id])Object.assign(t,W4_FIX[t.id]);
+   if(String(t.n||'').startsWith('考古題模擬'))t.b=mockEnd(t.a)});
   return items.sort((x,y)=>x.a.localeCompare(y.a))})}
 let WEEKS={};WEEK_UNITS.forEach((W,wi)=>WEEKS[W.start]=genWeek(wi));
 // 預載週結構驗證：必須是 7 天的陣列。截斷/損壞的週（例如只剩週一）不可直接蓋掉完整預載，
@@ -283,6 +286,9 @@ if(WEEKS['2027-01-11'])WEEKS['2027-01-11'].forEach(ts=>ts.forEach(t=>{const o=W4
 // 所有考古題模擬格連結改連考古題庫首頁（舊雲端/本機計劃一併修正，標 migDirty 同步）
 Object.values(WEEKS).forEach(pl=>pl.forEach(ts=>ts.forEach(t=>{
  if(String(t.n||'').startsWith('考古題模擬')&&t.l!==PAST){t.l=PAST;migDirty=true}})));
+// 第5週所有考古題模擬格結束時間改開始+35分鐘（舊雲端/本機一併修正；家長改過開始時間者以其開始算，只改結束；非模擬格不動）
+if(WEEKS['2027-01-11'])WEEKS['2027-01-11'].forEach(ts=>ts.forEach(t=>{
+ if(String(t.n||'').startsWith('考古題模擬')&&t.a&&t.b!==mockEnd(t.a)){t.b=mockEnd(t.a);migDirty=true}}));
 }
 applyMigrations();
 const weekKey=()=>iso(mon(off));
