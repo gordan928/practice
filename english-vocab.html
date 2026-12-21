@@ -47,24 +47,30 @@ document.querySelectorAll('[data-u]').forEach(b=>b.classList.toggle('on',b.datas
 $('#total').textContent=W.length;
 if(!ratioMode()){$('#badge').textContent='國中2000單字';$('#sub').innerHTML='國中基本2000單字｜共 '+W.length+' 字'}
 const wrongKey='annie_vocab_wrong_u56_v1';
-const getWrong=()=>JSON.parse(localStorage.getItem(wrongKey)||'[]');
-const setWrong=a=>{localStorage.setItem(wrongKey,JSON.stringify([...new Set(a)]));$('#wc').textContent=getWrong().length?'('+getWrong().length+')':''};
+const getWrong=()=>{try{const a=JSON.parse(localStorage.getItem(wrongKey)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
+const setWrong=a=>{localStorage.setItem(wrongKey,JSON.stringify([...new Set(a)]));$('#wc').textContent=getWrong().length?'('+getWrong().length+')':'';if(window.__vocabSync)window.__vocabSync.schedule()};
+// 錯字加入/學會移出時間（雲端同步用）：學會移出留 tombstone，舊裝置不能把字救回；之後又答錯以新加入時間為準
+const metaKey='annie_vocab_wrong_meta_v1';
+const getMeta=()=>{try{const o=JSON.parse(localStorage.getItem(metaKey)||'{}');return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch(e){return{}}};
+const setMeta=o=>{localStorage.setItem(metaKey,JSON.stringify(o));if(window.__vocabSync)window.__vocabSync.schedule()};
+function markAdded(w){const o=getMeta();o[w]={a:Date.now(),r:0};setMeta(o)}
+function markRemoved(w){const o=getMeta();o[w]={a:(o[w]&&o[w].a)||0,r:Date.now()};setMeta(o)}
 setWrong(getWrong());
 // 錯字練習通過紀錄：每字英中/中英/拼字三種模式全對才移出錯字本（片語：意思+填空兩種）
 const modesKey='annie_vocab_wrong_modes_v1';
 const getModes=()=>{try{return JSON.parse(localStorage.getItem(modesKey)||'{}')}catch(e){return{}}};
-const setModes=o=>localStorage.setItem(modesKey,JSON.stringify(o));
+const setModes=o=>{localStorage.setItem(modesKey,JSON.stringify(o));if(window.__vocabSync)window.__vocabSync.schedule()};
 const WMODE_LABEL={enzh:'英中',zhen:'中英',spell:'拼字',phraseMean:'片語意思',phraseFill:'填空選片語'};
 const modesFor=x=>x.dis?['phraseMean','phraseFill']:(/^[A-Za-z][A-Za-z'-]*$/.test(x.w)?['enzh','zhen','spell']:['enzh','zhen']);
 const passedFor=x=>(getModes()[x.w]||[]).filter(m=>modesFor(x).includes(m));
 function clearModeRecord(w){const o=getModes();if(w in o){delete o[w];setModes(o)}}
 // 混合測驗答錯/未答進錯字本：通過紀錄歸零，重新三種模式練起
-function addWrong(w){clearModeRecord(w);setWrong([...getWrong(),w])}
+function addWrong(w){clearModeRecord(w);markAdded(w);setWrong([...getWrong(),w])}
 function recordWrongResult(q,ok){const x=q.x;
  if(ok){const o=getModes(),passed=[...new Set([...(o[x.w]||[]),q.wmode])];
-  if(modesFor(x).every(m=>passed.includes(m))){delete o[x.w];setModes(o);setWrong(getWrong().filter(w=>w!==x.w));runLearned++;return 'learned'}
+  if(modesFor(x).every(m=>passed.includes(m))){delete o[x.w];setModes(o);markRemoved(x.w);setWrong(getWrong().filter(w=>w!==x.w));runLearned++;return 'learned'}
   o[x.w]=passed;setModes(o);return 'passed'}
- setWrong([...getWrong(),x.w]);runWrong.push(x.w);return 'wrong'}
+ markAdded(x.w);setWrong([...getWrong(),x.w]);runWrong.push(x.w);return 'wrong'}
 const progressHTML=x=>modesFor(x).map(m=>WMODE_LABEL[m]+(passedFor(x).includes(m)?'✓':'○')).join(' ');
 function wrongOutcomeHTML(q){if(runMode!=='wrong')return'';
  if(q.wrongOutcome==='learned')return '<p>🏆 <b>'+q.x.w+'</b> 全部模式全通過，完全學會，已移出錯字本！</p>';
@@ -203,7 +209,9 @@ const remain=getWrong().length;
 const up=uploadScore('錯字練習',score,queue.length,'完全學會移出 '+runLearned+' 個・剩餘錯字 '+remain+' 個');
 view.innerHTML=`<div class="card"><div class="word" style="font-size:34px">🏁 錯字練習完成</div><p style="font-size:22px">本輪答對 ${score} / ${queue.length} 題</p><p>🏆 完全學會、移出錯字本：<b>${runLearned} 個</b></p><p>${remain?'📌 還剩 <b>'+remain+' 個</b>錯字留在錯字本（沒全通過的模式下次再練）。':'🎉 錯字本清空了！'}</p><p>${up}</p><div class="row">${remain?'<button class="btn primary" id="again">再練一次</button>':''}<button class="btn" onclick="render()">回錯字清單</button></div></div>`;
 const ag=$('#again');if(ag)ag.onclick=wrongStart}
-function wrongView(){const list=getWrong().map(w=>PHRASES.find(x=>x.w===w)||W7.find(x=>x.w===w)||W.find(x=>x.w===w)).filter(Boolean).map(x=>({...x,ex:x.ex.replace('___',x.w)}));
+function sweepLearned(){let changed=false;getWrong().forEach(w=>{const x=PHRASES.find(y=>y.w===w)||W7.find(y=>y.w===w)||W.find(y=>y.w===w);if(x&&modesFor(x).every(m=>passedFor(x).includes(m))){clearModeRecord(w);markRemoved(w);setWrong(getWrong().filter(z=>z!==w));changed=true}});return changed}
+window.__vocabAfterSync=function(){const changed=sweepLearned();$('#wc').textContent=getWrong().length?'('+getWrong().length+')':'';if(mode==='wrong'&&runMode!=='wrong')wrongView();return changed};
+function wrongView(){sweepLearned();const list=getWrong().map(w=>PHRASES.find(x=>x.w===w)||W7.find(x=>x.w===w)||W.find(x=>x.w===w)).filter(Boolean).map(x=>({...x,ex:x.ex.replace('___',x.w)}));
 if(!list.length){view.innerHTML='<div class="card"><div class="word" style="font-size:30px">🎉 目前沒有錯字</div><p>測驗答錯的單字會自動收進來複習。</p></div>';return}
 const qCount=list.reduce((n,x)=>n+modesFor(x).filter(m=>!passedFor(x).includes(m)).length,0);
 view.innerHTML=`<div class="meta"><span>錯字 ${list.length} 個</span><span><button class="btn primary" id="startWrong">📌 開始錯字練習（${qCount} 題）</button></span></div><p class="sub">每個字英中、中英、拼字三種模式全答對才移出錯字本（片語是意思＋填空兩種）；答錯的模式下次再練，通過進度會記住。錯字不能手動移除，要重考通過才會消失。</p><div class="list">${list.map(x=>`<div class="item"><b style="font-size:20px">${x.w}</b> <span class="unit">${x.label||''}</span><br>${x.zh}<br><small>${x.ex}</small><br><span class="unit">進度：${progressHTML(x)}</span><br><button class="btn" data-say="${x.w}">🔊</button></div>`).join('')}</div>`;
@@ -212,4 +220,226 @@ document.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>speak(b.dataset
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-m]').forEach(x=>x.classList.remove('on'));b.classList.add('on');mode=b.dataset.m;render()});
 document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-u]').forEach(x=>x.classList.remove('on'));b.classList.add('on');unit=b.dataset.u;idx=0;flip=false;render()});
 render();
+</script>
+<script>
+/* Annie 英文單字錯字本雲端同步：比照五科/跨單元閱讀 learning-record 同步模組，
+   存 Apps Script data 項目 notes 欄位，id 以 annie_sync_ 開頭。
+   同步錯字本＋三模式通過進度＋學會移出時間(tombstone)。
+   開頁先 pull 合併再 push；pull 失敗/解析失敗/空或縮水絕不 push 覆蓋雲端。 */
+(function(){
+"use strict";
+var SYNC_URL="https://script.google.com/macros/s/AKfycbz3m0pLFwnyLiIznVy8j3fSxcB-6PCHV09HPIcU0pLfF1Wlh83dawuigfERJm-XvBRg/exec";
+var BASE_ID="annie_sync_vocab_wrongbook";
+var PREFIX="ANNIE_SYNC_V1:";
+var CHUNK=30000, MAXCHARS=240000;
+var WRONG_KEY="annie_vocab_wrong_u56_v1";
+var MODES_KEY="annie_vocab_wrong_modes_v1";
+var META_KEY="annie_vocab_wrong_meta_v1";
+var badge=null,lastHash=null,syncing=false,queued=false,debounce=null,pullDone=false,failCount=0,retryTimer=null;
+function hash(s){var h=0;for(var i=0;i<s.length;i++){h=((h<<5)-h+s.charCodeAt(i))|0}return s.length+":"+h}
+function readRaw(){try{return [WRONG_KEY,MODES_KEY,META_KEY].map(function(k){return localStorage.getItem(k)||""}).join("\n")}catch(e){return""}}
+function setBadge(t){if(badge)badge.textContent=t}
+function makeBadge(){
+ badge=document.createElement("div");badge.id="annieSyncBadge";
+ badge.style.cssText="position:fixed;left:10px;bottom:10px;z-index:9999;background:rgba(255,255,255,.92);border:1px solid #ddd;border-radius:99px;padding:4px 10px;font-size:12px;color:#666;box-shadow:0 2px 8px rgba(0,0,0,.08)";
+ badge.textContent="☁️ 同步準備中";document.body.appendChild(badge);
+}
+function normData(d){
+ if(!d||typeof d!=="object"||Array.isArray(d))return null;
+ var wrong=Array.isArray(d.wrong)?d.wrong.filter(function(w){return typeof w==="string"&&w}):null;
+ if(!wrong)return null;
+ var modes={},meta={};
+ if(d.modes&&typeof d.modes==="object"&&!Array.isArray(d.modes))
+  Object.keys(d.modes).forEach(function(w){if(Array.isArray(d.modes[w]))
+   modes[w]=d.modes[w].filter(function(m){return typeof m==="string"})});
+ if(d.meta&&typeof d.meta==="object"&&!Array.isArray(d.meta))
+  Object.keys(d.meta).forEach(function(w){var m=d.meta[w];
+   if(m&&typeof m==="object")meta[w]={a:Number(m.a)||0,r:Number(m.r)||0}});
+ return{wrong:[...new Set(wrong)],modes:modes,meta:meta};
+}
+function localData(){
+ var wrong,modes,meta;
+ try{wrong=JSON.parse(localStorage.getItem(WRONG_KEY)||"[]");
+     modes=JSON.parse(localStorage.getItem(MODES_KEY)||"{}");
+     meta=JSON.parse(localStorage.getItem(META_KEY)||"{}");}
+ catch(e){return null} /* 本機解析失敗：不 push，避免覆蓋雲端 */
+ return normData({wrong:wrong,modes:modes,meta:meta});
+}
+function isEmptyData(d){return!d||(!d.wrong.length&&!Object.keys(d.modes).length&&!Object.keys(d.meta).length)}
+/* 合併：錯字取聯集、通過模式取聯集（同加入時間才聯集；重新加入較新者進度歸零以該邊為準）、
+   tombstone 較新者勝（學會移出後舊裝置不能救回；之後又答錯以新加入時間為準） */
+function mergeData(cloud,local){
+ cloud=normData(cloud)||{wrong:[],modes:{},meta:{}};
+ local=normData(local)||{wrong:[],modes:{},meta:{}};
+ var words={};
+ [cloud,local].forEach(function(d){
+  d.wrong.forEach(function(w){words[w]=1});
+  Object.keys(d.modes).forEach(function(w){words[w]=1});
+  Object.keys(d.meta).forEach(function(w){words[w]=1});
+ });
+ var out={wrong:[],modes:{},meta:{}};
+ Object.keys(words).forEach(function(w){
+  var cm=cloud.meta[w]||{a:0,r:0},lm=local.meta[w]||{a:0,r:0};
+  var a=Math.max(cm.a,lm.a),r=Math.max(cm.r,lm.r);
+  if(a||r)out.meta[w]={a:a,r:r};
+  var inWrong=cloud.wrong.indexOf(w)>=0||local.wrong.indexOf(w)>=0;
+  var active=r>a?false:(a>r?true:inWrong);
+  if(!active)return; /* 已學會移出：留 tombstone，進度清除 */
+  out.wrong.push(w);
+  var passed;
+  if(cm.a===lm.a)passed=[...new Set([].concat(cloud.modes[w]||[],local.modes[w]||[]))];
+  else passed=(cm.a>lm.a?(cloud.modes[w]||[]):(local.modes[w]||[])).slice();
+  if(passed.length)out.modes[w]=passed;
+ });
+ out.wrong.sort();
+ return out;
+}
+/* 縮水檢查：雲端錯字/進度消失必須有 tombstone 或重新加入歸零的理由，否則中止 push */
+function wouldShrink(cloud,merged){
+ if(!cloud)return false;
+ cloud=normData(cloud);if(!cloud)return true;
+ for(var i=0;i<cloud.wrong.length;i++){var w=cloud.wrong[i];
+  if(merged.wrong.indexOf(w)<0){var m=merged.meta[w];
+   if(!m||!(m.r>m.a))return true;}}
+ var keys=Object.keys(cloud.modes);
+ for(var j=0;j<keys.length;j++){var w2=keys[j];
+  var before=cloud.modes[w2],after=merged.modes[w2]||[];
+  var lost=before.some(function(m){return after.indexOf(m)<0});
+  if(lost){var mm=merged.meta[w2],cm=cloud.meta[w2]||{a:0,r:0};
+   var ok=mm&&((mm.r>mm.a)||(mm.a>cm.a));
+   if(!ok)return true;}}
+ return false;
+}
+function applyMerged(merged){
+ try{
+  localStorage.setItem(WRONG_KEY,JSON.stringify(merged.wrong));
+  localStorage.setItem(MODES_KEY,JSON.stringify(merged.modes));
+  localStorage.setItem(META_KEY,JSON.stringify(merged.meta));
+ }catch(e){}
+ lastHash=hash(readRaw());
+ var swept=false;
+ if(typeof window!=="undefined"&&window.__vocabAfterSync){try{swept=!!window.__vocabAfterSync()}catch(e){}}
+ lastHash=hash(readRaw());
+ if(swept)schedule(300); /* 跨裝置進度聯集剛好全通過而移出的字，tombstone 要再推一次 */
+}
+function parseCloudState(resources){
+ var items=resources.filter(function(r){return r&&String(r.id||"").indexOf(BASE_ID)===0});
+ if(!items.length)return{data:null,present:false,error:false};
+ var parts={},totals={};
+ items.forEach(function(r){
+  var notes=String(r.notes||"");
+  if(notes.indexOf(PREFIX)!==0)return;
+  var rest=notes.slice(PREFIX.length);
+  var m=rest.match(/^(\d+)\/(\d+):/);if(!m)return;
+  var dup=!!parts[Number(m[1])];
+  parts[Number(m[1])]={total:Number(m[2]),text:rest.slice(m[0].length),dup:dup};
+  totals[Number(m[2])]=1;
+ });
+ var idx=Object.keys(parts).map(Number);
+ if(!idx.length||Object.keys(totals).length!==1)return{data:null,present:true,error:true};
+ var total=parts[idx[0]].total,buf="";
+ for(var i=1;i<=total;i++){if(!parts[i]||parts[i].dup)return{data:null,present:true,error:true};buf+=parts[i].text}
+ try{var blob=JSON.parse(buf);
+  if(!blob||blob.data===undefined||!normData(blob.data))return{data:null,present:true,error:true};
+  return{data:normData(blob.data),present:true,error:false}}catch(e){return{data:null,present:true,error:true}}
+}
+function parseCloud(resources){return parseCloudState(resources).data}
+function buildResources(cloudResources,data){
+ var blob=JSON.stringify({v:1,kind:"vocab_wrongbook",subject:"英文單字",updatedAt:new Date().toISOString(),data:data});
+ var chunks=[];
+ for(var i=0;i<blob.length;i+=CHUNK)chunks.push(blob.slice(i,i+CHUNK));
+ if(!chunks.length)chunks=[""];
+ var kept=cloudResources.filter(function(r){return !(r&&String(r.id||"").indexOf(BASE_ID)===0)});
+ chunks.forEach(function(text,i){
+  kept.push({
+   id:chunks.length>1?BASE_ID+"_p"+(i+1):BASE_ID,
+   subject:"同步資料",
+   title:"☁️ 同步資料｜英文單字錯字本"+(chunks.length>1?"（"+(i+1)+"/"+chunks.length+"）":"")+"（勿刪）",
+   type:"sync",url:"",description:"Annie 雲端同步資料，請勿刪除或編輯",
+   duration:0,completed:false,focusSeconds:0,
+   notes:PREFIX+(i+1)+"/"+chunks.length+":"+text
+  });
+ });
+ return kept;
+}
+function pullCloud(){
+ return fetch(SYNC_URL+"?action=getAll&t="+Date.now())
+  .then(function(res){return res.json()})
+  .then(function(result){
+   if(!result||result.status!=="success"||!Array.isArray(result.data)||!Array.isArray(result.history))
+    throw new Error("getAll format");
+   var st=parseCloudState(result.data);
+   if(st.error)throw new Error("cloud sync data unreadable; abort push");
+   return{data:result.data,history:result.history,cloudData:st.data,present:st.present};
+  });
+}
+function syncNow(){
+ if(syncing){queued=true;return Promise.resolve(false)}
+ var local=localData();
+ if(!local){setBadge("☁️ 待同步（本機資料讀取失敗，未覆蓋雲端）");return Promise.resolve(false)}
+ syncing=true;setBadge("☁️ 同步中…");
+ return pullCloud()
+  .then(function(first){
+   var merged=mergeData(first.cloudData,localData());
+   if(wouldShrink(first.cloudData,merged))throw new Error("merge would shrink; abort push");
+   applyMerged(merged);
+   if(isEmptyData(merged)){pullDone=true;failCount=0;
+    setBadge("☁️ 已同步（尚無錯字）");return null;}
+   /* push 前再 pull 一次，避免整包 data 覆蓋其他科目剛更新的同步資料 */
+   return pullCloud().then(function(fresh){
+    var merged2=mergeData(fresh.cloudData,localData());
+    if(wouldShrink(fresh.cloudData,merged2))throw new Error("merge would shrink; abort push");
+    applyMerged(merged2);
+    if(isEmptyData(merged2))return null;
+    var payload={action:"syncAll",data:buildResources(fresh.data,merged2),history:fresh.history};
+    var body=JSON.stringify(payload);
+    /* keepalive body 上限 64KiB，超過會直接失敗；大 payload 改一般 fetch（同五科修法） */
+    return fetch(SYNC_URL,{method:"POST",keepalive:new Blob([body]).size<=60000,headers:{"Content-Type":"text/plain;charset=utf-8"},
+     body:body}).then(function(res){return res.json()});
+   });
+  })
+  .then(function(result){
+   if(result===null)return true;
+   if(!result||result.status!=="success")throw new Error("syncAll fail");
+   pullDone=true;failCount=0;setBadge("☁️ 已同步");return true;
+  })
+  .catch(function(err){
+   failCount++;setBadge("☁️ 待同步（已存本機，會自動重試）");
+   clearTimeout(retryTimer);
+   retryTimer=setTimeout(syncNow,[5000,15000,30000,60000][Math.min(failCount-1,3)]);
+   return false;
+  })
+  .then(function(ok){syncing=false;lastHash=hash(readRaw());
+   if(queued){queued=false;schedule(200)}
+   return ok;});
+}
+function schedule(ms){
+ setBadge("☁️ 待同步…");
+ clearTimeout(debounce);
+ debounce=setTimeout(syncNow,ms||300);
+}
+/* 偵測本機變更（作答/訂正後 debounce 同步） */
+setInterval(function(){
+ var h=hash(readRaw());
+ if(lastHash===null){lastHash=h;return}
+ if(h!==lastHash){lastHash=h;schedule(300)}
+},800);
+function flushOnHide(){
+ if(hash(readRaw())===lastHash&&pullDone)return;
+ syncNow();
+}
+window.addEventListener("pagehide",flushOnHide);
+document.addEventListener("visibilitychange",function(){
+ if(document.visibilityState==="hidden")flushOnHide();});
+function init(){
+ makeBadge();
+ lastHash=hash(readRaw());
+ syncNow();
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);
+else init();
+/* 供測試 */
+window.__vocabSync={syncNow:syncNow,schedule:schedule,mergeData:mergeData,parseCloud:parseCloud,
+ buildResources:buildResources,wouldShrink:wouldShrink,localData:localData,BASE_ID:BASE_ID};
+})();
 </script></body></html>
