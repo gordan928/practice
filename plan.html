@@ -132,7 +132,7 @@ const WEEK_UNITS=[
 ];
 function genWeek(wi){const W=WEEK_UNITS[wi],prev=WEEK_UNITS[wi-1];
  if(W.examWeek){const idp=i=>`w${wi}_${i}`;
-  const vocab=i=>({id:idp(i)+'v',s:'英文',n:'背英文單字',a:'20:00',b:'20:30',u:'混合測驗 25題・10分鐘',l:VOCAB});
+  const vocab=i=>({id:idp(i)+'v',s:'英文',n:'背英文單字',a:'20:00',b:'20:30',u:'混合測驗25題＋錯字練習',l:VOCAB});
   return [
    // 週一 1/18：明天考自然、英文、社會，最後複習＋早點休息
    [{id:idp(0)+'a',s:'自然',n:'段考前最後複習：自然第4–5章錯題',a:'19:00',b:'19:40',u:'第4–5章',l:PRAC['自然']},
@@ -162,7 +162,7 @@ function genWeek(wi){const W=WEEK_UNITS[wi],prev=WEEK_UNITS[wi-1];
               {id:idp+'p',s:sj,n:'做練習+訂正錯題',a:'19:30',b:'20:00',u:revU,l:PRAC[sj]}]
             // 全範圍週（第5週1/11起）各科19:00不再看影片複習，當日科目直接考古題模擬+訂正（直達該科頁面），與21:30前一科考古題模擬一致
             :[{id:idp+'a',s:sj,n:W.full?'考古題模擬+訂正錯題':'看教學影片+讀課文筆記',a:'19:00',b:'20:00',u:W.u[sj],l:W.full?PAST:LEARN}]),
-   {id:idp+'v',s:'英文',n:'背英文單字',a:'20:00',b:'20:30',u:'混合測驗 25題・10分鐘',l:VOCAB},
+   {id:idp+'v',s:'英文',n:'背英文單字',a:'20:00',b:'20:30',u:'混合測驗25題＋錯字練習',l:VOCAB},
    // 1/17週日下午已排英文考古題模擬，21:30英文格移除，避免重複又太晚（晚上歷史/背單字/生物保留）
    ...(wi===4&&i===6?[]:[{id:idp+'b',s:ps,n:W.full?'考古題模擬+訂正錯題':'做練習+訂正錯題',a:'21:30',b:'22:30',u:pu,l:W.full?PAST:PRAC[ps]}])];
   // 數學原本一週只練一天（週六21:30練週五進度），週二20:30再加一次數學練習（20:30–21:00洗澡休息時段前半）；段考週週二為考試日不加。
@@ -208,7 +208,7 @@ function applyMigrations(){
 // 本機存過的舊預載計劃，練習+訂正連結也要由入口頁改為該科目頁面（保留原 item id 與其他編輯）
 Object.values(WEEKS).forEach(fixPracticeLinks);
 // 本機存過的舊預載計劃也要補上單字測驗連結（只補背英文單字那格，不動其他編輯與勾選 id）
-Object.values(WEEKS).forEach(pl=>pl.forEach(ts=>ts.forEach(t=>{if(t.n==='背英文單字'&&t.a==='20:00'){t.u='混合測驗 25題・10分鐘';t.l=VOCAB}})));
+Object.values(WEEKS).forEach(pl=>pl.forEach(ts=>ts.forEach(t=>{if(t.n==='背英文單字'&&t.a==='20:00'&&(t.u!=='混合測驗25題＋錯字練習'||t.l!==VOCAB)){t.u='混合測驗25題＋錯字練習';t.l=VOCAB;migDirty=true}})));
 // 本機存過的舊預載計劃也要補上自然 4-2（只改第2–4週自然舊進度字串，不動其他編輯與勾選 id）
 const SCI_FIX={'2026-12-21':['4-3 植物的感應＋5-1 呼吸與氣體的恆定','4-2 內分泌系統＋4-3 植物的感應'],'2026-12-28':['5-2 血糖的恆定＋5-3 排泄與水分的恆定','5-1 呼吸與氣體的恆定＋5-2 血糖的恆定'],'2027-01-04':['5-4 體溫的恆定','5-3 排泄與水分的恆定＋5-4 體溫的恆定']};
 Object.entries(SCI_FIX).forEach(([k,[oldU,newU]])=>{if(WEEKS[k])WEEKS[k].forEach(ts=>ts.forEach(t=>{if(t.s==='自然'&&t.u===oldU)t.u=newU}))});
