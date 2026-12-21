@@ -113,6 +113,13 @@ const W4_OLD={w4_0b:['歷史','考古題模擬+訂正錯題','第5–6章'],w4_3
  w4_6a:['歷史','考古題模擬+訂正錯題','第5–6章'],w4_2a:['地理','考古題模擬+訂正錯題','第5–6章'],
  w4_3a:['公民','考古題模擬+訂正錯題','第5–6章'],w4_4b:['公民','考古題模擬+訂正錯題','第5–6章'],
  w4_5pm3:['地理','考古題模擬+訂正錯題','第5–6章'],w4_6pm2:['公民','考古題模擬+訂正錯題','第5–6章']};
+// 鴻安文教生物期末資源排入第5週（使用者批准）：1/12週二19:00看影片前60分鐘（取代自然考古題模擬）、
+// 1/13週三20:30接看剩下約30分鐘（新格 w4_2hg，21:00–21:30仍休息）、1/13週三21:30做50題模擬35分鐘+訂正（取代自然考古題模擬）
+// 教學頁/自然練習頁無深連結參數，連該頁並在範圍欄寫明點哪個入口；名稱不以「考古題模擬」開頭，避免被考古題連結/35分鐘結束時間的遷移改掉
+const HG_FIX={
+ w4_1a:{s:'自然',n:'鴻安生物期末複習影片（前60分鐘，記下看到幾分幾秒）',a:'19:00',b:'20:00',u:'第4–5章・教學頁自然區最上方「期末考重點複習」',l:LEARN},
+ w4_2b:{s:'自然',n:'鴻安生物期末模擬試題50題（35分鐘）+訂正錯題',a:'21:30',b:'22:30',u:'第4–5章・點自然練習首頁「生物期末模擬試題（鴻安文教）」入口',l:PRAC['自然']}};
+const HG_ITEM={id:'w4_2hg',s:'自然',n:'鴻安生物期末複習影片（接著看剩下約30分鐘）',a:'20:30',b:'21:00',u:'第4–5章・從昨天記下的時間接著看，21:00–21:30休息',l:LEARN};
 function fixPracticeLinks(pl){if(!Array.isArray(pl))return;pl.forEach(ts=>{if(Array.isArray(ts))ts.forEach(t=>{if((t.n==='做練習+訂正錯題'||t.n==='考古題模擬+訂正錯題')&&t.a==='21:30'&&(!t.l||t.l===OLD_PRAC_INDEX)&&PRAC[t.s])t.l=PRAC[t.s]})})}
 const WEEK_UNITS=[
  {start:'2026-12-14',label:'第1週・新進度',u:{國文:'L7 兒時記趣',自然:'4-1 神經系統',地理:'第5章 天氣與氣候',公民:'第5章 學生權利與校園生活',數學:'2-4 指數律',英文:"L5 What's the Date?",歷史:'第5章 清帝國時期農商業的發展'}},
@@ -174,6 +181,9 @@ function genWeek(wi){const W=WEEK_UNITS[wi],prev=WEEK_UNITS[wi-1];
   if(wi===4&&(i===5||i===6))items.push(...weekendPmItems(i));
   if(wi===4)items.forEach(t=>{if(W4_FIX[t.id])Object.assign(t,W4_FIX[t.id]);
    if(String(t.n||'').startsWith('考古題模擬'))t.b=mockEnd(t.a)});
+  // 鴻安生物影片/模擬卷（見 HG_FIX）：在考古題35分鐘結束時間調整之後套用，影片格19:00–20:00、模擬格21:30–22:30不被縮短
+  if(wi===4){items.forEach(t=>{if(HG_FIX[t.id])Object.assign(t,HG_FIX[t.id])});
+   if(i===2)items.push({...HG_ITEM})}
   return items.sort((x,y)=>x.a.localeCompare(y.a))})}
 let WEEKS={};WEEK_UNITS.forEach((W,wi)=>WEEKS[W.start]=genWeek(wi));
 // 預載週結構驗證：必須是 7 天的陣列。截斷/損壞的週（例如只剩週一）不可直接蓋掉完整預載，
@@ -283,6 +293,13 @@ if(WEEKS['2027-01-11']){const pl=WEEKS['2027-01-11'];
 // 舊雲端/本機第5週套用社會5格調整（依id比對舊預設值，家長改過不覆寫；標 migDirty 同步）
 if(WEEKS['2027-01-11'])WEEKS['2027-01-11'].forEach(ts=>ts.forEach(t=>{const o=W4_OLD[t.id];
  if(o&&t.s===o[0]&&t.n===o[1]&&t.u===o[2]){Object.assign(t,W4_FIX[t.id]);migDirty=true}}));
+// 舊雲端/本機第5週套用鴻安生物影片/模擬卷排法（只改仍是舊預設的 w4_1a/w4_2b，家長改過不覆寫，保留 id 與勾選；
+// 週三20:30新格只在缺漏且該時段無其他格時補上；標 migDirty 同步回 Cloudflare）
+if(WEEKS['2027-01-11']){const pl=WEEKS['2027-01-11'];
+ pl.forEach(ts=>ts.forEach(t=>{const f=HG_FIX[t.id];
+  if(f&&t.s==='自然'&&t.n==='考古題模擬+訂正錯題'&&t.u==='第4–5章'&&t.a===f.a&&(t.l===PAST||t.l===PRAC['自然']||!t.l)){Object.assign(t,f);migDirty=true}}));
+ if(Array.isArray(pl[2])&&!pl[2].some(t=>t.id===HG_ITEM.id)&&!pl[2].some(t=>t.a==='20:30')){
+  pl[2].push({...HG_ITEM});pl[2].sort((x,y)=>String(x.a||'').localeCompare(String(y.a||'')));migDirty=true}}
 // 所有考古題模擬格連結改連考古題庫首頁（舊雲端/本機計劃一併修正，標 migDirty 同步）
 Object.values(WEEKS).forEach(pl=>pl.forEach(ts=>ts.forEach(t=>{
  if(String(t.n||'').startsWith('考古題模擬')&&t.l!==PAST){t.l=PAST;migDirty=true}})));
