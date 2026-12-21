@@ -206,11 +206,9 @@ const ag=$('#again');if(ag)ag.onclick=wrongStart}
 function wrongView(){const list=getWrong().map(w=>PHRASES.find(x=>x.w===w)||W7.find(x=>x.w===w)||W.find(x=>x.w===w)).filter(Boolean).map(x=>({...x,ex:x.ex.replace('___',x.w)}));
 if(!list.length){view.innerHTML='<div class="card"><div class="word" style="font-size:30px">🎉 目前沒有錯字</div><p>測驗答錯的單字會自動收進來複習。</p></div>';return}
 const qCount=list.reduce((n,x)=>n+modesFor(x).filter(m=>!passedFor(x).includes(m)).length,0);
-view.innerHTML=`<div class="meta"><span>錯字 ${list.length} 個</span><span><button class="btn primary" id="startWrong">📌 開始錯字練習（${qCount} 題）</button> <button class="btn" id="clear">清空</button></span></div><p class="sub">每個字英中、中英、拼字三種模式全答對才移出錯字本（片語是意思＋填空兩種）；答錯的模式下次再練，通過進度會記住。</p><div class="list">${list.map(x=>`<div class="item"><b style="font-size:20px">${x.w}</b> <span class="unit">${x.label||''}</span><br>${x.zh}<br><small>${x.ex}</small><br><span class="unit">進度：${progressHTML(x)}</span><br><button class="btn" data-say="${x.w}">🔊</button> <button class="btn" data-del="${x.w}">學會了 ✓</button></div>`).join('')}</div>`;
+view.innerHTML=`<div class="meta"><span>錯字 ${list.length} 個</span><span><button class="btn primary" id="startWrong">📌 開始錯字練習（${qCount} 題）</button></span></div><p class="sub">每個字英中、中英、拼字三種模式全答對才移出錯字本（片語是意思＋填空兩種）；答錯的模式下次再練，通過進度會記住。錯字不能手動移除，要重考通過才會消失。</p><div class="list">${list.map(x=>`<div class="item"><b style="font-size:20px">${x.w}</b> <span class="unit">${x.label||''}</span><br>${x.zh}<br><small>${x.ex}</small><br><span class="unit">進度：${progressHTML(x)}</span><br><button class="btn" data-say="${x.w}">🔊</button></div>`).join('')}</div>`;
 $('#startWrong').onclick=wrongStart;
-$('#clear').onclick=()=>{setWrong([]);setModes({});wrongView()};
-document.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>speak(b.dataset.say));
-document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{setWrong(getWrong().filter(w=>w!==b.dataset.del));clearModeRecord(b.dataset.del);wrongView()})}
+document.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>speak(b.dataset.say))}
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-m]').forEach(x=>x.classList.remove('on'));b.classList.add('on');mode=b.dataset.m;render()});
 document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-u]').forEach(x=>x.classList.remove('on'));b.classList.add('on');unit=b.dataset.u;idx=0;flip=false;render()});
 render();
