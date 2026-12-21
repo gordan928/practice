@@ -201,7 +201,9 @@ const stats=KIND_LABELS.map(([k,label])=>{const qs=queue.filter(q=>q.kind===k);r
 const srcStats=['七上','2000'].map(src=>{const qs=queue.filter(q=>q.src===src);return{src,label:src==='七上'?'七上':'2000單字',total:qs.length,correct:qs.filter(q=>q.result).length}}).filter(x=>x.total);
 const detail=stats.map(x=>x.label+' '+x.correct+'/'+x.total).join('・')+'｜來源 '+srcStats.map(x=>x.label+' '+x.correct+'/'+x.total).join('・');
 const up=uploadScore('混合測驗（五種題型）',score,queue.length,detail);
-view.innerHTML=`<div class="card"><div class="word" style="font-size:34px">🏁 混合測驗完成</div><p style="font-size:22px">答對 ${score} / ${queue.length} 題</p>${stats.map(x=>`<p>${x.label}：<b>${x.correct} / ${x.total}</b></p>`).join('')}${srcStats.map(x=>`<p>來源・${x.label}：<b>${x.correct} / ${x.total}</b></p>`).join('')}${unanswered.length?`<p>⏰ 有 ${unanswered.length} 題沒寫完，已加入「錯字複習」</p>`:'<p>錯字已加入「錯字複習」</p>'}<p>${up}</p><div class="row"><button class="btn primary" onclick="render()">再測一次</button></div></div>${recentHTML()}`}
+const wrongQ=getWrong().map(w=>PHRASES.find(x=>x.w===w)||W7.find(x=>x.w===w)||W.find(x=>x.w===w)).filter(Boolean).reduce((n,x)=>n+modesFor(x).filter(m=>!passedFor(x).includes(m)).length,0);
+view.innerHTML=`<div class="card"><div class="word" style="font-size:34px">🏁 混合測驗完成</div><p style="font-size:22px">答對 ${score} / ${queue.length} 題</p>${stats.map(x=>`<p>${x.label}：<b>${x.correct} / ${x.total}</b></p>`).join('')}${srcStats.map(x=>`<p>來源・${x.label}：<b>${x.correct} / ${x.total}</b></p>`).join('')}${unanswered.length?`<p>⏰ 有 ${unanswered.length} 題沒寫完，已加入「錯字複習」</p>`:'<p>錯字已加入「錯字複習」</p>'}<p>${up}</p><div class="row">${wrongQ?'<button class="btn primary" id="goWrong">📌 現在做錯字練習（'+wrongQ+'題）</button>':''}<button class="btn${wrongQ?'':' primary'}" onclick="render()">再測一次</button></div></div>${recentHTML()}`;
+const gw=$('#goWrong');if(gw)gw.onclick=()=>{mode='wrong';document.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x.dataset.m==='wrong'));wrongStart()}}
 
 function makeWrongQ(x,wmode){
  const base={x,wmode,src:x.src};
