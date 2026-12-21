@@ -95,6 +95,22 @@ const bioItem=wi=>wi===4?{id:'w4_6bio',s:'生物',n:'考古題模擬+訂正錯�
 const WEEKEND_PM={5:[['國文','14:00','15:00','L7–L10＋自學三'],['自然','15:20','16:20','第4–5章'],['地理','16:40','17:40','第5–6章']],
  6:[['數學','14:00','15:00','2-4～3-3'],['公民','15:20','16:20','第5–6章'],['英文','16:40','17:40','Unit 5–6']]};
 const weekendPmItems=i=>(WEEKEND_PM[i]||[]).map(([s,a,b,u],k)=>({id:`w4_${i}pm${k+1}`,s,n:'考古題模擬+訂正錯題',a,b,u,l:PAST}));
+// 第5週社會整卷只有5份：地/歷/公8格改為社會5格（整卷各做一次）＋英文補2格＋週日歷史改錯題訂正
+const SOC_U='地理／歷史／公民第5–6章';
+const W4_FIX={
+ w4_0b:{s:'英文',n:'考古題模擬+訂正錯題',u:'Unit 5–6',l:PAST},
+ w4_3b:{s:'英文',n:'考古題模擬+訂正錯題',u:'Unit 5–6',l:PAST},
+ w4_6a:{s:'歷史',n:'錯題訂正',u:'第5–6章',l:PRAC['社會']},
+ w4_2a:{s:'社會',n:'考古題模擬+訂正錯題',u:SOC_U,l:PAST},
+ w4_3a:{s:'社會',n:'考古題模擬+訂正錯題',u:SOC_U,l:PAST},
+ w4_4b:{s:'社會',n:'考古題模擬+訂正錯題',u:SOC_U,l:PAST},
+ w4_5pm3:{s:'社會',n:'考古題模擬+訂正錯題',u:SOC_U,l:PAST},
+ w4_6pm2:{s:'社會',n:'考古題模擬+訂正錯題',u:SOC_U,l:PAST}};
+// 舊版預設值（遷移比對用；家長改過科目/名稱/範圍者不覆寫）
+const W4_OLD={w4_0b:['歷史','考古題模擬+訂正錯題','第5–6章'],w4_3b:['地理','考古題模擬+訂正錯題','第5–6章'],
+ w4_6a:['歷史','考古題模擬+訂正錯題','第5–6章'],w4_2a:['地理','考古題模擬+訂正錯題','第5–6章'],
+ w4_3a:['公民','考古題模擬+訂正錯題','第5–6章'],w4_4b:['公民','考古題模擬+訂正錯題','第5–6章'],
+ w4_5pm3:['地理','考古題模擬+訂正錯題','第5–6章'],w4_6pm2:['公民','考古題模擬+訂正錯題','第5–6章']};
 function fixPracticeLinks(pl){if(!Array.isArray(pl))return;pl.forEach(ts=>{if(Array.isArray(ts))ts.forEach(t=>{if((t.n==='做練習+訂正錯題'||t.n==='考古題模擬+訂正錯題')&&t.a==='21:30'&&(!t.l||t.l===OLD_PRAC_INDEX)&&PRAC[t.s])t.l=PRAC[t.s]})})}
 const WEEK_UNITS=[
  {start:'2026-12-14',label:'第1週・新進度',u:{國文:'L7 兒時記趣',自然:'4-1 神經系統',地理:'第5章 天氣與氣候',公民:'第5章 學生權利與校園生活',數學:'2-4 指數律',英文:"L5 What's the Date?",歷史:'第5章 清帝國時期農商業的發展'}},
@@ -154,6 +170,7 @@ function genWeek(wi){const W=WEEK_UNITS[wi],prev=WEEK_UNITS[wi-1];
   if(wi>=1&&wi<=3&&i===5)items.push({id:idp+'r',s:'國文',n:'跨單元閱讀：白話文入門 第'+(wi+10)+'回',a:'20:30',b:'20:55',u:'15題・限時25分鐘',l:CROSS+'?type=chinese&round='+(wi+10)});
   if(wi>=1&&wi<=4&&i===6)items.push(bioItem(wi));
   if(wi===4&&(i===5||i===6))items.push(...weekendPmItems(i));
+  if(wi===4)items.forEach(t=>{if(W4_FIX[t.id])Object.assign(t,W4_FIX[t.id])});
   return items.sort((x,y)=>x.a.localeCompare(y.a))})}
 let WEEKS={};WEEK_UNITS.forEach((W,wi)=>WEEKS[W.start]=genWeek(wi));
 // 預載週結構驗證：必須是 7 天的陣列。截斷/損壞的週（例如只剩週一）不可直接蓋掉完整預載，
@@ -260,6 +277,9 @@ if(WEEKS['2027-01-11']){const pl=WEEKS['2027-01-11'];
  if(Array.isArray(pl[6])){const before=pl[6].length;
   pl[6]=pl[6].filter(t=>!(t.id==='w4_6b'&&t.s==='英文'&&t.n==='考古題模擬+訂正錯題'&&t.a==='21:30'&&t.b==='22:30'&&t.u==='Unit 5–6'&&(t.l===PRAC['英文']||!t.l||t.l===OLD_PRAC_INDEX)));
   if(pl[6].length!==before)migDirty=true}}
+// 舊雲端/本機第5週套用社會5格調整（依id比對舊預設值，家長改過不覆寫；標 migDirty 同步）
+if(WEEKS['2027-01-11'])WEEKS['2027-01-11'].forEach(ts=>ts.forEach(t=>{const o=W4_OLD[t.id];
+ if(o&&t.s===o[0]&&t.n===o[1]&&t.u===o[2]){Object.assign(t,W4_FIX[t.id]);migDirty=true}}));
 // 所有考古題模擬格連結改連考古題庫首頁（舊雲端/本機計劃一併修正，標 migDirty 同步）
 Object.values(WEEKS).forEach(pl=>pl.forEach(ts=>ts.forEach(t=>{
  if(String(t.n||'').startsWith('考古題模擬')&&t.l!==PAST){t.l=PAST;migDirty=true}})));
