@@ -36,7 +36,7 @@ function uploadScore(modeTitle,correct,total,detail){
  return '成績已送出上傳（'+p.score+' 分・用時 '+p.timeSpent+(runWrong.length?'・錯字 '+[...new Set(runWrong)].join('、'):'')+'）；連不上時會待補送。';
 }
 window.addEventListener('online',flushPend);flushPend();
-let mode='cards',unit='all',idx=0,flip=false,queue=[],qi=0,score=0,timer=null,left=0,runMode='mixed';
+let mode='cards',unit='all',idx=0,flip=false,queue=[],qi=0,score=0,timer=null,left=0,runMode='mixed',runLearned=0;
 const $=s=>document.querySelector(s),view=$('#view');
 // 網址參數直進混合測驗開始頁（例 ?mode=mixed&unit=all）：只到開始頁，不自動計時，按「開始」才計時
 const _q=new URLSearchParams(location.search);
@@ -50,6 +50,26 @@ const wrongKey='annie_vocab_wrong_u56_v1';
 const getWrong=()=>JSON.parse(localStorage.getItem(wrongKey)||'[]');
 const setWrong=a=>{localStorage.setItem(wrongKey,JSON.stringify([...new Set(a)]));$('#wc').textContent=getWrong().length?'('+getWrong().length+')':''};
 setWrong(getWrong());
+// 錯字練習通過紀錄：每字英中/中英/拼字三種模式全對才移出錯字本（片語：意思+填空兩種）
+const modesKey='annie_vocab_wrong_modes_v1';
+const getModes=()=>{try{return JSON.parse(localStorage.getItem(modesKey)||'{}')}catch(e){return{}}};
+const setModes=o=>localStorage.setItem(modesKey,JSON.stringify(o));
+const WMODE_LABEL={enzh:'英中',zhen:'中英',spell:'拼字',phraseMean:'片語意思',phraseFill:'填空選片語'};
+const modesFor=x=>x.dis?['phraseMean','phraseFill']:(/^[A-Za-z][A-Za-z'-]*$/.test(x.w)?['enzh','zhen','spell']:['enzh','zhen']);
+const passedFor=x=>(getModes()[x.w]||[]).filter(m=>modesFor(x).includes(m));
+function clearModeRecord(w){const o=getModes();if(w in o){delete o[w];setModes(o)}}
+// 混合測驗答錯/未答進錯字本：通過紀錄歸零，重新三種模式練起
+function addWrong(w){clearModeRecord(w);setWrong([...getWrong(),w])}
+function recordWrongResult(q,ok){const x=q.x;
+ if(ok){const o=getModes(),passed=[...new Set([...(o[x.w]||[]),q.wmode])];
+  if(modesFor(x).every(m=>passed.includes(m))){delete o[x.w];setModes(o);setWrong(getWrong().filter(w=>w!==x.w));runLearned++;return 'learned'}
+  o[x.w]=passed;setModes(o);return 'passed'}
+ setWrong([...getWrong(),x.w]);runWrong.push(x.w);return 'wrong'}
+const progressHTML=x=>modesFor(x).map(m=>WMODE_LABEL[m]+(passedFor(x).includes(m)?'✓':'○')).join(' ');
+function wrongOutcomeHTML(q){if(runMode!=='wrong')return'';
+ if(q.wrongOutcome==='learned')return '<p>🏆 <b>'+q.x.w+'</b> 全部模式全通過，完全學會，已移出錯字本！</p>';
+ if(q.wrongOutcome==='passed')return '<p>📌 進度：'+progressHTML(q.x)+'（全部✓才移出錯字本）</p>';
+ return '<p>📌 進度：'+progressHTML(q.x)+'（這個模式下次再練）</p>'}
 const pool=()=>W;
 const shuffle=a=>[...a].sort(()=>Math.random()-.5);
 function speak(t){const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}
@@ -140,53 +160,57 @@ $('#go').onclick=()=>{runMode='mixed';queue=buildMixedQueue();qi=0;score=0;runSt
 function questionQ(){if(qi>=queue.length)return runMode==='wrong'?wrongEnd():mixedEnd();const q=queue[qi];if(q.kind==='spell')spellQ(q);else choiceQ(q)}
 function choiceQ(q){const x=q.x;
 view.innerHTML=`<div class="meta"><span>第 ${qi+1} / ${queue.length} 題</span><span class="timer" id="timer"></span></div><div class="bar"><i style="width:${qi/queue.length*100}%"></i></div>
-<div class="card" style="margin-top:14px;min-height:auto"><div class="unit">${x.label}・${MODES[q.kind].title}</div><p class="sub">${q.sub}</p><div class="word" style="font-size:${q.prompt.length>24?'24px':'38px'};line-height:1.35">${q.prompt}</div><button class="btn" id="say">🔊 發音</button><div id="opts">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}">${o.label}</button>`).join('')}</div><div id="fb"></div></div>`;
+<div class="card" style="margin-top:14px;min-height:auto"><div class="unit">${x.label}・${q.wmode?WMODE_LABEL[q.wmode]:MODES[q.kind].title}</div><p class="sub">${q.sub}</p><div class="word" style="font-size:${q.prompt.length>24?'24px':'38px'};line-height:1.35">${q.prompt}</div><button class="btn" id="say">🔊 發音</button><div id="opts">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}">${o.label}</button>`).join('')}</div><div id="fb"></div></div>`;
 $('#say').onclick=()=>speak(q.speak);
-document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=q.opts[+b.dataset.i].ok;q.result=ok;if(ok){score++;if(runMode==='wrong')setWrong(getWrong().filter(w=>w!==x.w))}else {setWrong([...getWrong(),x.w]);runWrong.push(x.w)}
+document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=q.opts[+b.dataset.i].ok;q.result=ok;if(ok)score++;if(runMode==='wrong')q.wrongOutcome=recordWrongResult(q,ok);else if(!ok){addWrong(x.w);runWrong.push(x.w)}
 document.querySelectorAll('.opt').forEach((o,i)=>{o.disabled=true;if(q.opts[i].ok)o.classList.add('ok')});if(!ok)b.classList.add('no');
-$('#fb').innerHTML=`<p>${ok?'🎉 答對了！':'💡 再看一次正確答案'}</p><p class="ex">${q.full}</p>${explainHTML(q,q.opts[+b.dataset.i])}<button class="btn primary" id="nx">下一題 ➡</button>`;
+$('#fb').innerHTML=`<p>${ok?'🎉 答對了！':'💡 再看一次正確答案'}</p>${wrongOutcomeHTML(q)}<p class="ex">${q.full}</p>${explainHTML(q,q.opts[+b.dataset.i])}<button class="btn primary" id="nx">下一題 ➡</button>`;
 $('#nx').onclick=()=>{qi++;questionQ()}})}
 function spellQ(q){const x=q.x,hint=x.w[0]+' _'.repeat(x.w.length-1);
 view.innerHTML=`<div class="meta"><span>第 ${qi+1} / ${queue.length} 題</span><span class="timer" id="timer"></span></div>
 <div class="card" style="margin-top:14px;min-height:auto"><div class="unit">${x.label}・中→英拼字${x.src==='七上'?'・'+x.pos:''}</div><div class="zh">${x.zh}</div><p>提示：<b>${hint}</b>（${x.w.length} 個字母）</p><p class="ex">${x.ex.replace(new RegExp(x.w,'i'),'______')}</p>
 <input id="inp" autocomplete="off" placeholder="輸入英文單字"><div class="row"><button class="btn" id="say">🔊 聽發音</button><button class="btn primary" id="chk">檢查</button></div><div id="fb"></div></div>`;
 $('#say').onclick=()=>speak(x.w);$('#inp').focus();
-const check=()=>{if($('#chk').disabled)return;const v=$('#inp').value.trim().toLowerCase(),ok=v===x.w.toLowerCase();q.result=ok;if(ok){score++;if(runMode==='wrong')setWrong(getWrong().filter(w=>w!==x.w))}else {setWrong([...getWrong(),x.w]);runWrong.push(x.w)}
-$('#fb').innerHTML=`<p>${ok?'🎉 拼對了！':'💡 正確拼法：<b>'+x.w+'</b>'}</p>${spellExplainHTML(x,v,ok)}<button class="btn primary" id="nx">下一題 ➡</button>`;$('#chk').disabled=true;$('#nx').onclick=()=>{qi++;questionQ()}};
+const check=()=>{if($('#chk').disabled)return;const v=$('#inp').value.trim().toLowerCase(),ok=v===x.w.toLowerCase();q.result=ok;if(ok)score++;if(runMode==='wrong')q.wrongOutcome=recordWrongResult(q,ok);else if(!ok){addWrong(x.w);runWrong.push(x.w)}
+$('#fb').innerHTML=`<p>${ok?'🎉 拼對了！':'💡 正確拼法：<b>'+x.w+'</b>'}</p>${wrongOutcomeHTML(q)}${spellExplainHTML(x,v,ok)}<button class="btn primary" id="nx">下一題 ➡</button>`;$('#chk').disabled=true;$('#nx').onclick=()=>{qi++;questionQ()}};
 $('#chk').onclick=check;$('#inp').onkeydown=e=>{if(e.key==='Enter')check()}}
 function mixedEnd(){if(mixedEnd.done===queue)return;mixedEnd.done=queue;stopTimer();
 const unanswered=queue.filter(q=>q.result===undefined);
-if(unanswered.length){setWrong([...getWrong(),...unanswered.map(q=>q.x.w)]);unanswered.forEach(q=>runWrong.push(q.x.w))}
+if(unanswered.length){unanswered.forEach(q=>{addWrong(q.x.w);runWrong.push(q.x.w)})}
 const stats=KIND_LABELS.map(([k,label])=>{const qs=queue.filter(q=>q.kind===k);return{label,total:qs.length,correct:qs.filter(q=>q.result).length}});
 const srcStats=['七上','2000'].map(src=>{const qs=queue.filter(q=>q.src===src);return{src,label:src==='七上'?'七上':'2000單字',total:qs.length,correct:qs.filter(q=>q.result).length}}).filter(x=>x.total);
 const detail=stats.map(x=>x.label+' '+x.correct+'/'+x.total).join('・')+'｜來源 '+srcStats.map(x=>x.label+' '+x.correct+'/'+x.total).join('・');
 const up=uploadScore('混合測驗（五種題型）',score,queue.length,detail);
 view.innerHTML=`<div class="card"><div class="word" style="font-size:34px">🏁 混合測驗完成</div><p style="font-size:22px">答對 ${score} / ${queue.length} 題</p>${stats.map(x=>`<p>${x.label}：<b>${x.correct} / ${x.total}</b></p>`).join('')}${srcStats.map(x=>`<p>來源・${x.label}：<b>${x.correct} / ${x.total}</b></p>`).join('')}${unanswered.length?`<p>⏰ 有 ${unanswered.length} 題沒寫完，已加入「錯字複習」</p>`:'<p>錯字已加入「錯字複習」</p>'}<p>${up}</p><div class="row"><button class="btn primary" onclick="render()">再測一次</button></div></div>`}
 
-function buildWrongQueue(){const items=getWrong().map(w=>PHRASES.find(x=>x.w===w)||W7.find(x=>x.w===w)||W.find(x=>x.w===w)).filter(Boolean);
-const kinds=shuffle(['enzh','zhen','spell']);
-return shuffle(items).map((x,i)=>{
- if(x.dis){ // 片語錯字用片語題型，交錯「意思」與「填空」
-  if(i%2===0)return{kind:'phrase',x,src:'七上',prompt:x.w,sub:"這個片語是什麼意思？",speak:x.w,opts:shuffle([{label:x.zh,ok:true,w:x.w,zh:x.zh},...x.dis.map(d=>{const f=PHRASES.find(y=>y.w.toLowerCase()===String(d).toLowerCase())||W7.find(y=>y.w.toLowerCase()===String(d).toLowerCase())||W.find(y=>y.w.toLowerCase()===String(d).toLowerCase());return{label:f?f.zh:d,ok:false,w:d,zh:f?f.zh:glossOf(d)}})]),full:x.w+" "+x.zh+"｜"+x.ex.replace('___',x.w),why:"片語 <b>"+x.w+"</b> 的意思是「"+x.zh+"」，要整組一起記，不要逐字翻譯。",ex:x.ex.replace('___',x.w)};
-  return{kind:'phrase',x,src:'七上',prompt:x.ex,sub:"選出最適合填入空格的片語",speak:x.ex.replace('___',x.w),opts:shuffle([{label:x.w,ok:true,w:x.w,zh:x.zh},...x.dis.map(d=>{const f=PHRASES.find(y=>y.w.toLowerCase()===String(d).toLowerCase())||W7.find(y=>y.w.toLowerCase()===String(d).toLowerCase())||W.find(y=>y.w.toLowerCase()===String(d).toLowerCase());return{label:d,ok:false,w:d,zh:f?f.zh:glossOf(d)}})]),full:x.w+" "+x.zh+"｜"+x.ex.replace('___',x.w),why:"空格要填「"+x.zh+"」的意思，所以選 <b>"+x.w+"</b>，放進句子讀起來才通順。",ex:x.ex.replace('___',x.w)}}
- let kind=kinds[i%3];if(kind==='spell'&&!/^[A-Za-z][A-Za-z'-]*$/.test(x.w))kind='zhen';
+function makeWrongQ(x,wmode){
+ const base={x,wmode,src:x.src};
+ if(wmode==='phraseMean')return{...base,kind:'phrase',prompt:x.w,sub:"這個片語是什麼意思？（片語兩種模式全對才移出）",speak:x.w,opts:shuffle([{label:x.zh,ok:true,w:x.w,zh:x.zh},...x.dis.map(d=>{const f=PHRASES.find(y=>y.w.toLowerCase()===String(d).toLowerCase())||W7.find(y=>y.w.toLowerCase()===String(d).toLowerCase())||W.find(y=>y.w.toLowerCase()===String(d).toLowerCase());return{label:f?f.zh:d,ok:false,w:d,zh:f?f.zh:glossOf(d)}})]),full:x.w+" "+x.zh+"｜"+x.ex.replace('___',x.w),why:"片語 <b>"+x.w+"</b> 的意思是「"+x.zh+"」，要整組一起記，不要逐字翻譯。",ex:x.ex.replace('___',x.w)};
+ if(wmode==='phraseFill')return{...base,kind:'phrase',prompt:x.ex,sub:"選出最適合填入空格的片語（片語兩種模式全對才移出）",speak:x.ex.replace('___',x.w),opts:shuffle([{label:x.w,ok:true,w:x.w,zh:x.zh},...x.dis.map(d=>{const f=PHRASES.find(y=>y.w.toLowerCase()===String(d).toLowerCase())||W7.find(y=>y.w.toLowerCase()===String(d).toLowerCase())||W.find(y=>y.w.toLowerCase()===String(d).toLowerCase());return{label:d,ok:false,w:d,zh:f?f.zh:glossOf(d)}})]),full:x.w+" "+x.zh+"｜"+x.ex.replace('___',x.w),why:"空格要填「"+x.zh+"」的意思，所以選 <b>"+x.w+"</b>，放進句子讀起來才通順。",ex:x.ex.replace('___',x.w)};
+ if(wmode==='spell')return{...base,kind:'spell'};
  const P=x.src==='七上'?W7:W;
- if(kind==='spell')return{kind,x,src:x.src};
- if(kind==='enzh')return{kind,x,src:x.src,prompt:x.w,sub:"這個英文是什麼意思？",speak:x.w,opts:shuffle([x,...distractors(x,3,P)]).map(o=>({label:o.zh,ok:o===x,w:o.w,zh:o.zh})),full:x.w+" "+x.zh+"｜"+x.ex,why:"<b>"+x.w+"</b>"+(x.src==='七上'?" 是 "+x.pos+"，":"")+"意思是「"+x.zh+"」，所以要選這個中文。",ex:x.ex};
- return{kind,x,src:x.src,prompt:x.zh,sub:"這個中文的英文怎麼說？",speak:x.w,opts:shuffle([x,...distractors(x,3,P)]).map(o=>({label:o.w,ok:o===x,w:o.w,zh:o.zh})),full:x.w+" "+x.zh+"｜"+x.ex,why:"「"+x.zh+"」的英文是 <b>"+x.w+"</b>"+(x.src==='七上'?"（"+x.pos+"）":"")+"，其他選項是別的意思。",ex:x.ex}})}
-function wrongStart(){queue=buildWrongQueue();if(!queue.length){wrongView();return}runMode='wrong';qi=0;score=0;runStart=Date.now();runWrong=[];wrongEnd.done=null;questionQ()}
+ if(wmode==='enzh')return{...base,kind:'enzh',prompt:x.w,sub:"這個英文是什麼意思？",speak:x.w,opts:shuffle([x,...distractors(x,3,P)]).map(o=>({label:o.zh,ok:o===x,w:o.w,zh:o.zh})),full:x.w+" "+x.zh+"｜"+x.ex,why:"<b>"+x.w+"</b>"+(x.src==='七上'?" 是 "+x.pos+"，":"")+"意思是「"+x.zh+"」，所以要選這個中文。",ex:x.ex};
+ return{...base,kind:'zhen',prompt:x.zh,sub:"這個中文的英文怎麼說？",speak:x.w,opts:shuffle([x,...distractors(x,3,P)]).map(o=>({label:o.w,ok:o===x,w:o.w,zh:o.zh})),full:x.w+" "+x.zh+"｜"+x.ex,why:"「"+x.zh+"」的英文是 <b>"+x.w+"</b>"+(x.src==='七上'?"（"+x.pos+"）":"")+"，其他選項是別的意思。",ex:x.ex}}
+function buildWrongQueue(){const items=shuffle(getWrong().map(w=>PHRASES.find(x=>x.w===w)||W7.find(x=>x.w===w)||W.find(x=>x.w===w)).filter(Boolean));
+// 一輪出每個錯字尚未通過的全部模式；逐層交錯，同一個字不會連續出現（只剩1個字時除外）
+const pending=items.map(x=>({x,modes:modesFor(x).filter(m=>!passedFor(x).includes(m))})).filter(o=>o.modes.length);
+const out=[],max=Math.max(0,...pending.map(o=>o.modes.length));
+for(let layer=0;layer<max;layer++)for(const o of pending)if(o.modes[layer])out.push(makeWrongQ(o.x,o.modes[layer]));
+return out}
+function wrongStart(){queue=buildWrongQueue();if(!queue.length){wrongView();return}runMode='wrong';qi=0;score=0;runStart=Date.now();runWrong=[];runLearned=0;wrongEnd.done=null;questionQ()}
 function wrongEnd(){if(wrongEnd.done===queue)return;wrongEnd.done=queue;stopTimer();
 const remain=getWrong().length;
-const up=uploadScore('錯字練習',score,queue.length,'答對移出錯字本・剩餘錯字 '+remain+' 個');
-view.innerHTML=`<div class="card"><div class="word" style="font-size:34px">🏁 錯字練習完成</div><p style="font-size:22px">答對 ${score} / ${queue.length} 題</p><p>${remain?'📌 還剩 <b>'+remain+' 個</b>錯字留在錯字本，下次再練。':'🎉 錯字本清空了！'}</p><p>${up}</p><div class="row">${remain?'<button class="btn primary" id="again">再練一次</button>':''}<button class="btn" onclick="render()">回錯字清單</button></div></div>`;
+const up=uploadScore('錯字練習',score,queue.length,'完全學會移出 '+runLearned+' 個・剩餘錯字 '+remain+' 個');
+view.innerHTML=`<div class="card"><div class="word" style="font-size:34px">🏁 錯字練習完成</div><p style="font-size:22px">本輪答對 ${score} / ${queue.length} 題</p><p>🏆 完全學會、移出錯字本：<b>${runLearned} 個</b></p><p>${remain?'📌 還剩 <b>'+remain+' 個</b>錯字留在錯字本（沒全通過的模式下次再練）。':'🎉 錯字本清空了！'}</p><p>${up}</p><div class="row">${remain?'<button class="btn primary" id="again">再練一次</button>':''}<button class="btn" onclick="render()">回錯字清單</button></div></div>`;
 const ag=$('#again');if(ag)ag.onclick=wrongStart}
-function wrongView(){const list=getWrong().map(w=>W7.find(x=>x.w===w)||W.find(x=>x.w===w)||PHRASES.find(x=>x.w===w)).filter(Boolean).map(x=>({...x,ex:x.ex.replace('___',x.w)}));
+function wrongView(){const list=getWrong().map(w=>PHRASES.find(x=>x.w===w)||W7.find(x=>x.w===w)||W.find(x=>x.w===w)).filter(Boolean).map(x=>({...x,ex:x.ex.replace('___',x.w)}));
 if(!list.length){view.innerHTML='<div class="card"><div class="word" style="font-size:30px">🎉 目前沒有錯字</div><p>測驗答錯的單字會自動收進來複習。</p></div>';return}
-view.innerHTML=`<div class="meta"><span>錯字 ${list.length} 個</span><span><button class="btn primary" id="startWrong">📌 開始錯字練習（${list.length} 題）</button> <button class="btn" id="clear">清空</button></span></div><p class="sub">答對才會移出錯字本，答錯留著下次再練。</p><div class="list">${list.map(x=>`<div class="item"><b style="font-size:20px">${x.w}</b> <span class="unit">${x.label||''}</span><br>${x.zh}<br><small>${x.ex}</small><br><button class="btn" data-say="${x.w}">🔊</button> <button class="btn" data-del="${x.w}">學會了 ✓</button></div>`).join('')}</div>`;
+const qCount=list.reduce((n,x)=>n+modesFor(x).filter(m=>!passedFor(x).includes(m)).length,0);
+view.innerHTML=`<div class="meta"><span>錯字 ${list.length} 個</span><span><button class="btn primary" id="startWrong">📌 開始錯字練習（${qCount} 題）</button> <button class="btn" id="clear">清空</button></span></div><p class="sub">每個字英中、中英、拼字三種模式全答對才移出錯字本（片語是意思＋填空兩種）；答錯的模式下次再練，通過進度會記住。</p><div class="list">${list.map(x=>`<div class="item"><b style="font-size:20px">${x.w}</b> <span class="unit">${x.label||''}</span><br>${x.zh}<br><small>${x.ex}</small><br><span class="unit">進度：${progressHTML(x)}</span><br><button class="btn" data-say="${x.w}">🔊</button> <button class="btn" data-del="${x.w}">學會了 ✓</button></div>`).join('')}</div>`;
 $('#startWrong').onclick=wrongStart;
-$('#clear').onclick=()=>{setWrong([]);wrongView()};
+$('#clear').onclick=()=>{setWrong([]);setModes({});wrongView()};
 document.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>speak(b.dataset.say));
-document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{setWrong(getWrong().filter(w=>w!==b.dataset.del));wrongView()})}
+document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{setWrong(getWrong().filter(w=>w!==b.dataset.del));clearModeRecord(b.dataset.del);wrongView()})}
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-m]').forEach(x=>x.classList.remove('on'));b.classList.add('on');mode=b.dataset.m;render()});
 document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-u]').forEach(x=>x.classList.remove('on'));b.classList.add('on');unit=b.dataset.u;idx=0;flip=false;render()});
 render();
