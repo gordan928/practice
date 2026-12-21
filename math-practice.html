@@ -754,6 +754,8 @@ function evidenceLines(a,max){
  return a.weakConcepts.flatMap(g=>g.evidence).slice(0,max||25)
   .map(r=>{const q=r.q,d=r.d;
    return `- [${UMAP[q.unit].title}／${q.cat}／${q.label}] ${q.q}\n`+
+   (q.passage?`  文章／情境：${q.passage}\n`:"")+
+   ((q.img||q.svg)?`  （附圖見練習網站原圖）\n`:"")+
    `  她的答案：${d.sel===null||d.sel===undefined?"未作答":"ABCD"[d.sel]+". "+q.options[d.sel]}`+
    `（信心：${{sure:"很確定",unsure:"不確定",guess:"用猜的"}[d.conf]||"未標"}）\n`+
    `  正確答案：${"ABCD"[q.ans]}. ${q.options[q.ans]}；解析：${q.exp}`+
