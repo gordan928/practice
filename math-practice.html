@@ -130,7 +130,7 @@ function pendingConcepts(){return Object.values(S.concepts).filter(c=>c.stage<2)
 let timer=null;let VIEW="home";
 function stopTimer(){if(timer){clearInterval(timer);timer=null;}}
 function elapsed(run){return run.elapsedBase+(Date.now()-run.startedAt)/1000;}
-function timeLimitFor(mode,n){if(mode==="papermock")return 35*60;if(mode==="unit")return 20*60;if(mode==="range")return 35*60;return ["random","transfer","mock"].includes(mode)?n*60:null;}
+function timeLimitFor(mode,n){if(mode==="papermock")return 35*60;if(mode==="unit")return 30*60;if(mode==="range")return 35*60;return ["random","transfer","mock"].includes(mode)?n*60:null;}
 function remainingSec(run){return run.timeLimitSec?Math.max(0,run.timeLimitSec-elapsed(run)):null;}
 function clockText(run){const r=remainingSec(run);return r===null?fmtTime(elapsed(run)):"⏳ 剩 "+fmtTime(r);}
 function expireRun(){const run=S.session;if(!run||run.timedOut)return;run.timedOut=true;
@@ -183,7 +183,7 @@ function home(){VIEW="home";stopTimer();const app=$("#app");
   for(const u of us){const qs=QUESTIONS.filter(q=>q.unit===u.id&&!q.variant);
    const sn=qs.filter(q=>S.seen[q.id]).length;
    h+=`<button class="unit" onclick="startUnit('${u.id}')"><b>${esc(u.title)}</b>
-    <span class="muted"> ${esc(u.author)}・25題・20分鐘・已看 ${sn}/${qs.length}</span>
+    <span class="muted"> ${esc(u.author)}・25題・30分鐘・已看 ${sn}/${qs.length}</span>
     <div class="bar"><i style="width:${qs.length?sn/qs.length*100:0}%"></i></div></button>`;}
   h+=`</div></div>`;}
  h+=helpHtml();app.innerHTML=h;window.scrollTo(0,0);}
