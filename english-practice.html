@@ -125,7 +125,7 @@ function pendingConcepts(){return Object.values(S.concepts).filter(c=>c.stage<2)
 let timer=null;let VIEW="home";
 function stopTimer(){if(timer){clearInterval(timer);timer=null;}}
 function elapsed(run){return run.elapsedBase+(Date.now()-run.startedAt)/1000;}
-function timeLimitFor(mode,n){return ["unit","random","transfer","range","mock"].includes(mode)?n*45:null;}
+function timeLimitFor(mode,n){if(mode==="unit")return 20*60;if(mode==="range")return 35*60;return ["random","transfer","mock"].includes(mode)?n*45:null;}
 function remainingSec(run){return run.timeLimitSec?Math.max(0,run.timeLimitSec-elapsed(run)):null;}
 function clockText(run){const r=remainingSec(run);return r===null?fmtTime(elapsed(run)):"⏳ 剩 "+fmtTime(r);}
 function expireRun(){const run=S.session;if(!run||run.timedOut)return;run.timedOut=true;
@@ -173,11 +173,11 @@ function home(){VIEW="home";stopTimer();const app=$("#app");
  for(const ex of[1,2,3]){const us=UNITS.filter(u=>u.exam===ex);
   h+=`<div class="card"><div class="row" style="justify-content:space-between">
    <h2>第${"一二三"[ex-1]}次段考範圍</h2>
-   <button class="secondary" onclick="startExamRange(${ex})">範圍複習 40 題・30分鐘</button></div><div class="grid">`;
+   <button class="secondary" onclick="startExamRange(${ex})">範圍複習 50 題・35分鐘</button></div><div class="grid">`;
   for(const u of us){const qs=QUESTIONS.filter(q=>q.unit===u.id&&!q.variant);
    const sn=qs.filter(q=>S.seen[q.id]).length;
    h+=`<button class="unit" onclick="startUnit('${u.id}')"><b>${esc(u.title)}</b>
-    <span class="muted"> ${esc(u.author)}・已看 ${sn}/${qs.length}</span>
+    <span class="muted"> ${esc(u.author)}・25題・20分鐘・已看 ${sn}/${qs.length}</span>
     <div class="bar"><i style="width:${qs.length?sn/qs.length*100:0}%"></i></div></button>`;}
   h+=`</div></div>`;}
  h+=helpHtml();app.innerHTML=h;window.scrollTo(0,0);}
@@ -240,10 +240,10 @@ function doStartRun(mode,title,qs,exam=false,extra=null){
  if(extra)Object.assign(S.session,extra);
  save();renderRun();}
 function startUnit(uid){const u=UMAP[uid];
- startRun("unit",u.title+" 練習",pickMixed(QUESTIONS.filter(q=>q.unit===uid&&!q.variant),20));}
+ startRun("unit",u.title+" 練習",pickMixed(QUESTIONS.filter(q=>q.unit===uid&&!q.variant),25));}
 function startExamRange(ex){const ids=UNITS.filter(u=>u.exam===ex).map(u=>u.id);
  startRun("range",`第${"一二三"[ex-1]}次段考範圍複習`,
- pickMixed(QUESTIONS.filter(q=>ids.includes(q.unit)&&!q.variant),40));}
+ pickMixed(QUESTIONS.filter(q=>ids.includes(q.unit)&&!q.variant),50));}
 function startRandom(){startRun("random","全冊隨機練習",
  pickMixed(QUESTIONS.filter(q=>!q.variant),15));}
 function startMock(){startRun("mock","模擬測驗",
