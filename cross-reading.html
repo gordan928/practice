@@ -13,6 +13,7 @@ h1{font-size:30px;margin:10px 0 4px}.sub{color:#64748b;line-height:1.7}.card{bac
 .passage .blank{background:#fce7f3;border-radius:6px;padding:0 5px;font-weight:900;color:#9d174d}
 .q{background:#fff;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 4px 16px #0000000d}.q h3{margin:0 0 12px;line-height:1.65;font-size:18px}
 .opt{display:block;width:100%;text-align:left;margin:9px 0;padding:14px 16px;border:2px solid #fbcfe8;background:#fff;border-radius:15px;font-size:17px;line-height:1.55;cursor:pointer;font:inherit}.opt.sel{background:#ede9fe;border-color:#8b5cf6;font-weight:800}.opt.ok{background:#dcfce7;border-color:#22c55e}.opt.no{background:#fee2e2;border-color:#ef4444}
+.videoBox{background:#fdf2f8;border:2px solid #f9a8d4;border-radius:18px;padding:16px;margin-top:14px}.videoBox h3{margin:0 0 10px;color:#9d174d;font-size:18px}.videoBox video{width:100%;border-radius:12px;background:#000;display:block}
 .explain{background:#fffbeb;border:2px solid #fcd34d;border-radius:14px;padding:13px 16px;margin-top:12px;line-height:1.75}.explain b{color:#b45309}
 .tableWrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:580px}th,td{padding:10px 8px;border-bottom:1px solid #fde2ec;text-align:left;vertical-align:top}th{color:#9d174d;white-space:nowrap}.muted{color:#64748b;line-height:1.7}.score{font-size:44px;font-weight:900;color:#d9638b;text-align:center}.center{text-align:center}.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}.note{background:#eff6ff;border-radius:14px;padding:13px 16px;line-height:1.7}
 @media(max-width:640px){.grid{grid-template-columns:1fr}h1{font-size:26px}.passage{font-size:17px}.sticky{font-size:14px}.timer{font-size:17px}}
@@ -102,6 +103,10 @@ function upload(correct,total,wrong,sec,timedOut,uploadKey){
  setPend([...getPend(),{payload:p,key:uploadKey||''}]);flushPend();
  return '成績已送出上傳（'+p.score+' 分・用時 '+p.timeSpent+'）；連不上時會待補送。';
 }
+function articleVideoHtml(g){
+ if(type!=='english'||round!==11||g<0||g>4)return '';
+ return `<div class="videoBox"><h3>🎬 文章講解影片</h3><video controls preload="metadata" src="cross-videos/english11-passage${g+1}.mp4"></video></div>`;
+}
 function submit(timedOut){
  if(submitted)return;
  const p=paper(),unanswered=p.questions.filter(q=>!answers[q.n]).length;
@@ -121,7 +126,7 @@ function submit(timedOut){
  if(window.__annieSync)window.__annieSync.syncNow();
  let lastGroup=-1,body='';
  p.questions.forEach(q=>{
-  if(q.g!==lastGroup){lastGroup=q.g;const g=p.groups[q.g];body+=`<section class="group"><h2>${esc(g.title)}</h2><div class="passage">${passageHtml(g.passage)}</div></section>`}
+  if(q.g!==lastGroup){lastGroup=q.g;const g=p.groups[q.g];body+=`<section class="group"><h2>${esc(g.title)}</h2><div class="passage">${passageHtml(g.passage)}</div>${articleVideoHtml(q.g)}</section>`}
   const stem=q.stem||('第 '+q.n+' 格應填入哪一個？');const mine=answers[q.n]||'未作答';
   body+=`<article class="q"><h3>${answers[q.n]===q.answer?'✅':'❌'} ${q.n}. ${esc(stem)}</h3>
   ${q.options.map((o,i)=>{const L='ABCD'[i];return `<button class="opt ${L===q.answer?'ok':(L===answers[q.n]?'no':'')}" disabled><b>(${L})</b> ${esc(o)}</button>`}).join('')}
