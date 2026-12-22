@@ -174,6 +174,10 @@ function genWeek(wi){const W=WEEK_UNITS[wi],prev=WEEK_UNITS[wi-1];
   if(i===3)items.push({id:idp+'c',s:'國文',n:W.full?'考古題模擬+訂正錯題':'做練習+訂正錯題',a:'20:30',b:'21:00',u:W.u['國文'],l:W.full?PAST:PRAC['國文']});
   // 12/21 週一20:30補一次國文L7練習（L7上週只看影片、還沒練到；只加這一天，20:30–21:00洗澡休息時段前半，21:00–21:30仍休息，21:30歷史練習不變）
   if(wi===1&&i===0)items.push({id:idp+'c',s:'國文',n:'做練習+訂正錯題',a:'20:30',b:'21:00',u:'L7 兒時記趣',l:PRAC['國文']});
+  // 12/22 週二只改這一天：21:30國文練習範圍由L8改L7兒時記趣，21:00–21:30補國文看教學影片+讀課文筆記L8朋友相交
+  // （週一19:00國文L8影片、週四20:30國文L8練習照舊不動；數學20:30–21:00不變，21:00後接國文影片再接國文練習）
+  if(wi===1&&i===1){const b=items.find(t=>t.id===idp+'b');if(b)b.u='L7 兒時記趣';
+   items.push({id:idp+'cv',s:'國文',n:'看教學影片+讀課文筆記',a:'21:00',b:'21:30',u:'L8 朋友相交',l:LEARN})}
   // 跨單元閱讀：2026-12-23 起，週三英文閱讀、週五英文克漏字、週六國文白話文，逐週下一回；段考前第5週（2027-01-11 起）暫停，只排到第4週（1/10 那週）
   if(wi>=1&&wi<=3&&i===2)items.push({id:idp+'r',s:'英文',n:'跨單元閱讀：英文閱讀一般 第'+(wi+10)+'回',a:'20:30',b:'21:05',u:'20題・限時35分鐘',l:CROSS+'?type=english&round='+(wi+10)});
   if(wi>=1&&wi<=3&&i===4)items.push({id:idp+'r',s:'英文',n:'跨單元閱讀：英文克漏字一般 第'+String(wi).padStart(2,'0')+'份',a:'20:30',b:'21:00',u:'30題・限時30分鐘',l:CROSS+'?type=cloze&round='+wi});
@@ -272,6 +276,14 @@ Object.entries(WEEKS).forEach(([k,pl])=>{const wi=WEEK_UNITS.findIndex(w=>w.star
 if(WEEKS['2026-12-21']&&WEEKS['2026-12-21'][0]&&!WEEKS['2026-12-21'][0].some(t=>t.id==='w1_0c')){
  WEEKS['2026-12-21'][0].push({id:'w1_0c',s:'國文',n:'做練習+訂正錯題',a:'20:30',b:'21:00',u:'L7 兒時記趣',l:PRAC['國文']});
  WEEKS['2026-12-21'][0].sort((x,y)=>x.a.localeCompare(y.a))}
+// 舊雲端/本機計劃套用 12/22 週二修改（只改這一天）：21:30國文練習舊預設範圍L8改L7、補21:00國文L8影片格；
+// 家長已改過該格科目/名稱/時間/範圍者不覆寫，21:00已有其他格時不硬加，依id防重複；標 migDirty 同步
+if(WEEKS['2026-12-21']&&Array.isArray(WEEKS['2026-12-21'][1])){const tue=WEEKS['2026-12-21'][1];
+ const b=tue.find(t=>t.id==='w1_1b');
+ if(b&&b.s==='國文'&&b.n==='做練習+訂正錯題'&&b.a==='21:30'&&b.u==='L8 朋友相交'){b.u='L7 兒時記趣';migDirty=true}
+ if(!tue.some(t=>t.id==='w1_1cv')&&!tue.some(t=>t.a==='21:00')){
+  tue.push({id:'w1_1cv',s:'國文',n:'看教學影片+讀課文筆記',a:'21:00',b:'21:30',u:'L8 朋友相交',l:LEARN});
+  tue.sort((x,y)=>String(x.a||'').localeCompare(String(y.a||'')));migDirty=true}}
 // 舊雲端/本機計劃補上週日生物練習（第2–5週週日20:30–21:00，只補缺漏、不重複，不動家長編輯與勾選 id）；
 // 新增時標 migDirty，由呼叫端 bump secTs.weeks + needPush 把補好的計劃推回 Cloudflare
 Object.entries(WEEKS).forEach(([k,pl])=>{const wi=WEEK_UNITS.findIndex(w=>w.start===k);
