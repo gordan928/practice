@@ -86,12 +86,15 @@ const ROT=['國文','自然','地理','公民','數學','英文','歷史'];
 const LEARN='https://gordan928.github.io/learning/learning.html',PRAC_BASE='https://gordan928.github.io/practice/',OLD_PRAC_INDEX=PRAC_BASE+'practice-index.html',VOCAB='https://gordan928.github.io/practice/english-vocab.html?mode=mixed&unit=all',CROSS='https://gordan928.github.io/practice/cross-reading.html',PAST='https://gordan928.github.io/past-exam/past-exam.html';
 // 練習+訂正直接連到該科目頁面（地理/歷史/公民同屬社會科頁面），不經練習入口頁
 const PRAC={國文:PRAC_BASE+'chinese-practice.html',數學:PRAC_BASE+'math-practice.html',社會:PRAC_BASE+'social-practice.html',地理:PRAC_BASE+'social-practice.html',歷史:PRAC_BASE+'social-practice.html',公民:PRAC_BASE+'social-practice.html',自然:PRAC_BASE+'science-practice.html',英文:PRAC_BASE+'english-practice.html'};
+// 五科練習新設定（2026-12-22）：單元練習25題20分鐘、範圍練習50題35分鐘；計劃標籤同步，考古題模擬維持35分鐘
+const UNIT_PRACTICE='單元練習25題・20分鐘＋訂正錯題',RANGE_PRACTICE='範圍練習50題・35分鐘＋訂正錯題';
+const RANGE_PRACTICE_IDS=new Set(['w1_6bio','w2_6bio','w3_6bio','w4_1m']);
 // 週日20:30加生物練習（12/27、1/3、1/10、1/17；20:30–21:00洗澡休息時段前半），範圍依已教進度累積
 const BIO_U={1:'4-1～4-3',2:'4-1～5-2',3:'第4–5章',4:'第4–5章'};
 // 1/17（第5週週日）生物改錯題訂正＋4-3補強（使用者批准）：鴻安模擬已排1/13且無4-3題、1/16下午已排自然考古題模擬，
 // 不再塞整卷；時段20:30–21:05不變（21:05–21:30仍休息），連自然練習頁（無深連結參數，範圍欄寫明做法）
 const bioItem=wi=>wi===4?{id:'w4_6bio',s:'生物',n:'生物錯題訂正＋4-3植物感應補強',a:'20:30',b:'21:05',u:'先訂正鴻安模擬錯題，再做4-3植物感應練習',l:PRAC['自然']}
- :({id:`w${wi}_6bio`,s:'生物',n:'做練習+訂正錯題',a:'20:30',b:'21:00',u:BIO_U[wi],l:PRAC['自然']});
+ :({id:`w${wi}_6bio`,s:'生物',n:RANGE_PRACTICE,a:'20:30',b:'21:00',u:BIO_U[wi],l:PRAC['自然']});
 // 考前最後假日 1/16–17 下午考古題模擬（全範圍、直達該科練習頁）：週六國文/自然/地理、週日數學/公民/英文
 const WEEKEND_PM={5:[['國文','14:00','15:00','L7–L10＋自學三'],['自然','15:20','16:20','第4–5章'],['地理','16:40','17:40','第5–6章']],
  6:[['數學','14:00','15:00','2-4～3-3'],['公民','15:20','16:20','第5–6章'],['英文','16:40','17:40','Unit 5–6']]};
@@ -121,7 +124,7 @@ const HG_FIX={
  w4_1a:{s:'自然',n:'鴻安生物期末複習影片（前60分鐘，記下看到幾分幾秒）',a:'19:00',b:'20:00',u:'第4–5章・教學頁自然區最上方「期末考重點複習」',l:LEARN},
  w4_2b:{s:'自然',n:'鴻安生物期末模擬試題50題（35分鐘）+訂正錯題',a:'21:30',b:'22:30',u:'第4–5章・點自然練習首頁「生物期末模擬試題（鴻安文教）」入口',l:PRAC['自然']}};
 const HG_ITEM={id:'w4_2hg',s:'自然',n:'鴻安生物期末複習影片（接著看剩下約30分鐘）',a:'20:30',b:'21:00',u:'第4–5章・從昨天記下的時間接著看，21:00–21:30休息',l:LEARN};
-function fixPracticeLinks(pl){if(!Array.isArray(pl))return;pl.forEach(ts=>{if(Array.isArray(ts))ts.forEach(t=>{if((t.n==='做練習+訂正錯題'||t.n==='考古題模擬+訂正錯題')&&t.a==='21:30'&&(!t.l||t.l===OLD_PRAC_INDEX)&&PRAC[t.s])t.l=PRAC[t.s]})})}
+function fixPracticeLinks(pl){if(!Array.isArray(pl))return;pl.forEach(ts=>{if(Array.isArray(ts))ts.forEach(t=>{if((t.n==='做練習+訂正錯題'||t.n===UNIT_PRACTICE||t.n===RANGE_PRACTICE||t.n==='考古題模擬+訂正錯題')&&t.a==='21:30'&&(!t.l||t.l===OLD_PRAC_INDEX)&&PRAC[t.s])t.l=PRAC[t.s]})})}
 const WEEK_UNITS=[
  {start:'2026-12-14',label:'第1週・新進度',u:{國文:'L7 兒時記趣',自然:'4-1 神經系統',地理:'第5章 天氣與氣候',公民:'第5章 學生權利與校園生活',數學:'2-4 指數律',英文:"L5 What's the Date?",歷史:'第5章 清帝國時期農商業的發展'}},
  {start:'2026-12-21',label:'第2週・新進度＋複習',u:{國文:'L8 朋友相交',自然:'4-2 內分泌系統＋4-3 植物的感應',地理:'第5章 天氣與氣候（複習）',公民:'第5章 學生權利與校園生活（複習）',數學:'3-1',英文:"L5 What's the Date?（複習）",歷史:'第5章 清帝國時期農商業的發展（複習）'}},
@@ -159,21 +162,21 @@ function genWeek(wi){const W=WEEK_UNITS[wi],prev=WEEK_UNITS[wi-1];
    // 複習週（第2週12/21、第4週1/4的地理/公民/歷史/英文）：該章上一週已看影片讀完，不再重看影片，
    // 19:00–19:30 複習課文筆記＋19:30–20:00 做練習訂正（直達該科頁面）；隔天21:30原練習保留，間隔再練一次
    ...(isRev?[{id:idp+'a',s:sj,n:'複習：讀課文筆記+重點整理',a:'19:00',b:'19:30',u:revU,l:''},
-              {id:idp+'p',s:sj,n:'做練習+訂正錯題',a:'19:30',b:'20:00',u:revU,l:PRAC[sj]}]
+              {id:idp+'p',s:sj,n:UNIT_PRACTICE,a:'19:30',b:'20:00',u:revU,l:PRAC[sj]}]
             // 全範圍週（第5週1/11起）各科19:00不再看影片複習，當日科目直接考古題模擬+訂正（直達該科頁面），與21:30前一科考古題模擬一致
             :[{id:idp+'a',s:sj,n:W.full?'考古題模擬+訂正錯題':'看教學影片+讀課文筆記',a:'19:00',b:'20:00',u:W.u[sj],l:W.full?PAST:LEARN}]),
    {id:idp+'v',s:'英文',n:'背英文單字',a:'20:00',b:'20:30',u:'混合測驗25題＋錯字練習',l:VOCAB},
    // 1/17週日下午已排英文考古題模擬，21:30英文格移除，避免重複又太晚（晚上歷史/背單字/生物保留）
-   ...(wi===4&&i===6?[]:[{id:idp+'b',s:ps,n:W.full?'考古題模擬+訂正錯題':'做練習+訂正錯題',a:'21:30',b:'22:30',u:pu,l:W.full?PAST:PRAC[ps]}])];
+   ...(wi===4&&i===6?[]:[{id:idp+'b',s:ps,n:W.full?'考古題模擬+訂正錯題':UNIT_PRACTICE,a:'21:30',b:'22:30',u:pu,l:W.full?PAST:PRAC[ps]}])];
   // 數學原本一週只練一天（週六21:30練週五進度），週二20:30再加一次數學練習（20:30–21:00洗澡休息時段前半）；段考週週二為考試日不加。
   // 週二當週數學還沒看影片（週五才教），所以練上週已教單元；第1週練2-4、第5週全範圍
-  if(i===1)items.push({id:idp+'m',s:'數學',n:'做練習+訂正錯題',a:'20:30',b:'21:00',u:(W.full||!prev)?W.u['數學']:prev.u['數學'],l:PRAC['數學']});
+  if(i===1)items.push({id:idp+'m',s:'數學',n:W.full?RANGE_PRACTICE:UNIT_PRACTICE,a:'20:30',b:'21:00',u:(W.full||!prev)?W.u['數學']:prev.u['數學'],l:PRAC['數學']});
   // 國文原本一週只練一天（週二21:30練週一進度），週四20:30再加一次國文練習（20:30–21:00洗澡休息時段前半，週四無跨單元閱讀不衝突）；段考週週四1/21不排故不加。
   // 國文週一已看影片讀完、週二已練一次，週四練當週單元間隔複習；第5週全範圍
   // 第5週（1/14）國文改考古題模擬+訂正錯題，與該週其他格一致
-  if(i===3)items.push({id:idp+'c',s:'國文',n:W.full?'考古題模擬+訂正錯題':'做練習+訂正錯題',a:'20:30',b:'21:00',u:W.u['國文'],l:W.full?PAST:PRAC['國文']});
+  if(i===3)items.push({id:idp+'c',s:'國文',n:W.full?'考古題模擬+訂正錯題':UNIT_PRACTICE,a:'20:30',b:'21:00',u:W.u['國文'],l:W.full?PAST:PRAC['國文']});
   // 12/21 週一20:30補一次國文L7練習（L7上週只看影片、還沒練到；只加這一天，20:30–21:00洗澡休息時段前半，21:00–21:30仍休息，21:30歷史練習不變）
-  if(wi===1&&i===0)items.push({id:idp+'c',s:'國文',n:'做練習+訂正錯題',a:'20:30',b:'21:00',u:'L7 兒時記趣',l:PRAC['國文']});
+  if(wi===1&&i===0)items.push({id:idp+'c',s:'國文',n:UNIT_PRACTICE,a:'20:30',b:'21:00',u:'L7 兒時記趣',l:PRAC['國文']});
   // 12/22 週二只改這一天：21:30國文練習範圍由L8改L7兒時記趣，21:00–21:30補國文看教學影片+讀課文筆記L8朋友相交
   // （週一19:00國文L8影片、週四20:30國文L8練習照舊不動；數學20:30–21:00不變，21:00後接國文影片再接國文練習）
   if(wi===1&&i===1){const b=items.find(t=>t.id===idp+'b');if(b)b.u='L7 兒時記趣';
@@ -250,7 +253,7 @@ Object.entries(WEEKS).forEach(([k,pl])=>{const wi=WEEK_UNITS.findIndex(w=>w.star
   const idp=`w${wi}_${i}`,revU=unit.replace('（複習）',''),a=ts.find(t=>t.id===idp+'a');
   if(a&&a.n==='看教學影片+讀課文筆記'&&a.a==='19:00'){a.n='複習：讀課文筆記+重點整理';a.b='19:30';a.u=revU;a.l=''}
   if(a&&a.n==='複習：讀課文筆記+重點整理'&&!ts.some(t=>t.id===idp+'p')){
-   ts.push({id:idp+'p',s:sj,n:'做練習+訂正錯題',a:'19:30',b:'20:00',u:revU,l:PRAC[sj]});
+   ts.push({id:idp+'p',s:sj,n:UNIT_PRACTICE,a:'19:30',b:'20:00',u:revU,l:PRAC[sj]});
    ts.sort((x,y)=>x.a.localeCompare(y.a))}})});
 // 本機存過的舊預載計劃也要套用第5週（2027-01-11起）調整：各科19:00舊「全範圍複習看影片」改考古題模擬+訂正（直達該科頁面）、
 // 週一21:30歷史範圍由上週第6章改全範圍第5–6章；保留原 item id 與勾選，家長已改過名稱/連結者不覆寫
@@ -262,7 +265,7 @@ if(WEEKS['2027-01-11'])WEEKS['2027-01-11'].forEach((ts,i)=>{const sj=ROT[i];
 Object.entries(WEEKS).forEach(([k,pl])=>{const wi=WEEK_UNITS.findIndex(w=>w.start===k);
  if(wi<0||wi>4||!pl[1])return;
  const id=(wi===0?'w1':`w${wi}_1`)+'m';
- if(!pl[1].some(t=>t.id===id)){pl[1].push({id,s:'數學',n:'做練習+訂正錯題',a:'20:30',b:'21:00',u:(WEEK_UNITS[wi].full||wi===0)?WEEK_UNITS[wi].u['數學']:WEEK_UNITS[wi-1].u['數學'],l:PRAC['數學']});
+ if(!pl[1].some(t=>t.id===id)){pl[1].push({id,s:'數學',n:WEEK_UNITS[wi].full?RANGE_PRACTICE:UNIT_PRACTICE,a:'20:30',b:'21:00',u:(WEEK_UNITS[wi].full||wi===0)?WEEK_UNITS[wi].u['數學']:WEEK_UNITS[wi-1].u['數學'],l:PRAC['數學']});
   pl[1].sort((x,y)=>x.a.localeCompare(y.a))}});
 // 本機存過的舊預載計劃也要補上週四國文練習（第1–5週週四20:30–21:00，只補缺漏，不動其他編輯與勾選 id）；段考週週四1/21不排不補
 Object.entries(WEEKS).forEach(([k,pl])=>{const wi=WEEK_UNITS.findIndex(w=>w.start===k);
@@ -270,11 +273,11 @@ Object.entries(WEEKS).forEach(([k,pl])=>{const wi=WEEK_UNITS.findIndex(w=>w.star
  const id=(wi===0?'w3':`w${wi}_3`)+'c',ex=pl[3].find(t=>t.id===id);
  // 1/14舊版國文格改考古題模擬（家長已改過名稱者不覆寫）
  if(wi===4&&ex&&ex.n==='做練習+訂正錯題'){ex.n='考古題模擬+訂正錯題';migDirty=true}
- else if(!ex){pl[3].push({id,s:'國文',n:WEEK_UNITS[wi].full?'考古題模擬+訂正錯題':'做練習+訂正錯題',a:'20:30',b:'21:00',u:WEEK_UNITS[wi].u['國文'],l:WEEK_UNITS[wi].full?PAST:PRAC['國文']});
+ else if(!ex){pl[3].push({id,s:'國文',n:WEEK_UNITS[wi].full?'考古題模擬+訂正錯題':UNIT_PRACTICE,a:'20:30',b:'21:00',u:WEEK_UNITS[wi].u['國文'],l:WEEK_UNITS[wi].full?PAST:PRAC['國文']});
   pl[3].sort((x,y)=>x.a.localeCompare(y.a))}});
 // 本機存過的舊預載計劃也要補上 12/21 週一20:30國文L7練習（只補這一天缺漏，不動其他編輯與勾選 id）
 if(WEEKS['2026-12-21']&&WEEKS['2026-12-21'][0]&&!WEEKS['2026-12-21'][0].some(t=>t.id==='w1_0c')){
- WEEKS['2026-12-21'][0].push({id:'w1_0c',s:'國文',n:'做練習+訂正錯題',a:'20:30',b:'21:00',u:'L7 兒時記趣',l:PRAC['國文']});
+ WEEKS['2026-12-21'][0].push({id:'w1_0c',s:'國文',n:UNIT_PRACTICE,a:'20:30',b:'21:00',u:'L7 兒時記趣',l:PRAC['國文']});
  WEEKS['2026-12-21'][0].sort((x,y)=>x.a.localeCompare(y.a))}
 // 舊雲端/本機計劃套用 12/22 週二修改（只改這一天）：21:30國文練習舊預設範圍L8改L7、補21:00國文L8影片格；
 // 家長已改過該格科目/名稱/時間/範圍者不覆寫，21:00已有其他格時不硬加，依id防重複；標 migDirty 同步
@@ -319,6 +322,16 @@ Object.values(WEEKS).forEach(pl=>pl.forEach(ts=>ts.forEach(t=>{
 // 第5週所有考古題模擬格結束時間改開始+35分鐘（舊雲端/本機一併修正；家長改過開始時間者以其開始算，只改結束；非模擬格不動）
 if(WEEKS['2027-01-11'])WEEKS['2027-01-11'].forEach(ts=>ts.forEach(t=>{
  if(String(t.n||'').startsWith('考古題模擬')&&t.a&&t.b!==mockEnd(t.a)){t.b=mockEnd(t.a);migDirty=true}}));
+// 五科練習新設定標籤同步（2026-12-22）：舊雲端/本機預載格「做練習+訂正錯題」改標單元/範圍題數與分鐘。
+// 只改預載 id 且連結仍直達該科練習頁的格子，保留 id、時間、範圍、連結與勾選；家長自訂名稱不覆寫。
+// 週日生物累積範圍（w1_6bio/w2_6bio/w3_6bio）與第5週數學全範圍（w4_1m）為範圍練習，其餘為單元練習；
+// 考古題模擬、單字、影片、跨單元與段考週最後複習格不動。
+Object.values(WEEKS).forEach(pl=>pl.forEach(ts=>ts.forEach(t=>{
+ if(t.n!=='做練習+訂正錯題')return;
+ if(!/^w(?:\d+_\d+|\d+)(?:b|c|m|p|bio)$/.test(String(t.id||'')))return;
+ const expected=t.s==='生物'?PRAC['自然']:PRAC[t.s];
+ if(!expected||t.l!==expected)return;
+ t.n=RANGE_PRACTICE_IDS.has(t.id)?RANGE_PRACTICE:UNIT_PRACTICE;migDirty=true})));
 }
 applyMigrations();
 const weekKey=()=>iso(mon(off));
