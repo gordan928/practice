@@ -544,15 +544,6 @@ function showHistory(i){VIEW="history";const rec=S.history[i];
  paintUpload(rec);window.scrollTo(0,0);}
 
 /* ===== 弱點分析 / 家長報告 / 補強提示詞 ===== */
-const GUIDE={
- "文法句型":{why:"規則只記得大概，主詞單複數、時態或問句語序一變就選錯。",steps:["先圈主詞，判斷單數還是複數、是什麼時態","把規則說成一句話（例：複數主詞用 are）","換一個主詞自己造一個新句子"],check:"換主詞、換情境的新句仍能選對並說出理由。"},
- "單字詞彙":{why:"單字只認得中文意思，換個句子或近義選項就分不出來。",steps:["把單字放回一個完整句子裡讀","和最容易混的單字並排比較（拼字＋意思）","自己用這個單字造一個生活化的句子"],check:"在沒看過的新句子裡能判斷意思並正確使用。"},
- "對話應答":{why:"只看單字猜，沒有抓問句在問什麼（人／地點／時間／能力）。",steps:["先圈疑問詞：Who／Where／When／What time","想想回答應該是人、地點還是時間","把問答連起來唸一遍檢查合不合理"],check:"換一組新對話，仍能依疑問詞選出合理回應。"},
- "閱讀理解":{why:"憑印象選，沒有回文章找證據，或被相似的選項騙。",steps:["先看題目問什麼，再回文章圈關鍵句","每個選項都問：文章哪一句支持它？","找不到證據的選項先刪掉"],check:"新短文能指出支持答案的那一句。"},
- "找錯修正":{why:"看得出怪怪的，但找不到錯在主詞、動詞還是語序。",steps:["逐步檢查：主詞→be動詞／助動詞→動詞形式→語序","把正確寫法寫在旁邊對照","記下這次錯誤類型，下次先檢查它"],check:"給一個新的錯誤句子，能指出錯誤並改對。"}
-};
-const guideOf=cat=>GUIDE[cat]||{why:"這個概念還不熟，需要換個問法驗證。",
- steps:["先用自己的話說出概念","做一道換情境的變式題","隔天再驗證一次"],check:"新題答對且能說明理由。"};
 function groupStat(rows,keyFn,labelFn){
  const m={};
  for(const r of rows){const k=keyFn(r);
@@ -620,27 +611,19 @@ function analysisHtml(rec){const a=analyze(rec);
  <h3>依課次（弱到強）</h3><div class="tableWrap"><table><tr><th>課次</th><th>答對</th><th>正確率</th><th>訊號</th></tr>
  ${statRows(a.byUnit)}</table></div>
  <p class="muted">樣本只有這回 ${rec.total} 題，正確率是方向參考；題數少的課次／題型不要過度解讀，累積幾回再看趨勢。</p></div>`;
- h+=`<div class="card"><h2>🎯 不熟概念：後續引導與加強</h2>`;
+ h+=`<div class="card"><h2>🎯 不熟概念與錯題加強</h2>`;
  if(!top.length)h+=`<p>這回沒有答錯、猜對或不確定的概念。下一步做 20 題遷移測驗，用全新題目確認是真的會。</p>`;
- top.forEach((g,i)=>{const gd=guideOf(g.cat),ev=g.evidence[0];
+ top.forEach((g,i)=>{const ev=g.evidence[0];
   h+=`<div class="weak"><p><span class="badge">優先 ${i+1}</span>
    <b>${esc(g.label)}</b> <span class="muted">${esc(UMAP[g.unit].title)}・${esc(g.cat)}</span></p>
    <p>${g.wrong?`錯 ${g.wrong} 題`:""}${g.confWrong?`・很確定卻錯 ${g.confWrong} 題（觀念錯誤）`:""}
    ${g.guessed?`・猜對 ${g.guessed} 題`:""}${g.unsure?`・不確定答對 ${g.unsure} 題`:""}</p>
    ${ev?`<div class="exp">關鍵解析：${esc(ev.q.exp)}</div>`:""}
-   <p><b>可能原因：</b>${esc(gd.why)}</p>
-   <ol>${gd.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>
-   <p><b>算學會的標準：</b>${esc(gd.check)}</p>
    <p class="muted">${esc(trioProgressText(g.key))}。當天做3題類似練習不算精熟，隔天變式驗證通過才算掌握。</p>
    <div class="row"><button onclick="startTrio('${g.key}')">錯題加強3題</button>
    <button class="secondary" onclick="startCatDrill('${g.cat}')">加強「${esc(g.cat)}」題型</button></div></div>`;});
  const topNames=top.slice(0,3).map(g=>g.label).join("、")||"目前無弱點";
- h+=`<h3>接下來這樣排</h3><ol>
-  <li><b>今天（約 20 分鐘）：</b>先補優先 1–3（${esc(topNames)}），每個概念先看解析、用自己的話說一遍，再按「錯題加強3題」做3題類似練習（基本／換情境／遷移），不要重做原題。</li>
-  <li><b>明天（約 10 分鐘）：</b>做「概念複習（變式題）」，到期概念換問法再通過一次才算掌握。</li>
-  <li><b>3 天後：</b>做一次段考範圍複習或模擬測驗，檢查新題分數有沒有跟上。</li>
-  <li><b>考前：</b>只看仍未掌握的概念清單＋20 題遷移測驗；新題正確率 ≥85% 且猜對 ≤1 題，才算真的準備好。</li></ol>
-  ${top.length?`<button onclick="startWeakDrill()">⚡ 一鍵錯題加強（每概念3題類似練習）</button>`:""}
+ h+=`  ${top.length?`<button onclick="startWeakDrill()">⚡ 一鍵錯題加強（每概念3題類似練習）</button>`:""}
   </div>`;
  h+=`<div class="card"><h2>👨‍👩‍👧 家長報告與快速補強提示詞</h2>
  <p class="muted">把這回作答結果整理成給家長看的報告；也可以產生一段完整提示詞，
@@ -839,25 +822,16 @@ ${statLines(a.byCat)}
 ${statLines(a.byUnit)}
 
 五、最需要補強的不熟概念（依優先順序）
-${top.length?top.map((g,i)=>{const gd=guideOf(g.cat);
+${top.length?top.map((g,i)=>{
 return `${i+1}. ${g.label}（${UMAP[g.unit].title}・${g.cat}）`+
 `${g.wrong?`錯 ${g.wrong} 題`:""}${g.confWrong?`、很確定卻錯 ${g.confWrong} 題`:""}`+
-`${g.guessed?`、猜對 ${g.guessed} 題`:""}${g.unsure?`、不確定答對 ${g.unsure} 題`:""}\n`+
-` 可能原因：${gd.why}\n 補強方法：${gd.steps.join("；")}\n`+
-` 算學會的標準：${gd.check}`;}).join("\n"):"- 這回沒有不熟概念，下一步用全新的遷移測驗確認。"}
+`${g.guessed?`、猜對 ${g.guessed} 題`:""}${g.unsure?`、不確定答對 ${g.unsure} 題`:""}`;}).join("\n"):"- 這回沒有不熟概念，下一步用全新的遷移測驗確認。"}
 ${pend.length?`\n目前累計待複習概念共 ${pend.length} 個：${pend.slice(0,12).map(c=>c.label).join("、")}${pend.length>12?"…":""}`:""}
 
 六、錯題與不確定題證據（供家長／老師檢討）
 ${evidenceLines(a,25)||"- 無"}
 
-七、建議的後續安排
-1. 今天約 20 分鐘：只補優先 1–3 的概念。先讓她用自己的話說出文法規則或單字用法，再做換情境的變式題；不要重做原題背答案。
-2. 明天約 10 分鐘：做網站的「概念複習（變式題）」，到期概念再通過一次才算掌握。
-3. 3 天後：做段考範圍複習或模擬測驗，重點看新題分數是否跟上。
-4. 考前：只複習仍未掌握的概念，並做 20 題全是新題的遷移測驗；新題 ≥85 分且猜對 ≤1 題，才算準備好。
-5. 家長陪伴方式：少問「答案是什麼」，多問「主詞是誰、動詞為什麼用這個形式」「換個主詞還成立嗎」；答錯先給提示，不直接公布答案。
-
-八、下一次檢查重點
+七、下一次檢查重點
 - 新題分數是否提升、與看過的題差距是否縮小
 - 猜對與「很確定卻答錯」是否減少
 - 本次優先概念在變式題與隔天驗證是否都通過
