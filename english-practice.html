@@ -126,7 +126,8 @@ function fmtDate(ts){const d=new Date(ts),p=n=>String(n).padStart(2,"0");
 function dueConcepts(){const now=Date.now();
  return Object.entries(S.concepts).filter(([k,c])=>c.stage<2&&c.due<=now)
  .sort((a,b)=>a[1].due-b[1].due).map(([k,c])=>({key:k,...c}));}
-function pendingConcepts(){return Object.values(S.concepts).filter(c=>c.stage<2);}
+function pendingConcepts(){return Object.entries(S.concepts).filter(([k,c])=>c.stage<2)
+ .map(([k,c])=>({...c,key:k,label:conceptNameByKey(k,c.label)}));}
 let timer=null;let VIEW="home";
 function stopTimer(){if(timer){clearInterval(timer);timer=null;}}
 function elapsed(run){return run.elapsedBase+(Date.now()-run.startedAt)/1000;}
@@ -359,7 +360,7 @@ function prevQ(){const run=S.session;if(!run||run.idx===0)return;run.idx--;
  save();renderRun();}
 
 function queueConcept(q,stage,due){const old=S.concepts[q.concept]||{};
- S.concepts[q.concept]={...old,label:q.label,unit:q.unit,cat:q.cat,
+ S.concepts[q.concept]={...old,label:conceptNameOf(q),unit:q.unit,cat:q.cat,
   stage:stage,due:due,last:Date.now()};}
 function confirmAnswer(){const run=S.session;if(!run)return home();
  const q=curQ(run),cur=run.cur;
@@ -413,7 +414,7 @@ function finishRun(){stopTimer();const run=S.session;if(!run)return;
   S.seen[id]=(S.seen[id]||0)+1;
   if(run.mode==="review"){
    const tkey=(run.reviewTargets||[])[run.qids.indexOf(id)]||q.concept;
-   const c=S.concepts[tkey]||{label:q.label,unit:q.unit,cat:q.cat,stage:0,due:Date.now()};
+   const c=S.concepts[tkey]||{label:conceptNameOf(q),unit:q.unit,cat:q.cat,stage:0,due:Date.now()};
    const setStage=(stage,due)=>{S.concepts[tkey]={...c,stage,due,last:Date.now()};};
    if(a.firstCorrect&&a.conf==="sure"){
     if(c.stage===1&&c.due<=Date.now())setStage(2,Date.now());
@@ -441,7 +442,7 @@ function finishRun(){stopTimer();const run=S.session;if(!run)return;
    const done=mine.filter(id=>run.answers[id]).length;
    const ok=mine.filter(id=>run.answers[id]&&run.answers[id].firstCorrect).length;
    const q0=QUESTIONS.find(q=>q.concept===key);
-   const old=S.concepts[key]||{label:q0?q0.label:key,unit:q0?q0.unit:"",
+   const old=S.concepts[key]||{label:conceptNameByKey(key),unit:q0?q0.unit:"",
      cat:q0?q0.cat:"",stage:0,due:Date.now()};
    S.concepts[key]={...old,trioProgress:{done,total:mine.length,correct:ok,
      date:fmtDate(Date.now()).slice(0,10),at:Date.now()}};}}
@@ -577,7 +578,7 @@ function analyze(rec){
   .sort((a,b)=>(a.key==="一般題"?0:1)-(b.key==="一般題"?0:1));
  const byUnit=groupStat(rows,r=>r.q.unit,r=>UMAP[r.q.unit].title)
   .sort((a,b)=>a.acc-b.acc||b.priority-a.priority);
- const weakConcepts=groupStat(rows,r=>r.q.concept,r=>r.q.label)
+ const weakConcepts=groupStat(rows,r=>r.q.concept,r=>conceptNameOf(r.q))
   .filter(g=>g.priority>0).sort((a,b)=>b.priority-a.priority);
  const reasons={};let unanswered=0;
  for(const r of rows){if(r.d.reason)reasons[r.d.reason]=(reasons[r.d.reason]||0)+1;
@@ -702,10 +703,25 @@ function drillPool(concepts,cats,n){
 function startConceptDrill(concept){
  const q0=Object.values(QMAP).find(q=>q.concept===concept);
  const qs=drillPool([concept],q0?[q0.cat]:[],8);
- startRun("drill","弱點加強："+(q0?q0.label:concept),qs);}
+ startRun("drill","弱點加強："+(q0?conceptNameOf(q0):conceptNameByKey(concept)),qs);}
 function startCatDrill(cat){
  const qs=pick(QUESTIONS.filter(q=>!q.variant&&q.cat===cat),10);
  startRun("drill","題型加強："+cat,qs);}
+
+
+/* 概念顯示名：模擬題 label 是卷別題號，弱點/待複習改顯示概念名（不改 concept key，進度不變） */
+function conceptNameOf(q){
+ if(!q)return "";
+ const label=q.label||"";
+ if(label&&!/第\d+題/.test(label))return label;
+ let s=String(q.concept||label);
+ s=s.replace(/^[a-z]+\d*-/,"").replace(/^模擬・/,"").replace(/^[a-z]+-/,"");
+ return s||label;}
+function conceptNameByKey(key,label){
+ if(label&&!/第\d+題/.test(label))return label;
+ const q=Object.values(QMAP).find(x=>x.concept===key);
+ if(q)return conceptNameOf(q);
+ return String(key||label||"").replace(/^[a-z]+\d*-/,"").replace(/^模擬・/,"").replace(/^[a-z]+-/,"");}
 
 /* ===== 錯題加強：錯1題（同概念合併）出3題類似練習 =====
    第1題同概念基本、第2題換情境/換問法、第3題遷移/圖表整合。
@@ -715,23 +731,38 @@ const TRIO_LABELS=["第1題・同概念基本","第2題・換情境換問法","�
 function trioPool(concept,excludeIds){
  const ex=new Set(excludeIds||[]),used=new Set(),out=[];
  const q0=Object.values(QMAP).find(q=>q.concept===concept);
- const same=QUESTIONS.filter(q=>q.concept===concept&&!ex.has(q.id));
- const widen=QUESTIONS.filter(q=>q.concept!==concept&&!ex.has(q.id)&&q0&&
-   ((q.unit===q0.unit&&q.cat===q0.cat)||q.unit===q0.unit||q.cat===q0.cat));
+ if(!q0)return out;
+ /* 備援只限同章節（同 unit）逐課練習池，絕不跨章/跨科抽題；
+    同章內再依概念關鍵詞與題型對映排序，模擬專屬概念也抽得到貼近的類似題。 */
+ const name=conceptNameByKey(concept);
+ const grams=new Set();
+ for(let i=0;i+1<name.length;i++){const g=name.slice(i,i+2);
+  if(/[一-鿿]{2}/.test(g))grams.add(g);}
+ const kwCat=[["單字","單字"],["文法","文法"],["閱讀","閱讀"],["字音","字音"],
+  ["字形","字"],["詞義","詞義"],["成語","成語"],["修辭","修辭"],["圖表","圖表"],
+  ["克漏字","克漏字"]].filter(([k])=>name.includes(k)).map(x=>x[1]);
+ const score=q=>{let s=0;
+  if(q.concept===concept)s+=100;
+  if(q.cat===q0.cat)s+=8;
+  if(kwCat.some(k=>String(q.cat).includes(k)))s+=12;
+  const hay=conceptNameOf(q)+" "+q.cat;
+  grams.forEach(g=>{if(hay.includes(g))s+=3;});
+  return s;};
+ const cand=QUESTIONS.filter(q=>!ex.has(q.id)&&q.unit===q0.unit)
+  .map(q=>({q,s:score(q)})).sort((a,b)=>b.s-a.s);
  const isFig=q=>/圖表|實驗判讀|資料判讀/.test(q.cat)||!!q.passage;
  const tiers=[
   q=>!q.variant&&q.level!=="挑戰",
   q=>q.variant||q.level!=="挑戰",
   q=>q.level==="挑戰"||isFig(q)];
  for(let t=0;t<3;t++){
-  let pool=same.filter(q=>!used.has(q.id)&&tiers[t](q));
-  if(t===1){const v=pool.filter(q=>q.variant);if(v.length)pool=v;}
-  if(!pool.length)pool=same.filter(q=>!used.has(q.id));
-  if(!pool.length)pool=widen.filter(q=>!used.has(q.id)&&tiers[t](q));
-  if(!pool.length)pool=widen.filter(q=>!used.has(q.id));
-  if(!pool.length)pool=QUESTIONS.filter(q=>!used.has(q.id)&&!ex.has(q.id));
+  let pool=cand.filter(({q})=>!used.has(q.id)&&tiers[t](q));
+  if(t===1){const v=pool.filter(({q})=>q.variant);if(v.length)pool=v;}
+  if(!pool.length)pool=cand.filter(({q})=>!used.has(q.id));
   if(!pool.length)break;
-  const q=pick(pool,1)[0];used.add(q.id);out.push(q);}
+  const top=pool[0].s;
+  const best=top>0?pool.filter(x=>x.s>=top-2):pool;
+  const q=pick(best.map(x=>x.q),1)[0];used.add(q.id);out.push(q);}
  return out;}
 function trioExclude(concept){
  if(!lastRec)return[];
@@ -743,7 +774,7 @@ function startTrio(concept){
  const qs=trioPool(concept,trioExclude(concept));
  if(!qs.length){toast("這個概念目前沒有可練習的題目。");return;}
  const levels={};qs.forEach((q,i)=>levels[q.id]=TRIO_LABELS[i]);
- startRun("trio","錯題加強3題："+(q0?q0.label:concept),qs,false,
+ startRun("trio","錯題加強3題："+(q0?conceptNameOf(q0):conceptNameByKey(concept)),qs,false,
   {trioConcepts:[concept],trioLevels:levels});}
 function trioProgressText(key){
  const c=S.concepts[key],p=c&&c.trioProgress;
