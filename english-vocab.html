@@ -17,7 +17,7 @@ const RATIO_UNTIL=new Date(2027,0,21); // 第三次段考 1/19-20，段考前（
 const ratioMode=()=>new Date()<RATIO_UNTIL;
 const SHEET_URL="https://script.google.com/macros/s/AKfycbzH5hx88Onv0XBbX9jNTB5swbhMSsg8ukk8F_dnTFMrdkVNz_drSIYOU9RbLSsfEXWK/exec";
 const pendKey='annie_vocab_pending_uploads_v1';
-let runStart=0,runWrong=[];
+let runStart=0,runWrong=[],vocabGuardArmedAt=0,vocabSwitchSubmitted=false;
 const getPend=()=>JSON.parse(localStorage.getItem(pendKey)||'[]');
 const setPend=a=>localStorage.setItem(pendKey,JSON.stringify(a));
 // 最近成績：顯示最近3筆、背後保留50筆，並併入雲端同步
@@ -175,8 +175,8 @@ for(const kind of wordKinds){
 const out=[];while(out.length<plan.total){for(const kind of shuffle(Object.keys(groups).filter(k=>groups[k].length))){if(groups[kind].length)out.push(groups[kind].shift())}}return out}
 function mixedStart(){const plan=mixedPlan();
 const rows=KIND_LABELS.map(([k,label])=>`<p>${MODES[k].icon} ${label}：<b>${plan.counts[k]} 題</b>${plan.counts[k]<5?'（此範圍題池只有 '+plan.counts[k]+' 題，全部出）':''}</p>`).join('');
-view.innerHTML=`<div class="card"><div class="word" style="font-size:30px">📝 混合測驗</div><p>五種題型混合成一份，不能只挑簡單的做喔！<br>共 <b>${plan.total} 題</b>，限時 <b>${plan.sec/60} 分鐘</b>，題型會交錯出現。</p>${rows}${ratioMode()?'<p>📌 段考前配比：<b>七上 18 題（約七成）＋2000單字 7 題（約三成）</b></p>':''}<p>答錯和沒寫完的會進「錯字複習」，成績一次上傳。</p><button class="btn primary" id="go">開始混合測驗</button></div>${recentHTML()}`;
-$('#go').onclick=()=>{runMode='mixed';queue=buildMixedQueue();qi=0;score=0;runStart=Date.now();runWrong=[];questionQ();startTimer(plan.sec,mixedEnd)}}
+view.innerHTML=`<div class="card"><div class="word" style="font-size:30px">📝 混合測驗</div><p>五種題型混合成一份，不能只挑簡單的做喔！<br>共 <b>${plan.total} 題</b>，限時 <b>${plan.sec/60} 分鐘</b>，題型會交錯出現。</p>${rows}${ratioMode()?'<p>📌 段考前配比：<b>七上 18 題（約七成）＋2000單字 7 題（約三成）</b></p>':''}<p>答錯和沒寫完的會進「錯字複習」，成績一次上傳。</p><p>⚠️ 作答中切換分頁或視窗會直接交卷。</p><button class="btn primary" id="go">開始混合測驗</button></div>${recentHTML()}`;
+$('#go').onclick=()=>{runMode='mixed';queue=buildMixedQueue();qi=0;score=0;runStart=Date.now();runWrong=[];vocabSwitchSubmitted=false;vocabGuardArmedAt=Date.now();questionQ();startTimer(plan.sec,mixedEnd)}}
 function questionQ(){if(qi>=queue.length)return runMode==='wrong'?wrongEnd():mixedEnd();const q=queue[qi];if(q.kind==='spell')spellQ(q);else choiceQ(q)}
 function choiceQ(q){const x=q.x;
 view.innerHTML=`<div class="meta"><span>第 ${qi+1} / ${queue.length} 題</span><span class="timer" id="timer"></span></div><div class="bar"><i style="width:${qi/queue.length*100}%"></i></div>
@@ -194,15 +194,19 @@ $('#say').onclick=()=>speak(x.w);$('#inp').focus();
 const check=()=>{if($('#chk').disabled)return;const v=$('#inp').value.trim().toLowerCase(),ok=v===x.w.toLowerCase();q.result=ok;if(ok)score++;if(runMode==='wrong')q.wrongOutcome=recordWrongResult(q,ok);else if(!ok){addWrong(x.w);runWrong.push(x.w)}
 $('#fb').innerHTML=`<p>${ok?'🎉 拼對了！':'💡 正確拼法：<b>'+x.w+'</b>'}</p>${wrongOutcomeHTML(q)}${spellExplainHTML(x,v,ok)}<button class="btn primary" id="nx">下一題 ➡</button>`;$('#chk').disabled=true;$('#nx').onclick=()=>{qi++;questionQ()}};
 $('#chk').onclick=check;$('#inp').onkeydown=e=>{if(e.key==='Enter')check()}}
+function vocabSwitchAutoSubmit(){if(runMode!=='mixed'||!queue.length||mixedEnd.done===queue||vocabSwitchSubmitted)return;
+if(Date.now()-vocabGuardArmedAt<1000)return;vocabSwitchSubmitted=true;mixedEnd()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)vocabSwitchAutoSubmit()});
+window.addEventListener('blur',vocabSwitchAutoSubmit);
 function mixedEnd(){if(mixedEnd.done===queue)return;mixedEnd.done=queue;stopTimer();
 const unanswered=queue.filter(q=>q.result===undefined);
 if(unanswered.length){unanswered.forEach(q=>{addWrong(q.x.w);runWrong.push(q.x.w)})}
 const stats=KIND_LABELS.map(([k,label])=>{const qs=queue.filter(q=>q.kind===k);return{label,total:qs.length,correct:qs.filter(q=>q.result).length}});
 const srcStats=['七上','2000'].map(src=>{const qs=queue.filter(q=>q.src===src);return{src,label:src==='七上'?'七上':'2000單字',total:qs.length,correct:qs.filter(q=>q.result).length}}).filter(x=>x.total);
-const detail=stats.map(x=>x.label+' '+x.correct+'/'+x.total).join('・')+'｜來源 '+srcStats.map(x=>x.label+' '+x.correct+'/'+x.total).join('・');
+const detail=(vocabSwitchSubmitted?'因切換視窗自動交卷｜':'')+stats.map(x=>x.label+' '+x.correct+'/'+x.total).join('・')+'｜來源 '+srcStats.map(x=>x.label+' '+x.correct+'/'+x.total).join('・');
 const up=uploadScore('混合測驗（五種題型）',score,queue.length,detail);
 const wrongQ=getWrong().map(w=>PHRASES.find(x=>x.w===w)||W7.find(x=>x.w===w)||W.find(x=>x.w===w)).filter(Boolean).reduce((n,x)=>n+modesFor(x).filter(m=>!passedFor(x).includes(m)).length,0);
-view.innerHTML=`<div class="card"><div class="word" style="font-size:34px">🏁 混合測驗完成</div><p style="font-size:22px">答對 ${score} / ${queue.length} 題</p>${stats.map(x=>`<p>${x.label}：<b>${x.correct} / ${x.total}</b></p>`).join('')}${srcStats.map(x=>`<p>來源・${x.label}：<b>${x.correct} / ${x.total}</b></p>`).join('')}${unanswered.length?`<p>⏰ 有 ${unanswered.length} 題沒寫完，已加入「錯字複習」</p>`:'<p>錯字已加入「錯字複習」</p>'}<p>${up}</p><div class="row">${wrongQ?'<button class="btn primary" id="goWrong">📌 現在做錯字練習（'+wrongQ+'題）</button>':''}<button class="btn${wrongQ?'':' primary'}" onclick="render()">再測一次</button></div></div>${recentHTML()}`;
+view.innerHTML=`<div class="card"><div class="word" style="font-size:34px">🏁 混合測驗完成</div>${vocabSwitchSubmitted?'<p>⚠️ 因切換視窗自動交卷</p>':''}<p style="font-size:22px">答對 ${score} / ${queue.length} 題</p>${stats.map(x=>`<p>${x.label}：<b>${x.correct} / ${x.total}</b></p>`).join('')}${srcStats.map(x=>`<p>來源・${x.label}：<b>${x.correct} / ${x.total}</b></p>`).join('')}${unanswered.length?`<p>⏰ 有 ${unanswered.length} 題沒寫完，已加入「錯字複習」</p>`:'<p>錯字已加入「錯字複習」</p>'}<p>${up}</p><div class="row">${wrongQ?'<button class="btn primary" id="goWrong">📌 現在做錯字練習（'+wrongQ+'題）</button>':''}<button class="btn${wrongQ?'':' primary'}" onclick="render()">再測一次</button></div></div>${recentHTML()}`;
 const gw=$('#goWrong');if(gw)gw.onclick=()=>{mode='wrong';document.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x.dataset.m==='wrong'));wrongStart()}}
 
 function makeWrongQ(x,wmode){
