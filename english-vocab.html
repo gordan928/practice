@@ -189,7 +189,7 @@ $('#nx').onclick=()=>{qi++;questionQ()}})}
 function spellQ(q){const x=q.x,hint=x.w[0]+' _'.repeat(x.w.length-1);
 view.innerHTML=`<div class="meta"><span>第 ${qi+1} / ${queue.length} 題</span><span class="timer" id="timer"></span></div>
 <div class="card" style="margin-top:14px;min-height:auto"><div class="unit">${x.label}・中→英拼字${x.src==='七上'?'・'+x.pos:''}</div><div class="zh">${x.zh}</div><p>提示：<b>${hint}</b>（${x.w.length} 個字母）</p><p class="ex">${x.ex.replace(new RegExp(x.w,'i'),'______')}</p>
-<input id="inp" autocomplete="off" placeholder="輸入英文單字"><div class="row"><button class="btn" id="say">🔊 聽發音</button><button class="btn primary" id="chk">檢查</button></div><div id="fb"></div></div>`;
+<input id="inp" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="輸入英文單字"><div class="row"><button class="btn" id="say">🔊 聽發音</button><button class="btn primary" id="chk">檢查</button></div><div id="fb"></div></div>`;
 $('#say').onclick=()=>speak(x.w);$('#inp').focus();
 const check=()=>{if($('#chk').disabled)return;const v=$('#inp').value.trim().toLowerCase(),ok=v===x.w.toLowerCase();q.result=ok;if(ok)score++;if(runMode==='wrong')q.wrongOutcome=recordWrongResult(q,ok);else if(!ok){addWrong(x.w);runWrong.push(x.w)}
 $('#fb').innerHTML=`<p>${ok?'🎉 拼對了！':'💡 正確拼法：<b>'+x.w+'</b>'}</p>${wrongOutcomeHTML(q)}${spellExplainHTML(x,v,ok)}<button class="btn primary" id="nx">下一題 ➡</button>`;$('#chk').disabled=true;$('#nx').onclick=()=>{qi++;questionQ()}};
