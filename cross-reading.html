@@ -134,7 +134,7 @@ function submit(timedOut){
   const stem=q.stem||('第 '+q.n+' 格應填入哪一個？');const mine=answers[q.n]||'未作答';
   body+=`<article class="q"><h3>${answers[q.n]===q.answer?'✅':'❌'} ${q.n}. ${esc(stem)}</h3>
   ${q.options.map((o,i)=>{const L='ABCD'[i];return `<button class="opt ${L===q.answer?'ok':(L===answers[q.n]?'no':'')}" disabled><b>(${L})</b> ${esc(o)}</button>`}).join('')}
-  <div class="explain"><b>你的答案：${mine}｜正確答案：${q.answer}</b><br>${esc(q.explanation)}</div></article>`;
+  <div class="explain"><b>你的答案：${mine}｜正確答案：${q.answer}</b>${answers[q.n]===q.answer?`<details><summary style="cursor:pointer;font-weight:700">看解析</summary>${esc(q.explanation)}</details>`:`<br>${esc(q.explanation)}`}</div></article>`;
  });
  app.innerHTML=`<span class="badge">${title()}</span><div class="card center"><div class="score">${Math.round(correct/p.questions.length*100)} 分</div>
  <p>答對 ${correct}/${p.questions.length} 題・用時 ${fmt(sec)}${timedOut?'・⏰ 時間到自動交卷':''}${switchSubmitted?'・⚠️ 因切換視窗自動交卷':''}</p><p>${wrong.length?'錯題：第 '+wrong.join('、')+' 題':'全部答對！'}</p><div class="note">${esc(uploadMsg)}</div>
