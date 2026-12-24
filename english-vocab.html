@@ -194,8 +194,10 @@ $('#say').onclick=()=>speak(x.w);$('#inp').focus();
 const check=()=>{if($('#chk').disabled)return;const v=$('#inp').value.trim().toLowerCase(),ok=v===x.w.toLowerCase();q.result=ok;if(ok)score++;if(runMode==='wrong')q.wrongOutcome=recordWrongResult(q,ok);else if(!ok){addWrong(x.w);runWrong.push(x.w)}
 $('#fb').innerHTML=`<p>${ok?'🎉 拼對了！':'💡 正確拼法：<b>'+x.w+'</b>'}</p>${wrongOutcomeHTML(q)}${spellExplainHTML(x,v,ok)}<button class="btn primary" id="nx">下一題 ➡</button>`;$('#chk').disabled=true;$('#nx').onclick=()=>{qi++;questionQ()}};
 $('#chk').onclick=check;$('#inp').onkeydown=e=>{if(e.key==='Enter')check()}}
-function vocabSwitchAutoSubmit(){if(runMode!=='mixed'||!queue.length||mixedEnd.done===queue||vocabSwitchSubmitted)return;
-if(Date.now()-vocabGuardArmedAt<1000)return;vocabSwitchSubmitted=true;mixedEnd()}
+function vocabSwitchAutoSubmit(){if(!queue.length||vocabSwitchSubmitted)return;
+if(Date.now()-vocabGuardArmedAt<1000)return;
+if(runMode==='mixed'&&mixedEnd.done!==queue){vocabSwitchSubmitted=true;mixedEnd()}
+else if(runMode==='wrong'&&wrongEnd.done!==queue){vocabSwitchSubmitted=true;wrongEnd()}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)vocabSwitchAutoSubmit()});
 window.addEventListener('blur',vocabSwitchAutoSubmit);
 function mixedEnd(){if(mixedEnd.done===queue)return;mixedEnd.done=queue;stopTimer();
@@ -223,18 +225,19 @@ const pending=items.map(x=>({x,modes:modesFor(x).filter(m=>!passedFor(x).include
 const out=[],max=Math.max(0,...pending.map(o=>o.modes.length));
 for(let layer=0;layer<max;layer++)for(const o of pending)if(o.modes[layer])out.push(makeWrongQ(o.x,o.modes[layer]));
 return out}
-function wrongStart(){queue=buildWrongQueue();if(!queue.length){wrongView();return}runMode='wrong';qi=0;score=0;runStart=Date.now();runWrong=[];runLearned=0;wrongEnd.done=null;questionQ()}
+function wrongStart(){queue=buildWrongQueue();if(!queue.length){wrongView();return}runMode='wrong';qi=0;score=0;runStart=Date.now();runWrong=[];runLearned=0;wrongEnd.done=null;vocabSwitchSubmitted=false;vocabGuardArmedAt=Date.now();questionQ()}
 function wrongEnd(){if(wrongEnd.done===queue)return;wrongEnd.done=queue;stopTimer();
 const remain=getWrong().length;
-const up=uploadScore('錯字練習',score,queue.length,'完全學會移出 '+runLearned+' 個・剩餘錯字 '+remain+' 個');
-view.innerHTML=`<div class="card"><div class="word" style="font-size:34px">🏁 錯字練習完成</div><p style="font-size:22px">本輪答對 ${score} / ${queue.length} 題</p><p>🏆 完全學會、移出錯字本：<b>${runLearned} 個</b></p><p>${remain?'📌 還剩 <b>'+remain+' 個</b>錯字留在錯字本（沒全通過的模式下次再練）。':'🎉 錯字本清空了！'}</p><p>${up}</p><div class="row">${remain?'<button class="btn primary" id="again">再練一次</button>':''}<button class="btn" onclick="render()">回錯字清單</button></div></div>${recentHTML()}`;
+const unanswered=queue.filter(q=>q.result===undefined).length;
+const up=uploadScore('錯字練習',score,queue.length,(vocabSwitchSubmitted?'因切換視窗結束本輪・未答 '+unanswered+' 題不算通過・':'')+'完全學會移出 '+runLearned+' 個・剩餘錯字 '+remain+' 個');
+view.innerHTML=`<div class="card"><div class="word" style="font-size:34px">🏁 錯字練習完成</div>${vocabSwitchSubmitted?'<p>⚠️ 因切換視窗結束這一輪，未答的模式不算通過，錯字留在錯字本；已通過的進度有保留。</p>':''}<p style="font-size:22px">本輪答對 ${score} / ${queue.length} 題</p><p>🏆 完全學會、移出錯字本：<b>${runLearned} 個</b></p><p>${remain?'📌 還剩 <b>'+remain+' 個</b>錯字留在錯字本（沒全通過的模式下次再練）。':'🎉 錯字本清空了！'}</p><p>${up}</p><div class="row">${remain?'<button class="btn primary" id="again">再練一次</button>':''}<button class="btn" onclick="render()">回錯字清單</button></div></div>${recentHTML()}`;
 const ag=$('#again');if(ag)ag.onclick=wrongStart}
 function sweepLearned(){let changed=false;getWrong().forEach(w=>{const x=PHRASES.find(y=>y.w===w)||W7.find(y=>y.w===w)||W.find(y=>y.w===w);if(x&&modesFor(x).every(m=>passedFor(x).includes(m))){clearModeRecord(w);markRemoved(w);setWrong(getWrong().filter(z=>z!==w));changed=true}});return changed}
 window.__vocabAfterSync=function(){const changed=sweepLearned();refreshRecent();$('#wc').textContent=getWrong().length?'('+getWrong().length+')':'';if(mode==='wrong'&&runMode!=='wrong')wrongView();return changed};
 function wrongView(){sweepLearned();const list=getWrong().map(w=>PHRASES.find(x=>x.w===w)||W7.find(x=>x.w===w)||W.find(x=>x.w===w)).filter(Boolean).map(x=>({...x,ex:x.ex.replace('___',x.w)}));
 if(!list.length){view.innerHTML='<div class="card"><div class="word" style="font-size:30px">🎉 目前沒有錯字</div><p>測驗答錯的單字會自動收進來複習。</p></div>';return}
 const qCount=list.reduce((n,x)=>n+modesFor(x).filter(m=>!passedFor(x).includes(m)).length,0);
-view.innerHTML=`<div class="meta"><span>錯字 ${list.length} 個</span><span><button class="btn primary" id="startWrong">📌 開始錯字練習（${qCount} 題）</button></span></div><p class="sub">每個字英中、中英、拼字三種模式全答對才移出錯字本（片語是意思＋填空兩種）；答錯的模式下次再練，通過進度會記住。錯字不能手動移除，要重考通過才會消失。</p><div class="list">${list.map(x=>`<div class="item"><b style="font-size:20px">${x.w}</b> <span class="unit">${x.label||''}</span><br>${x.zh}<br><small>${x.ex}</small><br><span class="unit">進度：${progressHTML(x)}</span><br><button class="btn" data-say="${x.w}">🔊</button></div>`).join('')}</div>`;
+view.innerHTML=`<div class="meta"><span>錯字 ${list.length} 個</span><span><button class="btn primary" id="startWrong">📌 開始錯字練習（${qCount} 題）</button></span></div><p class="sub">每個字英中、中英、拼字三種模式全答對才移出錯字本（片語是意思＋填空兩種）；答錯的模式下次再練，通過進度會記住。錯字不能手動移除，要重考通過才會消失。⚠️ 練習中切換分頁或視窗會直接結束這一輪，未答的模式不算通過。</p><div class="list">${list.map(x=>`<div class="item"><b style="font-size:20px">${x.w}</b> <span class="unit">${x.label||''}</span><br>${x.zh}<br><small>${x.ex}</small><br><span class="unit">進度：${progressHTML(x)}</span><br><button class="btn" data-say="${x.w}">🔊</button></div>`).join('')}</div>`;
 $('#startWrong').onclick=wrongStart;
 document.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>speak(b.dataset.say))}
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-m]').forEach(x=>x.classList.remove('on'));b.classList.add('on');mode=b.dataset.m;render()});
