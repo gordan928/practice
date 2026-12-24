@@ -130,6 +130,18 @@ function elapsed(run){return run.elapsedBase+(Date.now()-run.startedAt)/1000;}
 function timeLimitFor(mode,n){if(mode==="papermock")return 35*60;if(mode==="unit")return 20*60;if(mode==="range")return 35*60;return ["random","transfer","mock"].includes(mode)?n*45:null;}
 function remainingSec(run){return run.timeLimitSec?Math.max(0,run.timeLimitSec-elapsed(run)):null;}
 function clockText(run){const r=remainingSec(run);return r===null?fmtTime(elapsed(run)):"⏳ 剩 "+fmtTime(r);}
+function switchAutoSubmit(){const run=S.session;
+ if(!run||VIEW!=="run"||run.mode==="review"||run.switchSubmitted)return;
+ if(Date.now()-(run.guardArmedAt||0)<1000)return;
+ run.switchSubmitted=true;run.autoSubmitReason="switch";
+ const q=curQ(run),cur=run.cur;
+ if(q&&cur&&cur.phase==="answer"&&cur.sel!==null&&cur.sel!==undefined&&
+  (!run.answers[q.id]||run.exam)){
+  run.answers[q.id]={sel:cur.sel,conf:cur.conf||"unsure",
+   firstCorrect:cur.sel===q.ans,attempts:(cur.attempts||0)+1};}
+ save();toast("偵測到切換分頁或視窗，已直接交卷。");finishRun();}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)switchAutoSubmit();});
+window.addEventListener("blur",()=>{switchAutoSubmit();});
 function expireRun(){const run=S.session;if(!run||run.timedOut)return;run.timedOut=true;
  const q=curQ(run),cur=run.cur;
  if(q&&cur&&cur.phase==="answer"&&cur.sel!==null&&cur.sel!==undefined&&
@@ -166,7 +178,7 @@ function home(){VIEW="home";stopTimer();const app=$("#app");
   <div class="stat"><b>${mastered}</b>已掌握概念</div></div>
   <p class="muted">答錯、猜對、不確定答對的概念會進複習；換個問法的變式題通過、隔天再通過，才算掌握。${tomorrow?`有 ${tomorrow} 個概念明天驗證。`:""}</p></div>`;
  h+=(typeof mockCardHtml==="function"?mockCardHtml():"");
- h+=`<div class="card"><h2>練習模式</h2><div class="grid">
+ h+=`<div class="card"><h2>練習模式</h2><p class="muted">⚠️ 作答中切換分頁或視窗會直接交卷（概念複習除外）。</p><div class="grid">
   <button class="mode" onclick="startReview()"><b>概念複習（變式題）</b><span>${due.length?`今天有 ${due.length} 個概念到期`:"目前沒有到期概念"}，不重考原題</span></button>
   <button class="mode" onclick="startTransfer()"><b>遷移測驗 20 題・15分鐘</b><span>全是沒看過的新題，考完才檢討，時間到自動交卷</span></button>
   <button class="mode" onclick="startMock()"><b>模擬測驗 35 題・26分15秒</b><span>全冊隨機，倒數計時，時間到自動交卷</span></button>
@@ -226,7 +238,7 @@ function discardRun(){
   "確定放棄");}
 function resumeRun(){const r=S.session;
  if(!r){toast("沒有做到一半的練習，從下方選一個模式開始吧。");return home();}
- r.startedAt=Date.now();save();renderRun();}
+ r.startedAt=Date.now();r.guardArmedAt=Date.now();save();renderRun();}
 
 function startRun(mode,title,qs,exam=false,extra=null){
  if(!qs.length){toast("目前沒有可練習的題目，先做其他練習吧。");return;}
@@ -241,6 +253,7 @@ function doStartRun(mode,title,qs,exam=false,extra=null){
   elapsedBase:0,startedAt:Date.now(),uploaded:false,timeLimitSec:timeLimitFor(mode,qs.length),timedOut:false,
   cur:{sel:null,conf:null,attempts:0,hint:0,phase:"answer",reason:null}};
  if(extra)Object.assign(S.session,extra);
+ S.session.guardArmedAt=Date.now();
  save();renderRun();}
 function startUnit(uid){const u=UMAP[uid];
  startRun("unit",u.title+" 練習",pickMixed(QUESTIONS.filter(q=>q.unit===uid&&!q.variant),25));}
@@ -277,6 +290,7 @@ function renderRun(){VIEW="run";stopTimer();const run=S.session;if(!run)return h
   <b>${esc(run.title)}</b><span class="muted">第 ${run.idx+1} / ${run.qids.length} 題・
   <span id="clock"${remainingSec(run)!==null&&remainingSec(run)<=60?' style="color:#c0392b;font-weight:700"':""}>${clockText(run)}</span></span></div>
   <div class="bar"><i style="width:${run.idx/run.qids.length*100}%"></i></div>
+  ${run.mode!=="review"?'<p class="muted">⚠️ 作答中切換分頁或視窗會直接交卷。</p>':""}
   <p><span class="badge">${esc(UMAP[q.unit].title)}</span> <span class="badge">${esc(q.cat)}</span>
   ${q.variant?'<span class="badge">變式題</span>':""}
   ${run.trioLevels&&run.trioLevels[q.id]?'<span class="badge">'+esc(run.trioLevels[q.id])+'</span>':""}
@@ -434,7 +448,7 @@ function finishRun(){stopTimer();const run=S.session;if(!run)return;
   correct,total:run.qids.length,wrong:run.qids.length-correct,
   newScore:newT?Math.round(newC/newT*100):null,
   seenScore:seenT?Math.round(seenC/seenT*100):null,
-  guessed,confWrong,timeSpent:fmtTime(secs),timedOut:!!run.timedOut,timeLimitSec:run.timeLimitSec||null,details,uploaded:false,uploadStatus:"pending"};
+  guessed,confWrong,timeSpent:fmtTime(secs),timedOut:!!run.timedOut,autoSubmit:run.autoSubmitReason||null,timeLimitSec:run.timeLimitSec||null,details,uploaded:false,uploadStatus:"pending"};
  rec.payload={subject:CONFIG.subject,time:rec.time,
   unit:"翰林版國一上社會・"+run.title,score,wrongCount:rec.wrong,
   timeSpent:rec.timeSpent,targets:["全部總覽",CONFIG.subject],
@@ -443,7 +457,8 @@ function finishRun(){stopTimer();const run=S.session;if(!run)return;
   confidentWrong:confWrong,
   pendingConcepts:pendingConcepts().map(c=>c.label).join("、"),
   weakConcepts:analyze(rec).weakConcepts.slice(0,8).map(c=>c.label).join("、"),
-  weakCats:analyze(rec).weakCats.map(c=>c.label+" "+c.acc+"%").join("、")};
+  weakCats:analyze(rec).weakCats.map(c=>c.label+" "+c.acc+"%").join("、"),
+  autoSubmitted:run.autoSubmitReason==="switch"?"因切換視窗自動交卷":""};
  S.history.unshift(rec);S.history=S.history.slice(0,50);
  S.session=null;save();showResult(rec);
  if(window.__annieSync)window.__annieSync.syncNow(true); /* 交卷優先雲端同步 */
@@ -499,7 +514,7 @@ function detailHtml(rec){return (rec.details||[]).map((d,i)=>{const q=QMAP[d.id]
 function showResult(rec){VIEW="result";lastRec=rec;const pend=pendingConcepts();
  $("#app").innerHTML=`<div class="card" style="text-align:center">
   <h2>${esc(rec.title)}</h2><div class="big">${rec.score} 分</div>
-  <p>答對 ${rec.correct} / ${rec.total} 題・耗時 ${esc(rec.timeSpent)}${rec.timedOut?"・⏰ 時間到自動交卷":""}</p>
+  <p>答對 ${rec.correct} / ${rec.total} 題・耗時 ${esc(rec.timeSpent)}${rec.timedOut?"・⏰ 時間到自動交卷":""}${rec.autoSubmit==="switch"?"・⚠️ 因切換視窗自動交卷":""}</p>
   <div class="stats">
    <div class="stat"><b>${rec.newScore===null?"-":rec.newScore}</b>沒看過的新題</div>
    <div class="stat"><b>${rec.seenScore===null?"-":rec.seenScore}</b>看過的題</div>
