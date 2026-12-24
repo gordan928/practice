@@ -511,7 +511,7 @@ function detailHtml(rec){return (rec.details||[]).map((d,i)=>{const q=QMAP[d.id]
  <p><b>${i+1}. ${esc(q.q)}</b></p>
  <p>你的答案：${d.sel===null?"未作答":"ABCD"[d.sel]+". "+esc(q.options[d.sel])}<br>
  正確答案：${"ABCD"[q.ans]}. ${esc(q.options[q.ans])}</p>
- <div class="exp">${esc(q.exp)}${d.reason?`<br>你標的錯誤原因：${esc(d.reason)}`:""}</div></div>`;}).join("");}
+ ${d.firstCorrect&&d.conf!=="guess"&&d.conf!=="unsure"?`<details class="exp"><summary style="cursor:pointer;font-weight:700">看解析</summary>${esc(q.exp)}</details>`:`<div class="exp">${esc(q.exp)}${d.reason?`<br>你標的錯誤原因：${esc(d.reason)}`:""}</div>`}</div>`;}).join("");}
 function showResult(rec){VIEW="result";lastRec=rec;const pend=pendingConcepts();
  $("#app").innerHTML=`<div class="card" style="text-align:center">
   <h2>${esc(rec.title)}</h2><div class="big">${rec.score} 分</div>
