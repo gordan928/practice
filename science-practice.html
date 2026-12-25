@@ -183,7 +183,7 @@ function home(){VIEW="home";stopTimer();const app=$("#app");
   <button class="mode" onclick="startReview()"><b>概念複習（變式題）</b><span>${due.length?`今天有 ${due.length} 個概念到期`:"目前沒有到期概念"}，不重考原題</span></button>
   <button class="mode" onclick="startTransfer()"><b>遷移測驗 20 題・15分鐘</b><span>全是沒看過的新題，考完才檢討，時間到自動交卷</span></button>
   <button class="mode" onclick="startMock()"><b>模擬測驗 35 題・26分15秒</b><span>全冊隨機，倒數計時，時間到自動交卷</span></button>
-  <button class="mode" onclick="startHgMock()"><b>🎯 生物期末模擬試題（鴻安文教）50 題・35分鐘</b><span>可用題號欄跳題作答，送卷才對答案（Ch.4–5），倒數計時，時間到自動交卷，交卷後看解析</span></button>
+  <button class="mode" onclick="startHgMock()"><b>🎯 生物期末模擬試題（鴻安文教）50 題・35分鐘${mockDoneTag("生物期末模擬試題（鴻安文教）50題")}</b><span>可用題號欄跳題作答，送卷才對答案（Ch.4–5），倒數計時，時間到自動交卷，交卷後看解析</span></button>
   <button class="mode" onclick="startRandom()"><b>隨機練習 15 題・11分15秒</b><span>優先出沒看過的題目，時間到自動交卷</span></button>
   </div></div>`;
  h+=recentHtml();
@@ -264,6 +264,7 @@ function startExamRange(ex){const ids=UNITS.filter(u=>u.exam===ex).map(u=>u.id);
  pickMixed(QUESTIONS.filter(q=>ids.includes(q.unit)&&!q.variant),50));}
 function startRandom(){startRun("random","全冊隨機練習",
  pickMixed(QUESTIONS.filter(q=>!q.variant),15));}
+function mockDoneTag(t){try{const r=(S.history||[]).find(x=>x&&x.title&&x.title.indexOf(t)===0);if(!r)return"";const d=String(r.time||"").slice(5,10).replace("-","/");return ` <span style="color:#16a34a">✓已完成 ${r.score}分 ${d}</span>`;}catch(e){return"";}}
 function startHgMock(){startRun("hgmock","生物期末模擬試題（鴻安文教）50題",HG_QUESTIONS.slice(),true);}
 function startMock(){startRun("mock","模擬測驗",
  pickMixed(QUESTIONS.filter(q=>!q.variant),35),true);}
