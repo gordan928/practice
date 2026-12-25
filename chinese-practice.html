@@ -156,14 +156,15 @@ function expireRun(){const run=S.session;if(!run||run.timedOut)return;run.timedO
  if(q&&cur&&cur.sel!==null&&cur.sel!==undefined)storeAnswer(run);
  save();toast("時間到，自動交卷對答案。");finishRun();}
 
+function toggleRecent(btn){const card=btn.closest(".card");const rows=card.querySelectorAll(".recentExtra");const open=rows.length&&rows[0].style.display!=="none";rows.forEach(r=>r.style.display=open?"none":"");btn.textContent=open?`展開全部成績（共 ${rows.length+3} 筆）`:"收起，只看最近 3 筆";}
 function recentHtml(){if(!S.history.length)return `<div class="card"><h2>最近成績</h2><p class="muted">目前這台裝置還沒有成績紀錄；若剛換裝置，等左下角顯示「☁️ 已同步」後會自動出現。</p></div>`;
  let h=`<div class="card"><h2>最近成績</h2><div class="tableWrap"><table>
   <tr><th>時間</th><th>練習</th><th>分數</th><th>新題</th><th>看過</th><th>上傳</th><th></th></tr>`;
-  S.history.slice(0,3).forEach((r,i)=>{h+=`<tr><td>${esc(r.time)}</td><td>${esc(r.title)}</td>
+  S.history.forEach((r,i)=>{h+=`<tr${i>=3?' class="recentExtra" style="display:none"':''}><td>${esc(r.time)}</td><td>${esc(r.title)}</td>
    <td>${r.score}</td><td>${r.newScore??"-"}</td><td>${r.seenScore??"-"}</td>
    <td>${r.uploaded?"已送出":(r.uploadStatus==="failed"?"待補送":"待上傳")}</td>
    <td><button class="secondary" onclick="showHistory(${i})">分析／檢討</button></td></tr>`;});
-  h+=`</table></div><div class="row" style="margin-top:12px"><button type="button" onclick="showHistory(0)">🔍 最近一次弱點分析／家長報告／補強提示詞</button></div></div>`;
+  h+=`</table></div>${S.history.length>3?`<div class="row" style="margin-top:10px"><button type="button" class="secondary" onclick="toggleRecent(this)">展開全部成績（共 ${S.history.length} 筆）</button></div>`:""}<div class="row" style="margin-top:12px"><button type="button" onclick="showHistory(0)">🔍 最近一次弱點分析／家長報告／補強提示詞</button></div></div>`;
  return h;}
 function home(){VIEW="home";stopTimer();const app=$("#app");
  const total=QUESTIONS.filter(q=>!q.variant).length;
