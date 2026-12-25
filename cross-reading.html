@@ -40,11 +40,12 @@ const CONFIG={subject:'跨單元閱讀'};
 let VIEW='home';
 let S=(()=>{try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&Array.isArray(d.history))return{seen:d.seen||{},concepts:d.concepts||{},history:d.history.slice(0,50)}}catch(e){}return{seen:{},concepts:{},history:[]}})();
 function saveHistory(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function toggleRecent(btn){const card=btn.closest(".card");const rows=card.querySelectorAll(".recentExtra");const open=rows.length&&rows[0].style.display!=="none";rows.forEach(r=>r.style.display=open?"none":"");btn.textContent=open?`展開全部成績（共 ${rows.length+3} 筆）`:"收起，只看最近 3 筆";}
 function recentHtml(){
  if(!S.history.length)return `<div class="card"><h2>最近成績</h2><p class="muted">目前這台裝置還沒有成績紀錄；若剛換裝置，等左下角顯示「☁️ 已同步」後會自動出現。</p></div>`;
  let h=`<div class="card"><h2>最近成績</h2><div class="tableWrap"><table><tr><th>日期時間</th><th>練習</th><th>分數</th><th>答對</th><th>用時</th><th>上傳</th></tr>`;
- S.history.slice(0,3).forEach(r=>{h+=`<tr><td>${esc(String(r.time||'').slice(0,16))}</td><td>${esc(r.title||'')}</td><td><b>${esc(r.score??'-')}</b></td><td>${esc(r.correct??'-')}/${esc(r.total??'-')}</td><td>${esc(r.timeSpent||'-')}</td><td data-upload-key="${esc(r.uploadKey||'')}">${r.uploaded?'已送出':(r.uploadStatus==='preview'?'預覽未真送':'待補送')}</td></tr>`});
- return h+'</table></div></div>';
+ S.history.forEach((r,i)=>{h+=`<tr${i>=3?' class="recentExtra" style="display:none"':''}><td>${esc(String(r.time||'').slice(0,16))}</td><td>${esc(r.title||'')}</td><td><b>${esc(r.score??'-')}</b></td><td>${esc(r.correct??'-')}/${esc(r.total??'-')}</td><td>${esc(r.timeSpent||'-')}</td><td data-upload-key="${esc(r.uploadKey||'')}">${r.uploaded?'已送出':(r.uploadStatus==='preview'?'預覽未真送':'待補送')}</td></tr>`});
+ return h+'</table></div>'+(S.history.length>3?`<div class="row" style="margin-top:10px"><button type="button" class="secondary" onclick="toggleRecent(this)">展開全部成績（共 ${S.history.length} 筆）</button></div>`:'')+'</div>';
 }
 function home(){
  VIEW='home';clearInterval(timer);submitted=false;answers={};setUrl();const p=paper(),m=META[type];
