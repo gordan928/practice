@@ -51,6 +51,14 @@ button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px soli
 #modal.show{display:flex;align-items:center;justify-content:center}
 .modalCard{background:#fff;border-radius:16px;padding:20px;max-width:480px;width:100%;box-shadow:0 10px 36px rgba(0,0,0,.3);line-height:1.7}
 .modalCard p{margin-top:0;font-weight:700}
+
+.qnav{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.qnav button{min-width:42px;min-height:42px;padding:6px 0;background:#fff;color:#607d8b;border:2px dashed #cfd8dc;border-radius:10px}
+.qnav button.answered{background:#e8f0ee;color:#175e63;border:2px solid #175e63}
+.qnav button.current{background:#175e63;color:#fff;border:2px solid #f2c94c;box-shadow:0 0 0 2px #f2c94c}
+.qnav button.noconf{border-color:#e76f51}
+.legend{font-size:13px;color:#607d8b;line-height:1.7}
+.submitBtn{background:#b3261e!important}
 </style>
 </head>
 <body>
@@ -134,19 +142,13 @@ function switchAutoSubmit(){const run=S.session;
  if(Date.now()-(run.guardArmedAt||0)<1000)return;
  run.switchSubmitted=true;run.autoSubmitReason="switch";
  const q=curQ(run),cur=run.cur;
- if(q&&cur&&cur.phase==="answer"&&cur.sel!==null&&cur.sel!==undefined&&
-  (!run.answers[q.id]||run.exam)){
-  run.answers[q.id]={sel:cur.sel,conf:cur.conf||"unsure",
-   firstCorrect:cur.sel===q.ans,attempts:(cur.attempts||0)+1};}
+ if(q&&cur&&cur.sel!==null&&cur.sel!==undefined)storeAnswer(run);
  save();toast("偵測到切換分頁或視窗，已直接交卷。");finishRun();}
 document.addEventListener("visibilitychange",()=>{if(document.hidden)switchAutoSubmit();});
 let __blurTimer=null,__blurEl=null,__blurLeft=3;function __blurActive(){try{if(typeof S!=='undefined'&&S.session&&typeof VIEW!=='undefined'&&VIEW==='run'&&S.session.mode!=='review')return true}catch(e){}try{if(typeof queue!=='undefined'&&queue.length&&(typeof runMode!=='undefined'))return true}catch(e){}try{if(typeof VIEW!=='undefined'&&VIEW==='test')return true}catch(e){}try{if(typeof cur!=='undefined'&&cur&&typeof checked!=='undefined'&&!checked)return true}catch(e){}try{if(typeof currentQuizConfig!=='undefined'&&currentQuizConfig)return true}catch(e){}return false}function __blurCancel(){if(__blurTimer){clearInterval(__blurTimer);__blurTimer=null}if(__blurEl){__blurEl.remove();__blurEl=null}}window.addEventListener('focus',__blurCancel);window.addEventListener('blur',()=>{if(__blurTimer||document.hidden||!__blurActive())return;__blurLeft=3;__blurEl=document.createElement('div');__blurEl.id='blurWarn';__blurEl.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;font-weight:800;text-align:center;padding:24px';__blurEl.textContent='⚠️ 視窗失去焦點，請點回作答頁，3 秒後自動交卷';document.body.appendChild(__blurEl);__blurTimer=setInterval(()=>{__blurLeft--;if(__blurLeft<=0){__blurCancel();switchAutoSubmit();}else if(__blurEl)__blurEl.textContent='⚠️ 視窗失去焦點，請點回作答頁，'+__blurLeft+' 秒後自動交卷';},1000);});
 function expireRun(){const run=S.session;if(!run||run.timedOut)return;run.timedOut=true;
  const q=curQ(run),cur=run.cur;
- if(q&&cur&&cur.phase==="answer"&&cur.sel!==null&&cur.sel!==undefined&&
-  (!run.answers[q.id]||run.exam)){
-  run.answers[q.id]={sel:cur.sel,conf:cur.conf||"unsure",
-   firstCorrect:cur.sel===q.ans,attempts:(cur.attempts||0)+1};}
+ if(q&&cur&&cur.sel!==null&&cur.sel!==undefined)storeAnswer(run);
  save();toast("時間到，自動交卷對答案。");finishRun();}
 
 function recentHtml(){if(!S.history.length)return `<div class="card"><h2>最近成績</h2><p class="muted">目前這台裝置還沒有成績紀錄；若剛換裝置，等左下角顯示「☁️ 已同步」後會自動出現。</p></div>`;
@@ -176,11 +178,11 @@ function home(){VIEW="home";stopTimer();const app=$("#app");
   <div class="stat"><b>${pend.length}</b>待複習概念</div>
   <div class="stat"><b>${mastered}</b>已掌握概念</div></div>
   <p class="muted">答錯、猜對、不確定答對的概念會進複習；換個問法的變式題通過、隔天再通過，才算掌握。${tomorrow?`有 ${tomorrow} 個概念明天驗證。`:""}</p></div>`;
- h+=`<div class="card"><h2>練習模式</h2><p class="muted">⚠️ 作答中切換分頁或視窗會直接交卷（概念複習除外）。</p><div class="grid">
+ h+=`<div class="card"><h2>練習模式</h2><p class="muted">⚠️ 作答中切換分頁會直接交卷；視窗失去焦點警告3秒後交卷（概念複習除外）。所有模式皆可跳題改答案，送卷才對答案。</p><div class="grid">
   <button class="mode" onclick="startReview()"><b>概念複習（變式題）</b><span>${due.length?`今天有 ${due.length} 個概念到期`:"目前沒有到期概念"}，不重考原題</span></button>
   <button class="mode" onclick="startTransfer()"><b>遷移測驗 20 題・15分鐘</b><span>全是沒看過的新題，考完才檢討，時間到自動交卷</span></button>
   <button class="mode" onclick="startMock()"><b>模擬測驗 35 題・26分15秒</b><span>全冊隨機，倒數計時，時間到自動交卷</span></button>
-  <button class="mode" onclick="startHgMock()"><b>🎯 生物期末模擬試題（鴻安文教）50 題・35分鐘</b><span>整卷依序作答（Ch.4–5），倒數計時，時間到自動交卷，交卷後看解析</span></button>
+  <button class="mode" onclick="startHgMock()"><b>🎯 生物期末模擬試題（鴻安文教）50 題・35分鐘</b><span>可用題號欄跳題作答，送卷才對答案（Ch.4–5），倒數計時，時間到自動交卷，交卷後看解析</span></button>
   <button class="mode" onclick="startRandom()"><b>隨機練習 15 題・11分15秒</b><span>優先出沒看過的題目，時間到自動交卷</span></button>
   </div></div>`;
  h+=recentHtml();
@@ -237,7 +239,7 @@ function discardRun(){
   "確定放棄");}
 function resumeRun(){const r=S.session;
  if(!r){toast("沒有做到一半的練習，從下方選一個模式開始吧。");return home();}
- r.startedAt=Date.now();r.guardArmedAt=Date.now();save();renderRun();}
+ r.startedAt=Date.now();r.guardArmedAt=Date.now();syncCurFromAnswer(r);save();renderRun();}
 
 function startRun(mode,title,qs,exam=false,extra=null){
  if(!qs.length){toast("目前沒有可練習的題目，先做其他練習吧。");return;}
@@ -250,7 +252,7 @@ function doStartRun(mode,title,qs,exam=false,extra=null){
  S.session={mode,title,exam,qids:qs.map(q=>q.id),idx:0,answers:{},
   seenBefore:qs.filter(q=>S.seen[q.id]).map(q=>q.id),
   elapsedBase:0,startedAt:Date.now(),uploaded:false,timeLimitSec:timeLimitFor(mode,qs.length),timedOut:false,
-  cur:{sel:null,conf:null,attempts:0,hint:0,phase:"answer",reason:null}};
+  submitAtEnd:true,cur:{sel:null,conf:null,attempts:0,hint:0,phase:"answer",reason:null}};
  if(extra)Object.assign(S.session,extra);
  S.session.guardArmedAt=Date.now();
  save();renderRun();}
@@ -279,6 +281,23 @@ function startReview(){const due=dueConcepts();
  startRun("review","概念複習（變式題）",qs,false,{reviewTargets:targets});}
 
 function curQ(run){return QMAP[run.qids[run.idx]];}
+/* 整卷送卷：所有作答模式（逐課/範圍/隨機/轉移/模擬/概念複習/錯題加強3題/弱點加強）
+   作答中不公布對錯、不給提示解析、不要求錯因；題號欄隨意跳題改答案，
+   信心可跳過，送卷確認列未答（算錯）與未標信心，送卷後才分數/弱點/逐題解析/錯題佇列。 */
+function isSubmitRun(run){return !!run;}
+function syncCurFromAnswer(run){const q=curQ(run),a=run.answers[q.id];
+ run.cur={sel:a?a.sel:null,conf:a?a.conf:null,attempts:0,hint:0,phase:"answer",reason:a?a.reason:null};}
+function storeAnswer(run){const q=curQ(run),cur=run.cur;
+ if(cur.sel===null||cur.sel===undefined){delete run.answers[q.id];return;}
+ run.answers[q.id]={sel:cur.sel,conf:cur.conf||null,firstCorrect:cur.sel===q.ans,attempts:1,reason:cur.reason||null};}
+function jumpQ(i){const run=S.session;if(!run||i<0||i>=run.qids.length)return;
+ storeAnswer(run);
+ run.idx=i;syncCurFromAnswer(run);save();renderRun();window.scrollTo(0,0);}
+function qnavHtml(run){const answered=run.qids.filter(id=>run.answers[id]&&run.answers[id].sel!==null&&run.answers[id].sel!==undefined).length;
+ let h=`<div class="legend">題號欄：點任一題跳過去作答或改答案。已答 ${answered} / ${run.qids.length} 題・未答 ${run.qids.length-answered} 題（虛線框）・橘框＝已答但未標信心</div><div class="qnav">`;
+ run.qids.forEach((id,i)=>{const a=run.answers[id];const done=a&&a.sel!==null&&a.sel!==undefined;
+  h+=`<button type="button" class="${done?"answered":""} ${i===run.idx?"current":""} ${done&&!a.conf?"noconf":""}" onclick="jumpQ(${i})" aria-label="第${i+1}題${done?"已答":"未答"}">${i+1}</button>`;});
+ return h+"</div>";}
 function renderRun(){VIEW="run";stopTimer();const run=S.session;if(!run)return home();
  const q=curQ(run),cur=run.cur,app=$("#app");
  if(!q||!cur){S.session=null;save();
@@ -289,8 +308,9 @@ function renderRun(){VIEW="run";stopTimer();const run=S.session;if(!run)return h
  let h=`<div class="card"><div class="row" style="justify-content:space-between">
   <b>${esc(run.title)}</b><span class="muted">第 ${run.idx+1} / ${run.qids.length} 題・
   <span id="clock"${remainingSec(run)!==null&&remainingSec(run)<=60?' style="color:#c0392b;font-weight:700"':""}>${clockText(run)}</span></span></div>
-  <div class="bar"><i style="width:${run.idx/run.qids.length*100}%"></i></div>
-  ${run.mode!=="review"?'<p class="muted">⚠️ 作答中切換分頁或視窗會直接交卷。</p>':""}
+  <div class="bar"><i style="width:${run.qids.filter(id=>run.answers[id]&&run.answers[id].sel!==null&&run.answers[id].sel!==undefined).length/run.qids.length*100}%"></i></div>
+  ${qnavHtml(run)}
+  ${run.mode!=="review"?'<p class="muted">⚠️ 作答中切換分頁會直接交卷；視窗失去焦點警告3秒後交卷。</p>':""}
   <p><span class="badge">${esc(UMAP[q.unit].title)}</span> <span class="badge">${esc(q.cat)}</span>
   ${q.variant?'<span class="badge">變式題</span>':""}
   ${run.trioLevels&&run.trioLevels[q.id]?'<span class="badge">'+esc(run.trioLevels[q.id])+'</span>':""}
@@ -299,15 +319,25 @@ function renderRun(){VIEW="run";stopTimer();const run=S.session;if(!run)return h
  if(q.svg)h+=`<div class="fig">${q.svg}<div class="figsrc">自製示意圖（原練習題，非考古題原圖）</div></div>`; if(q.img)h+=`<div class="fig"><img src="${CB_IMGS[q.img]}" alt="考古題原卷原圖"><div class="figsrc">${q.hg?"原卷原圖（鴻安文教模擬試題擷取）":"原卷原圖（考古題擷取）"}</div></div>`;
  h+=`<h2 style="line-height:1.6">${esc(q.q)}</h2>`;
  q.options.forEach((op,i)=>{let cls="opt";
-  if(cur.phase==="done"||cur.phase==="reveal"){
+  if(isSubmitRun(run)){if(i===cur.sel)cls+=" sel";}
+  else if(cur.phase==="done"||cur.phase==="reveal"){
    if(i===q.ans)cls+=" right";else if(i===cur.sel)cls+=" wrong";}
   else if(i===cur.sel)cls+=" sel";
   h+=`<button type="button" class="${cls}" onclick="choose(${i})">
    ${"ABCD"[i]}. ${esc(op)}</button>`;});
  if(cur.msg)h+=`<div class="needMsg" role="alert">👉 ${esc(cur.msg)}</div>`;
- if(cur.hint>=1&&cur.phase==="answer")h+=`<div class="hint">提示一：${esc(q.hint1)}</div>`;
- if(cur.hint>=2&&cur.phase==="answer")h+=`<div class="hint">提示二：${esc(q.hint2)}</div>`;
- if(cur.phase==="answer"){
+ if(!isSubmitRun(run)&&cur.hint>=1&&cur.phase==="answer")h+=`<div class="hint">提示一：${esc(q.hint1)}</div>`;
+ if(!isSubmitRun(run)&&cur.hint>=2&&cur.phase==="answer")h+=`<div class="hint">提示二：${esc(q.hint2)}</div>`;
+ if(isSubmitRun(run)){
+  h+=`<p class="muted">選答案（可隨時改）、標信心（可跳過，送卷前會提醒；再點一次同一信心可取消），用上方題號欄跳題。作答中不公布對錯與解析，全部作答完按「送卷對答案」。</p>
+   <div class="row conf">${[["sure","我很確定"],["unsure","有點不確定"],["guess","用猜的"]].map(([v,t])=>
+   `<button type="button" class="${cur.conf===v?"sel":""}" onclick="setConf('${v}')">${t}</button>`).join("")}</div>
+   <div class="row" style="margin-top:14px">
+   <button type="button" class="secondary" onclick="jumpQ(${run.idx-1})" ${run.idx===0?"disabled":""}>上一題</button>
+   <button type="button" class="secondary" onclick="jumpQ(${run.idx+1})" ${run.idx+1>=run.qids.length?"disabled":""}>下一題</button>
+   <button type="button" class="submitBtn" onclick="checkAllNow()">📨 送卷對答案</button>
+   <button type="button" class="secondary" onclick="pauseRun()">先離開（進度會保存）</button></div>`;
+ }else if(cur.phase==="answer"){
   h+=`<p class="muted">① 選答案　② 標一下信心　③ 按確認：</p>
    <div class="row conf${cur.flash==="conf"?" flash":""}">
    ${[["sure","我很確定"],["unsure","有點不確定"],["guess","用猜的"]].map(([v,t])=>
@@ -339,26 +369,27 @@ function renderRun(){VIEW="run";stopTimer();const run=S.session;if(!run)return h
    if(r!==null&&r<=60){c.style.color="#c0392b";c.style.fontWeight="700";}}
   if(r!==null&&r<=0)expireRun();},250);}
 function choose(i){const run=S.session;if(!run)return home();
- if(run.cur.phase!=="answer"){
+ if(!isSubmitRun(run)&&run.cur.phase!=="answer"){
   toast("這題已經公布答案了，按「下一題」繼續。");return;}
- run.cur.sel=i;run.cur.msg=null;run.cur.flash=null;save();renderRun();}
+ run.cur.sel=i;run.cur.msg=null;run.cur.flash=null;
+ storeAnswer(run);save();renderRun();}
 function setConf(v){const run=S.session;if(!run)return home();
- run.cur.conf=v;run.cur.msg=null;run.cur.flash=null;save();renderRun();}
+ run.cur.conf=(run.cur.conf===v?null:v);run.cur.msg=null;run.cur.flash=null;
+ storeAnswer(run);save();renderRun();}
 function setReason(r){const run=S.session;if(!run)return home();
  run.cur.reason=r;run.cur.msg=null;run.cur.flash=null;
  const q=curQ(run);if(run.answers[q.id])run.answers[q.id].reason=r;save();renderRun();}
 function pauseRun(){const run=S.session;if(!run)return home();
  run.elapsedBase=elapsed(run);run.startedAt=Date.now();
  save();home();toast("進度已保存，下次打開可從首頁繼續。");}
-function prevQ(){const run=S.session;if(!run||run.idx===0)return;run.idx--;
- const q=curQ(run),a=run.answers[q.id];
- run.cur={sel:a?a.sel:null,conf:a?a.conf:null,attempts:0,hint:0,phase:"answer",reason:null};
- save();renderRun();}
+function prevQ(){const run=S.session;if(!run||run.idx===0)return;jumpQ(run.idx-1);}
 
 function queueConcept(q,stage,due){const old=S.concepts[q.concept]||{};
  S.concepts[q.concept]={...old,label:conceptNameOf(q),unit:q.unit,cat:q.cat,
   stage:stage,due:due,last:Date.now()};}
 function confirmAnswer(){const run=S.session;if(!run)return home();
+ if(isSubmitRun(run)){storeAnswer(run);save();
+  if(run.idx+1>=run.qids.length)return checkAllNow();return jumpQ(run.idx+1);}
  const q=curQ(run),cur=run.cur;
  if(cur.phase!=="answer"){toast("這題已經確認過了，按「下一題」繼續。");return;}
  if(cur.sel===null||cur.sel===undefined){
@@ -387,6 +418,7 @@ function confirmAnswer(){const run=S.session;if(!run)return home();
   if(run.mode!=="review"&&run.mode!=="trio")queueConcept(q,0,Date.now());}
  save();renderRun();}
 function nextQ(){const run=S.session;if(!run)return home();
+ if(isSubmitRun(run)){if(run.idx+1>=run.qids.length)return checkAllNow();return jumpQ(run.idx+1);}
  if(run.cur.phase==="reveal"&&!run.cur.reason){
   run.cur.msg="先選一下剛剛錯在哪（看錯題目／概念不熟／計算錯誤／列式錯誤／粗心），選好就能進下一題。";
   run.cur.flash="reason";save();renderRun();return;}
@@ -435,7 +467,7 @@ function finishRun(){stopTimer();const run=S.session;if(!run)return;
    const mine=run.trioConcepts.length===1?run.qids:
      run.qids.filter(id=>run.trioOwners&&run.trioOwners[id]===key);
    if(!mine.length)continue;
-   const done=mine.filter(id=>run.answers[id]).length;
+   const done=mine.filter(id=>run.answers[id]&&run.answers[id].sel!==null&&run.answers[id].sel!==undefined).length;
    const ok=mine.filter(id=>run.answers[id]&&run.answers[id].firstCorrect).length;
    const q0=QUESTIONS.find(q=>q.concept===key);
    const old=S.concepts[key]||{label:conceptNameByKey(key),unit:q0?q0.unit:"",
@@ -502,13 +534,13 @@ function retryUpload(){if(lastRec)upload(lastRec);
 function detailHtml(rec){return (rec.details||[]).map((d,i)=>{const q=QMAP[d.id];
  if(!q)return"";return `<div class="card"><p><span class="badge">${esc(UMAP[q.unit].title)}</span>
  <span class="badge">${esc(q.cat)}</span> ${d.firstCorrect?"✅":"❌"}
- ${d.conf==="guess"?"（用猜的）":d.conf==="unsure"?"（不確定）":""}</p>
+ ${d.conf==="guess"?"（用猜的）":d.conf==="unsure"?"（不確定）":d.conf==="sure"?"":"（未標信心）"}</p>
  ${q.passage?`<div class="passage">${esc(q.passage)}</div>`:""}
   ${q.svg?`<div class="fig">${q.svg}<div class="figsrc">自製示意圖（原練習題，非考古題原圖）</div></div>`:""} ${q.img?`<div class="fig"><img src="${CB_IMGS[q.img]}" alt="考古題原卷原圖"><div class="figsrc">${q.hg?"原卷原圖（鴻安文教模擬試題擷取）":"原卷原圖（考古題擷取）"}</div></div>`:""}
  <p><b>${i+1}. ${esc(q.q)}</b></p>
  <p>你的答案：${d.sel===null?"未作答":"ABCD"[d.sel]+". "+esc(q.options[d.sel])}<br>
  正確答案：${"ABCD"[q.ans]}. ${esc(q.options[q.ans])}</p>
- ${d.firstCorrect&&d.conf!=="guess"&&d.conf!=="unsure"?`<details class="exp"><summary style="cursor:pointer;font-weight:700">看解析</summary>${esc(q.exp)}</details>`:`<div class="exp">${esc(q.exp)}${d.reason?`<br>你標的錯誤原因：${esc(d.reason)}`:""}</div>`}</div>`;}).join("");}
+ ${d.firstCorrect&&d.conf==="sure"?`<details class="exp"><summary style="cursor:pointer;font-weight:700">看解析</summary>${esc(q.exp)}</details>`:`<div class="exp">${esc(q.exp)}${d.reason?`<br>你標的錯誤原因：${esc(d.reason)}`:""}</div>`}</div>`;}).join("");}
 function showResult(rec){VIEW="result";lastRec=rec;const pend=pendingConcepts();
  $("#app").innerHTML=`<div class="card" style="text-align:center">
   <h2>${esc(rec.title)}</h2><div class="big">${rec.score} 分</div>
@@ -545,18 +577,19 @@ function groupStat(rows,keyFn,labelFn){
  const m={};
  for(const r of rows){const k=keyFn(r);
   if(!m[k])m[k]={key:k,label:labelFn(r),unit:r.q.unit,cat:r.q.cat,total:0,correct:0,
-   wrong:0,guessed:0,unsure:0,confWrong:0,unanswered:0,evidence:[]};
+   wrong:0,guessed:0,unsure:0,noconf:0,confWrong:0,unanswered:0,evidence:[]};
   const g=m[k];g.total++;
   if(r.d.firstCorrect)g.correct++;else g.wrong++;
   if(r.d.firstCorrect&&r.d.conf==="guess")g.guessed++;
   if(r.d.firstCorrect&&r.d.conf==="unsure")g.unsure++;
+  if(r.d.firstCorrect&&!r.d.conf)g.noconf++;
   if(!r.d.firstCorrect&&r.d.conf==="sure")g.confWrong++;
   if(r.d.sel===null||r.d.sel===undefined)g.unanswered++;
   if((r.d.sel!==null&&r.d.sel!==undefined)&&
    (!r.d.firstCorrect||r.d.conf!=="sure"))g.evidence.push(r);}
  return Object.values(m).map(g=>({...g,
   acc:g.total?Math.round(g.correct/g.total*100):0,
-  priority:(g.wrong-g.unanswered)*3+g.confWrong*2+g.guessed*1.5+g.unsure*1}));
+  priority:(g.wrong-g.unanswered)*3+g.confWrong*2+g.guessed*1.5+g.unsure*1+g.noconf*1}));
 }
 function analyze(rec){
  const rows=(rec.details||[]).map((d,i)=>({d,i,q:QMAP[d.id]})).filter(r=>r.q);
@@ -594,7 +627,7 @@ function statRows(list){return list.map(g=>`<tr><td>${esc(g.label)}</td>
  <td>${g.correct}/${g.total}</td><td><b>${g.acc}%</b>
  <div class="bar"><i style="width:${g.acc}%"></i></div></td>
  <td>${g.wrong?`錯 ${g.wrong}`:""}${g.confWrong?`・確定卻錯 ${g.confWrong}`:""}
- ${g.guessed?`・猜對 ${g.guessed}`:""}${g.unsure?`・不確定 ${g.unsure}`:""}</td></tr>`).join("");}
+ ${g.guessed?`・猜對 ${g.guessed}`:""}${g.unsure?`・不確定 ${g.unsure}`:""}${g.noconf?`・未標信心 ${g.noconf}`:""}</td></tr>`).join("");}
 function analysisHtml(rec){const a=analyze(rec);
  const top=a.weakConcepts.slice(0,8);
  let h=`<div class="card"><h2>🔍 學習弱點分析</h2>
@@ -614,7 +647,7 @@ function analysisHtml(rec){const a=analyze(rec);
   h+=`<div class="weak"><p><span class="badge">優先 ${i+1}</span>
    <b>${esc(g.label)}</b> <span class="muted">${esc(UMAP[g.unit].title)}・${esc(g.cat)}</span></p>
    <p>${g.wrong?`錯 ${g.wrong} 題`:""}${g.confWrong?`・很確定卻錯 ${g.confWrong} 題（觀念錯誤）`:""}
-   ${g.guessed?`・猜對 ${g.guessed} 題`:""}${g.unsure?`・不確定答對 ${g.unsure} 題`:""}</p>
+   ${g.guessed?`・猜對 ${g.guessed} 題`:""}${g.unsure?`・不確定答對 ${g.unsure} 題`:""}${g.noconf?`・未標信心答對 ${g.noconf} 題`:""}</p>
    ${ev?`<div class="exp">關鍵解析：${esc(ev.q.exp)}</div>`:""}
    <p class="muted">${esc(trioProgressText(g.key))}。當天做3題類似練習不算精熟，隔天變式驗證通過才算掌握。</p>
    <div class="row"><button onclick="startTrio('${g.key}')">錯題加強3題</button>
@@ -655,18 +688,17 @@ function analysisHtml(rec){const a=analyze(rec);
  return h;}
 function checkAllNow(){const run=S.session;
  if(!run){toast("目前沒有進行中的練習，先從首頁開始一回吧。");return;}
- const q=curQ(run),cur=run.cur;
- if(cur.phase==="answer"&&cur.sel!==null&&cur.sel!==undefined&&
-  (!run.answers[q.id]||run.exam)){
-  run.answers[q.id]={sel:cur.sel,conf:cur.conf||"unsure",
-   firstCorrect:cur.sel===q.ans,attempts:(cur.attempts||0)+1};}
- const answered=Object.keys(run.answers).length;
- const un=run.qids.length-answered;
+ storeAnswer(run);
+ const hasSel=id=>run.answers[id]&&run.answers[id].sel!==null&&run.answers[id].sel!==undefined;
+ const unList=run.qids.map((id,i)=>hasSel(id)?null:i+1).filter(Boolean);
+ const noConf=run.qids.map((id,i)=>hasSel(id)&&!run.answers[id].conf?i+1:null).filter(Boolean);
+ const answered=run.qids.length-unList.length;
  save();
- confirmBox(`一鍵對答案：已作答 ${answered} / ${run.qids.length} 題`+
-  (un?`，未作答 ${un} 題將算錯`:"")+
-  `。結束本回並顯示弱點分析，確定嗎？`,
-  ()=>{if(S.session)finishRun();},"確定對答案");}
+ confirmBox(`送卷對答案：已作答 ${answered} / ${run.qids.length} 題`+
+  (unList.length?`，未作答第 ${unList.join("、")} 題（送卷後算錯）`:"，全部作答完成")+
+  (noConf.length?`；第 ${noConf.join("、")} 題未標信心`:"")+
+  `。送卷後才公布對錯、解析與弱點分析，確定送卷嗎？`,
+  ()=>{if(S.session)finishRun();},"確定送卷");}
 function drillPool(concepts,cats,n){
  const picked=[],seenId=new Set();
  const addQ=q=>{if(q&&!seenId.has(q.id)&&picked.length<n){
