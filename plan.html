@@ -181,6 +181,8 @@ function genWeek(wi){const W=WEEK_UNITS[wi],prev=WEEK_UNITS[wi-1];
   // （週一19:00國文L8影片、週四20:30國文L8練習照舊不動；數學20:30–21:00不變，21:00後接國文影片再接國文練習）
   if(wi===1&&i===1){const b=items.find(t=>t.id===idp+'b');if(b)b.u='L7 兒時記趣';
    items.push({id:idp+'cv',s:'國文',n:'看教學影片+讀課文筆記',a:'21:00',b:'21:30',u:'L8 朋友相交',l:LEARN})}
+  // 12/25 週五21:00–21:30空檔加數學3-1單元練習25題（19:00已看3-1影片，21:30公民練習不變）
+  if(wi===1&&i===4)items.push({id:idp+'m',s:'數學',n:MATH_UNIT_PRACTICE,a:'21:00',b:'21:30',u:'3-1 以符號列式與運算',l:PRAC['數學']});
   // 跨單元閱讀：2026-12-23 起，週三英文閱讀、週五英文克漏字、週六國文白話文，逐週下一回；段考前第5週（2027-01-11 起）暫停，只排到第4週（1/10 那週）
   if(wi>=1&&wi<=3&&i===2)items.push({id:idp+'r',s:'英文',n:'跨單元閱讀：英文閱讀一般 第'+(wi+10)+'回',a:'20:30',b:'21:05',u:'20題・限時35分鐘',l:CROSS+'?type=english&round='+(wi+10)});
   if(wi>=1&&wi<=3&&i===4)items.push({id:idp+'r',s:'英文',n:'跨單元閱讀：英文克漏字一般 第'+String(wi).padStart(2,'0')+'份',a:'20:30',b:'21:00',u:'30題・限時30分鐘',l:CROSS+'?type=cloze&round='+wi});
@@ -287,6 +289,11 @@ if(WEEKS['2026-12-21']&&Array.isArray(WEEKS['2026-12-21'][1])){const tue=WEEKS['
  if(!tue.some(t=>t.id==='w1_1cv')&&!tue.some(t=>t.a==='21:00')){
   tue.push({id:'w1_1cv',s:'國文',n:'看教學影片+讀課文筆記',a:'21:00',b:'21:30',u:'L8 朋友相交',l:LEARN});
   tue.sort((x,y)=>String(x.a||'').localeCompare(String(y.a||'')));migDirty=true}}
+// 舊雲端/本機計劃補上 12/25 週五21:00數學3-1單元練習（只補缺漏，21:00已有其他格時不硬加，保留勾選）
+if(WEEKS['2026-12-21']&&Array.isArray(WEEKS['2026-12-21'][4])){const fri=WEEKS['2026-12-21'][4];
+ if(!fri.some(t=>t.id==='w1_4m')&&!fri.some(t=>t.a==='21:00')){
+  fri.push({id:'w1_4m',s:'數學',n:MATH_UNIT_PRACTICE,a:'21:00',b:'21:30',u:'3-1 以符號列式與運算',l:PRAC['數學']});
+  fri.sort((x,y)=>String(x.a||'').localeCompare(String(y.a||'')));migDirty=true}}
 // 舊雲端/本機計劃補上週日生物練習（第2–5週週日20:30–21:00，只補缺漏、不重複，不動家長編輯與勾選 id）；
 // 新增時標 migDirty，由呼叫端 bump secTs.weeks + needPush 把補好的計劃推回 Cloudflare
 Object.entries(WEEKS).forEach(([k,pl])=>{const wi=WEEK_UNITS.findIndex(w=>w.start===k);
