@@ -20,15 +20,16 @@ const pendKey='annie_vocab_pending_uploads_v1';
 let runStart=0,runWrong=[],vocabGuardArmedAt=0,vocabSwitchSubmitted=false;
 const getPend=()=>JSON.parse(localStorage.getItem(pendKey)||'[]');
 const setPend=a=>localStorage.setItem(pendKey,JSON.stringify(a));
-// 最近成績：顯示最近3筆、背後保留50筆，並併入雲端同步
+// 最近成績：顯示最近3筆、其餘收起可展開、背後保留50筆，並併入雲端同步
 const histKey='annie_vocab_history_v1';
 const getHistory=()=>{try{const a=JSON.parse(localStorage.getItem(histKey)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
 const setHistory=a=>{localStorage.setItem(histKey,JSON.stringify(a.slice(-50)));if(window.__vocabSync)window.__vocabSync.schedule()};
 function addHistory(rec){setHistory([...getHistory(),rec]);refreshRecent()}
 function markUploaded(id){if(!id)return;const a=getHistory();let ch=false;a.forEach(r=>{if(r.id===id&&!r.uploaded){r.uploaded=true;ch=true}});if(ch){setHistory(a);refreshRecent()}}
-function recentInner(){const a=getHistory().slice(-3).reverse();
+function toggleRecent(btn){const card=btn.closest('.recent');const rows=card.querySelectorAll('.recentExtra');const open=rows.length&&rows[0].style.display!=='none';rows.forEach(r=>r.style.display=open?'none':'flex');btn.textContent=open?`展開全部成績（共 ${rows.length+3} 筆）`:'收起，只看最近 3 筆'}
+function recentInner(){const a=getHistory().slice().reverse();
  if(!a.length)return '<h3>📊 最近成績</h3><p>還沒有成績，完成混合測驗或錯字練習後會顯示在這裡（換裝置請等「☁️ 已同步」）。</p>';
- return '<h3>📊 最近成績</h3>'+a.map(r=>`<div class="rrow"><span>${r.time}</span><span>${r.mode}</span><span>答對 ${r.correct} / ${r.total}</span><span><b>${r.score} 分</b></span><span>用時 ${r.timeSpent}</span><span class="st ${r.uploaded?'okst':'pendst'}">${r.uploaded?'已送出':'待補送'}</span></div>`).join('')}
+ return '<h3>📊 最近成績</h3>'+a.map((r,i)=>`<div class="rrow${i>=3?' recentExtra':''}"${i>=3?' style="display:none"':''}><span>${r.time}</span><span>${r.mode}</span><span>答對 ${r.correct} / ${r.total}</span><span><b>${r.score} 分</b></span><span>用時 ${r.timeSpent}</span><span class="st ${r.uploaded?'okst':'pendst'}">${r.uploaded?'已送出':'待補送'}</span></div>`).join('')+(a.length>3?`<div class="row"><button type="button" class="btn" onclick="toggleRecent(this)">展開全部成績（共 ${a.length} 筆）</button></div>`:'')}
 function recentHTML(){return '<div class="card recent" style="margin-top:14px;min-height:auto">'+recentInner()+'</div>'}
 function refreshRecent(){document.querySelectorAll('.recent').forEach(el=>el.innerHTML=recentInner())}
 function fmtT(sec){return Math.floor(sec/60)+'分'+String(sec%60).padStart(2,'0')+'秒'}
