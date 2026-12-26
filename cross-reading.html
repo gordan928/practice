@@ -18,7 +18,14 @@ h1{font-size:30px;margin:10px 0 4px}.sub{color:#64748b;line-height:1.7}.card{bac
 .explain{background:#fffbeb;border:2px solid #fcd34d;border-radius:14px;padding:13px 16px;margin-top:12px;line-height:1.75}.explain b{color:#b45309}
 .tableWrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:580px}th,td{padding:10px 8px;border-bottom:1px solid #fde2ec;text-align:left;vertical-align:top}th{color:#9d174d;white-space:nowrap}.muted{color:#64748b;line-height:1.7}.score{font-size:44px;font-weight:900;color:#d9638b;text-align:center}.center{text-align:center}.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}.note{background:#eff6ff;border-radius:14px;padding:13px 16px;line-height:1.7}
 @media(max-width:640px){.grid{grid-template-columns:1fr}h1{font-size:26px}.passage{font-size:17px}.sticky{font-size:14px}.timer{font-size:17px}}
-</style></head><body><main class="wrap" id="app"></main>
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);max-width:min(92vw,560px);background:#263238;color:#fff;padding:14px 18px;border-radius:12px;font-weight:700;line-height:1.5;box-shadow:0 6px 24px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:60;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#modal{display:none;position:fixed;inset:0;background:rgba(38,50,56,.55);z-index:70;padding:20px}
+#modal.show{display:flex;align-items:center;justify-content:center}
+.modalCard{background:#fff;border-radius:16px;padding:20px;max-width:480px;width:100%;box-shadow:0 10px 36px rgba(0,0,0,.3);line-height:1.7}
+.modalCard p{margin-top:0;font-weight:700}
+.modalCard .row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
+</style></head><body><main class="wrap" id="app"></main><div id="toast" role="status" aria-live="polite"></div><div id="modal" aria-hidden="true"></div>
 <script>
 const SHEET_URL="https://script.google.com/macros/s/AKfycbzH5hx88Onv0XBbX9jNTB5swbhMSsg8ukk8F_dnTFMrdkVNz_drSIYOU9RbLSsfEXWK/exec";
 const META={"chinese": {"title": "國文白話文入門閱讀", "short": "國文閱讀", "subject": "國文閱讀", "target": "國文", "minutes": 25}, "english": {"title": "英文閱讀測驗（一般）", "short": "英文閱讀", "subject": "英文閱讀", "target": "英文", "minutes": 35}, "cloze": {"title": "英文克漏字（一般）", "short": "英文克漏字", "subject": "英文克漏字", "target": "英文", "minutes": 30}};
@@ -27,8 +34,28 @@ const app=document.getElementById('app');
 const qs=new URLSearchParams(location.search);
 let type=['chinese','english','cloze'].includes(qs.get('type'))?qs.get('type'):'chinese';
 let round=parseInt(qs.get('round'))||(type==='cloze'?1:11);
-let answers={},started=0,left=0,timer=null,submitted=false,uploadMsg='',switchSubmitted=false,guardArmedAt=0,guardSuppress=false;
+let answers={},started=0,left=0,timer=null,submitted=false,uploadMsg='',switchSubmitted=false,autoSubmitReason=null,guardArmedAt=0,guardSuppress=false;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* 頁面內提示與確認框（比照五科練習）：不用 alert/confirm，避免在手機 App 內建瀏覽器被擋下 */
+let toastTimer=null,modalCb=null,modalNoMsg=null;
+function toast(msg){const el=document.getElementById("toast");if(!el)return;
+ el.textContent=msg;el.className="show";
+ clearTimeout(toastTimer);
+ toastTimer=setTimeout(()=>{el.className="";},4200);}
+function confirmBox(msg,onYes,yesLabel,noLabel,noMsg){const el=document.getElementById("modal");
+ if(!el){if(window.confirm&&confirm(msg))onYes();return;}
+ modalCb=onYes;modalNoMsg=noMsg||null;
+ el.innerHTML=`<div class="modalCard"><p>${esc(msg)}</p>
+  <div class="row">
+  <button type="button" class="btn" onclick="modalNo()">${esc(noLabel||"取消")}</button>
+  <button type="button" class="btn primary" onclick="modalYes()">${esc(yesLabel||"確定")}</button>
+  </div></div>`;
+ el.className="show";el.setAttribute("aria-hidden","false");}
+function closeModal(){const el=document.getElementById("modal");modalCb=null;modalNoMsg=null;
+ if(el){el.className="";el.innerHTML="";
+  el.setAttribute("aria-hidden","true");}}
+function modalYes(){const cb=modalCb;closeModal();if(cb)cb();}
+function modalNo(){const m=modalNoMsg;closeModal();toast(m||"已取消，沒有做任何變更。");}
 const key=()=>type+'-'+round;
 const paper=()=>PAPERS[key()];
 const roundLabel=()=>type==='cloze'?'第 '+String(round).padStart(2,'0')+' 份':'第 '+round+' 回';
@@ -54,7 +81,7 @@ function home(){
  <div class="sub">英文閱讀一般｜英文克漏字一般｜國文白話文入門</div>
  <div class="card"><div class="grid">${Object.entries(META).map(([k,v])=>`<button class="pick" onclick="chooseType('${k}')"><b>${v.short}</b><span>${v.title}<br>${k==='chinese'?'15 題':k==='english'?'20 題':'30 題'}・限時 ${v.minutes} 分鐘</span></button>`).join('')}</div>
  <h2>${m.title}</h2><div class="rounds">${rounds.map(r=>`<button class="${r===round?'on':''}" onclick="chooseRound(${r})">${type==='cloze'?'第 '+String(r).padStart(2,'0')+' 份':'第 '+r+' 回'}</button>`).join('')}</div>
- <div class="note" style="margin-top:16px"><b>${title()}</b>：${p.groups.length} 個題組、${p.questions.length} 題，限時 ${m.minutes} 分鐘。按下開始才計時；整卷作答、可點題號跳題改答案，作答中不公布對錯，送卷後才看答案與解析。時間到自動交卷，未作答算錯。⚠️ 作答中切換分頁或視窗會直接交卷。成績上傳試算表。</div>
+ <div class="note" style="margin-top:16px"><b>${title()}</b>：${p.groups.length} 個題組、${p.questions.length} 題，限時 ${m.minutes} 分鐘。按下開始才計時；整卷作答、可點題號跳題改答案，作答中不公布對錯，送卷後才看答案與解析。時間到自動交卷，未作答算錯。⚠️ 作答中切換分頁會直接交卷；視窗失去焦點警告3秒後交卷；離開或按上一頁會先警告寫完才能離開，硬離開成績立即送出。成績上傳試算表。</div>
  <div class="row"><button class="btn primary" onclick="startTest()">開始測驗</button></div></div>${recentHtml()}`;
 }
 function chooseType(t){type=t;round=t==='cloze'?1:11;home()}
@@ -63,7 +90,7 @@ function passageHtml(text){
  return esc(text).replace(/__\((\d+)\)__/g,'<span class="blank">__($1)__</span>');
 }
 function startTest(){
- VIEW='test';answers={};submitted=false;switchSubmitted=false;guardArmedAt=Date.now();started=Date.now();left=META[type].minutes*60;
+ VIEW='test';answers={};submitted=false;switchSubmitted=false;autoSubmitReason=null;guardArmedAt=Date.now();try{history.pushState({annieRun:1},'')}catch(e){}started=Date.now();left=META[type].minutes*60;
  renderTest();
  clearInterval(timer);timer=setInterval(()=>{left--;const el=document.getElementById('timer');if(el){el.textContent='⏳ 剩 '+fmt(Math.max(0,left));el.classList.toggle('low',left<60)}if(left<=0)submit(true)},1000);
  window.scrollTo(0,0);
@@ -76,8 +103,8 @@ function renderTest(){
   const stem=q.stem||('第 '+q.n+' 格應填入哪一個？');
   body+=`<article class="q" id="q${q.n}"><h3>${q.n}. ${esc(stem)}<span class="qstatus ${answers[q.n]?'done':''}" id="qs${q.n}">${answers[q.n]?'已答 '+answers[q.n]:'未答'}</span></h3>${q.options.map((o,i)=>{const L='ABCD'[i];return `<button class="opt ${answers[q.n]===L?'sel':''}" onclick="pick(${q.n},'${L}')"><b>(${L})</b> ${esc(o)}</button>`}).join('')}</article>`;
  });
- app.innerHTML=`<div class="sticky"><span>${title()}・已答 <span id="done">0</span>/${p.questions.length}</span><span class="timer" id="timer">⏳ 剩 ${fmt(left)}</span><nav class="qnav" id="qnav" aria-label="題號欄"><span class="legend">題號（紫＝已答、虛線＝未答，點了跳題）</span>${p.questions.map(q=>`<button type="button" id="qn${q.n}" class="${answers[q.n]?'done':'todo'}" onclick="jumpTo(${q.n})" aria-label="跳到第 ${q.n} 題${answers[q.n]?'（已答）':'（未答）'}">${q.n}</button>`).join('')}</nav></div><div class="note">整卷作答中不公布對錯；可隨意跳題、改答案，全部作答完再送卷。⚠️ 作答中切換分頁或視窗會直接交卷。</div>
- ${body}<div class="card center"><button class="btn primary" onclick="submit(false)">交卷對答案</button></div>`;
+ app.innerHTML=`<div class="sticky"><span>${title()}・已答 <span id="done">0</span>/${p.questions.length}</span><span class="timer" id="timer">⏳ 剩 ${fmt(left)}</span><nav class="qnav" id="qnav" aria-label="題號欄"><span class="legend">題號（紫＝已答、虛線＝未答，點了跳題）</span>${p.questions.map(q=>`<button type="button" id="qn${q.n}" class="${answers[q.n]?'done':'todo'}" onclick="jumpTo(${q.n})" aria-label="跳到第 ${q.n} 題${answers[q.n]?'（已答）':'（未答）'}">${q.n}</button>`).join('')}</nav></div><div class="note">整卷作答中不公布對錯；可隨意跳題、改答案，全部作答完再送卷。⚠️ 作答中切換分頁會直接交卷；視窗失去焦點警告3秒後交卷；離開或按上一頁會先警告寫完才能離開，硬離開也會立即送出成績。</div>
+ ${body}<div class="card center"><div class="row"><button class="btn primary" onclick="submit(false)">交卷對答案</button><button class="btn" onclick="pauseRun()">離開並送出成績</button></div></div>`;
  updateDone();
 }
 function pick(n,L){if(submitted)return;answers[n]=L;document.querySelectorAll('#q'+n+' .opt').forEach((b,i)=>b.classList.toggle('sel','ABCD'[i]===L));updateDone()}
@@ -99,7 +126,7 @@ function flushPendingUploads(){flushPend()}
 function upload(correct,total,wrong,sec,timedOut,uploadKey){
  const now=new Date(),pad=n=>String(n).padStart(2,'0');
  const p={subject:META[type].subject,time:now.getFullYear()+'/'+pad(now.getMonth()+1)+'/'+pad(now.getDate())+' '+pad(now.getHours())+':'+pad(now.getMinutes()),
- unit:title()+(timedOut?'・時間到自動交卷':'')+(switchSubmitted?'・因切換視窗自動交卷':''),score:Math.round(correct/total*100),wrongCount:total-correct,timeSpent:fmt(sec),
+ unit:title()+(timedOut?'・時間到自動交卷':'')+(autoSubmitReason==='switch'?'・因切換視窗自動交卷':(autoSubmitReason==='leave'?'・因離開作答自動交卷':'')),score:Math.round(correct/total*100),wrongCount:total-correct,timeSpent:fmt(sec),autoSubmitted:autoSubmitReason==='switch'?'因切換視窗自動交卷':(autoSubmitReason==='leave'?'因離開作答自動交卷':''),
  targets:['全部總覽',META[type].target],correctCount:correct,totalCount:total,mode:META[type].short,
  weakConcepts:wrong.length?wrong.map(n=>'第'+n+'題').join('、'):'全對'};
  if(location.hostname!=='gordan928.github.io')return '預覽模式：成績未真送；正式上線後會上傳試算表（'+p.score+' 分・用時 '+p.timeSpent+'）。';
@@ -111,7 +138,20 @@ function articleVideoHtml(g){
  return `<div class="videoBox"><h3>🎬 文章講解影片</h3><video controls preload="metadata" src="cross-videos/english11-passage${g+1}.mp4"></video></div>`;
 }
 function switchAutoSubmit(){if(VIEW!=='test'||submitted||switchSubmitted||guardSuppress)return;
- if(Date.now()-guardArmedAt<1000)return;switchSubmitted=true;submit(false);}
+ if(Date.now()-guardArmedAt<1000)return;switchSubmitted=true;autoSubmitReason='switch';submit(false);}
+/* 兩層防逃避（比照五科練習）：按離開/上一頁先警告留在作答頁；硬離開/關頁/重新整理成績立即送出記錄，未答算錯 */
+function leaveSubmit(){if(VIEW!=='test'||submitted||switchSubmitted)return;
+ switchSubmitted=true;autoSubmitReason='leave';toast('已離開作答，成績立即送出。');submit(false);}
+function warnLeave(){if(VIEW!=='test'||submitted)return;
+ const leftN=paper().questions.filter(q=>!answers[q.n]).length;
+ confirmBox('⚠️ 這張還沒寫完（還有 '+leftN+' 題未作答），寫完送卷才能離開。硬離開的話，成績會立即送出記錄，未作答算錯，不能重做洗掉。',
+  ()=>leaveSubmit(),'硬離開並送出成績','繼續作答','好，繼續把這張寫完。');}
+function pauseRun(){warnLeave();}
+window.addEventListener('popstate',()=>{if(VIEW==='test'&&!submitted){
+ try{history.pushState({annieRun:1},'')}catch(e){}warnLeave();}});
+window.addEventListener('beforeunload',e=>{if(VIEW==='test'&&!submitted){
+ e.preventDefault();e.returnValue='這張還沒寫完，寫完送卷才能離開；硬離開成績會立即送出記錄。';return e.returnValue;}});
+window.addEventListener('pagehide',()=>{if(VIEW==='test'&&!submitted)leaveSubmit();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)switchAutoSubmit()});
 let __blurTimer=null,__blurEl=null,__blurLeft=3;function __blurActive(){try{if(typeof S!=='undefined'&&S.session&&typeof VIEW!=='undefined'&&VIEW==='run'&&S.session.mode!=='review')return true}catch(e){}try{if(typeof queue!=='undefined'&&queue.length&&(typeof runMode!=='undefined'))return true}catch(e){}try{if(typeof VIEW!=='undefined'&&VIEW==='test')return true}catch(e){}try{if(typeof cur!=='undefined'&&cur&&typeof checked!=='undefined'&&!checked)return true}catch(e){}try{if(typeof currentQuizConfig!=='undefined'&&currentQuizConfig)return true}catch(e){}return false}function __blurCancel(){if(__blurTimer){clearInterval(__blurTimer);__blurTimer=null}if(__blurEl){__blurEl.remove();__blurEl=null}}window.addEventListener('focus',__blurCancel);window.addEventListener('blur',()=>{if(__blurTimer||document.hidden||guardSuppress||!__blurActive())return;__blurLeft=3;__blurEl=document.createElement('div');__blurEl.id='blurWarn';__blurEl.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;font-weight:800;text-align:center;padding:24px';__blurEl.textContent='⚠️ 視窗失去焦點，請點回作答頁，3 秒後自動交卷';document.body.appendChild(__blurEl);__blurTimer=setInterval(()=>{__blurLeft--;if(__blurLeft<=0){__blurCancel();switchAutoSubmit();}else if(__blurEl)__blurEl.textContent='⚠️ 視窗失去焦點，請點回作答頁，'+__blurLeft+' 秒後自動交卷';},1000);});
 function submit(timedOut){
@@ -125,7 +165,7 @@ function submit(timedOut){
  const now=new Date(),pad=n=>String(n).padStart(2,'0');
  const rec={time:now.getFullYear()+'/'+pad(now.getMonth()+1)+'/'+pad(now.getDate())+' '+pad(now.getHours())+':'+pad(now.getMinutes())+':'+pad(now.getSeconds()),
   title:title(),mode:META[type].short,type,round,score:Math.round(correct/p.questions.length*100),
-  correct,total:p.questions.length,wrong:wrong.length,timeSpent:fmt(sec),timedOut:!!timedOut,autoSubmit:switchSubmitted?'switch':null,
+  correct,total:p.questions.length,wrong:wrong.length,timeSpent:fmt(sec),timedOut:!!timedOut,autoSubmit:autoSubmitReason||null,
   uploaded:false,uploadStatus:location.hostname==='gordan928.github.io'?'pending':'preview',
   uploadKey:'cross-'+Date.now()+'-'+Math.random().toString(36).slice(2,8)};
  S.history.unshift(rec);S.history=S.history.slice(0,50);saveHistory();
@@ -140,7 +180,7 @@ function submit(timedOut){
   <div class="explain"><b>你的答案：${mine}｜正確答案：${q.answer}</b>${answers[q.n]===q.answer?`<details><summary style="cursor:pointer;font-weight:700">看解析</summary>${esc(q.explanation)}</details>`:`<br>${esc(q.explanation)}`}</div></article>`;
  });
  app.innerHTML=`<span class="badge">${title()}</span><div class="card center"><div class="score">${Math.round(correct/p.questions.length*100)} 分</div>
- <p>答對 ${correct}/${p.questions.length} 題・用時 ${fmt(sec)}${timedOut?'・⏰ 時間到自動交卷':''}${switchSubmitted?'・⚠️ 因切換視窗自動交卷':''}</p><p>${wrong.length?'錯題：第 '+wrong.join('、')+' 題':'全部答對！'}</p><div class="note">${esc(uploadMsg)}</div>
+ <p>答對 ${correct}/${p.questions.length} 題・用時 ${fmt(sec)}${timedOut?'・⏰ 時間到自動交卷':''}${autoSubmitReason==='switch'?'・⚠️ 因切換視窗自動交卷':(autoSubmitReason==='leave'?'・⚠️ 因離開作答自動交卷':'')}</p><p>${wrong.length?'錯題：第 '+wrong.join('、')+' 題':'全部答對！'}</p><div class="note">${esc(uploadMsg)}</div>
  <div class="row"><button class="btn" onclick="home()">回測驗清單</button><button class="btn primary" onclick="startTest()">再做一次</button></div></div>${recentHtml()}${body}`;
  window.scrollTo(0,0);
 }
