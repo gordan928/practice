@@ -300,7 +300,7 @@ const PLAN_BY_W={};PLAN.forEach(x=>{if(!PLAN_BY_W[x.w])PLAN_BY_W[x.w]=x});
 const MILESTONES=[[450,'寒假'],[720,'國一下'],[880,'國一暑假'],[1060,'國二上'],[1260,'國二下'],[1420,'國二暑假'],[1720,'國三上'],[2005,'國三下3月底'],[2016,'＋超綱11']];
 const planToday=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())};
 const planAddDays=(ds,n)=>{const d=new Date(ds+'T12:00:00');d.setDate(d.getDate()+n);const p=x=>String(x).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())};
-function planDefault(){return{v:1,started:false,startDate:'2027-01-21',dailyNew:5,pointer:0,learned:{},days:{},sentences:[],baseline:null,updatedAt:0}}
+function planDefault(){return{v:1,started:false,startDate:'2027-01-21',dailyNew:5,pointer:0,learned:{},days:{},sentences:[],baseline:null,tbImported:false,tbImportedAt:'',updatedAt:0}}
 function planLoad(){try{const o=JSON.parse(localStorage.getItem(PLAN_KEY)||'null');if(o&&typeof o==='object'&&o.learned)return Object.assign(planDefault(),o)}catch(e){}return planDefault()}
 function planSave(st){st.updatedAt=Date.now();try{localStorage.setItem(PLAN_KEY,JSON.stringify(st))}catch(e){}if(window.__vocabSync)window.__vocabSync.schedule()}
 function planStageName(){const t=planToday();
@@ -313,35 +313,62 @@ function planStageName(){const t=planToday();
  if(t<'2029-02-01')return'國三上（目標累計1,720）';
  if(t<'2029-04-01')return'國三下（3月底累計2,005＋超綱11）';
  return'國三下全複習（停新字，只複習與抽測）'}
-function planDue(st){const t=planToday();return Object.keys(st.learned).filter(w=>st.learned[w]&&st.learned[w].due&&st.learned[w].due<=t&&PLAN_BY_W[w]).sort((a,b)=>st.learned[a].due<st.learned[b].due?-1:1).map(w=>PLAN_BY_W[w])}
-function planPassedCount(st){return Object.values(st.learned).filter(e=>e&&e.stage>=1).length}
+function planDue(st){const t=planToday();const wrong=new Set(getWrong());return Object.keys(st.learned).filter(w=>st.learned[w]&&st.learned[w].due&&st.learned[w].due<=t&&PLAN_BY_W[w]&&!wrong.has(w)).sort((a,b)=>st.learned[a].due<st.learned[b].due?-1:1).map(w=>PLAN_BY_W[w])}
+function planPassedCount(st){return PLAN.filter(x=>st.learned[x.w]&&st.learned[x.w].stage>=1).length}
+function planLearnedCount(st,extra){return PLAN.filter(x=>(extra?x.grp===3:x.grp<3)&&st.learned[x.w]).length}
+function planPassedMain(st){return PLAN.filter(x=>x.grp<3&&st.learned[x.w]&&st.learned[x.w].stage>=1).length}
+function planPassedExtra(st){return PLAN.filter(x=>x.grp===3&&st.learned[x.w]&&st.learned[x.w].stage>=1).length}
+function planTbStats(st){const wrong=new Set(getWrong());const tb=PLAN.filter(x=>x.tb);
+ return{total:tb.length,imported:tb.filter(x=>st.learned[x.w]).length,pending:tb.filter(x=>wrong.has(x.w)).length,passed:tb.filter(x=>st.learned[x.w]&&st.learned[x.w].stage>=1&&!wrong.has(x.w)).length}}
+/* 七上進度列入2000單：重疊195字不在錯字本視為已學過通過，排90天分散驗證；
+   在錯字本者待加強不算通過，錯字三模式全對移出後對帳自動計回。
+   每次開進度首頁對帳：驗證/測驗答錯進錯字本者通過取消（進度扣回），學會移出者計回。冪等，不重複計算。 */
+function planReconcileTb(st){let changed=false;const wrong=new Set(getWrong());const today=planToday();
+ PLAN.filter(x=>x.tb).forEach((x,i)=>{let e=st.learned[x.w];
+  if(!e){e=wrong.has(x.w)?{stage:0,due:planAddDays(today,(i%7)+1),last:'',ok:0,wrong:0,src:'tb7wrong'}
+   :{stage:1,due:planAddDays(today,(i%90)+1),last:'',ok:0,wrong:0,src:'tb7'};
+   st.learned[x.w]=e;changed=true}});
+ Object.keys(st.learned).forEach(w=>{const e=st.learned[w];if(!e||!PLAN_BY_W[w])return;
+  if(wrong.has(w)&&e.stage>=1){e.stage=0;e.due=planAddDays(today,1);e.last=today;changed=true}
+  else if(!wrong.has(w)&&e.stage===0&&(String(e.src||'').indexOf('tb7')===0||(e.wrong||0)>0)){
+   e.stage=1;e.due=planAddDays(today,3);e.last=today;if(e.src==='tb7wrong')e.src='tb7';changed=true}});
+ if(!st.tbImported){st.tbImported=true;st.tbImportedAt=today;changed=true}
+ return changed}
+function planNextNew(st,n){return PLAN.filter(x=>!st.learned[x.w]).slice(0,n)}
+function planCurrentBatch(st){const nx=PLAN.find(x=>!st.learned[x.w]);const batch=nx?nx.batch:202;
+ const inBatch=PLAN.filter(x=>x.batch===batch);
+ return{batch:batch,done:inBatch.filter(x=>st.learned[x.w]&&st.learned[x.w].stage>=1).length,size:inBatch.length}}
 function planStreak(st){let n=0,d=planToday();if(!st.days[d])d=planAddDays(d,-1);while(st.days[d]){n++;d=planAddDays(d,-1)}return n}
 function planSetPointer(st,newPointer){newPointer=Math.max(0,Math.min(PLAN.length,newPointer));
  /* 起始位置之前的字視為已學過，排進90天內分散驗證複習，不直接算通過 */
- for(let i=0;i<newPointer;i++){const w=PLAN[i].w;if(!st.learned[w])st.learned[w]={stage:2,due:planAddDays(planToday(),(i%90)+1),last:'',ok:0,wrong:0,src:'baseline'}}
+ for(let i=0;i<newPointer;i++){const w=PLAN[i].w;if(!st.learned[w])st.learned[w]={stage:0,due:planAddDays(planToday(),(i%90)+1),last:'',ok:0,wrong:0,src:'baseline'}}
  st.pointer=Math.max(st.pointer,newPointer)}
 let planLearnList=[],planLearnIdx=0,planLearnFlip=false,planNewWords=[],planQuizMeta=null;
-function planHome(){window.__planView='home';const st=planLoad();const due=planDue(st);const passed=planPassedCount(st);
- const pct=Math.min(100,Math.round(st.pointer/2016*100));
- const miles=MILESTONES.map(([n,label])=>`<span class="mile${st.pointer>=n?' done':''}">${label} ${n.toLocaleString()}</span>`).join('');
+function planHome(){window.__planView='home';const st=planLoad();
+ if(planReconcileTb(st))planSave(st);
+ const due=planDue(st);const passed=planPassedCount(st);const tb=planTbStats(st);const cb=planCurrentBatch(st);
+ const pct=Math.min(100,Math.round(passed/2016*100));
+ const miles=MILESTONES.map(([n,label])=>`<span class="mile${passed>=n?' done':''}">${label} ${n.toLocaleString()}</span>`).join('');
  const todayDone=!!st.days[planToday()];
  let head=`<div class="card" style="min-height:auto"><div class="word" style="font-size:30px">🌱 2000單進度</div>
  <p class="sub">開始日期：<b>${st.startDate}</b>（段考後寒假）｜目前階段：<b>${planStageName()}</b></p>
- <p>累計學過 <b>${Math.min(st.pointer,2005).toLocaleString()} / 2,005</b>${st.pointer>2005?'＋超綱 '+(st.pointer-2005)+' / 11':''}｜測驗通過 <b>${passed.toLocaleString()}</b> 字｜目前第 <b>${Math.min(202,Math.floor(st.pointer/10)+1)}</b> 批 / 202 批｜連續學習 <b>${planStreak(st)}</b> 天｜今日待複習 <b>${due.length}</b> 字</p>
+ <p>累計學過 <b>${planLearnedCount(st).toLocaleString()} / 2,005</b>${planLearnedCount(st,true)?'＋超綱 '+planLearnedCount(st,true)+' / 11':''}｜測驗通過 <b>${passed.toLocaleString()}</b> 字｜目前第 <b>${cb.batch}</b> 批 / 202 批（本批已通過 ${cb.done}/${cb.size}）｜連續學習 <b>${planStreak(st)}</b> 天｜今日待複習 <b>${due.length}</b> 字</p>
+ <p>📚 七上已列入 <b>${tb.imported}</b> 字，其中待加強 <b>${tb.pending}</b> 字${tb.pending?'（在錯字複習三種模式全對後自動計入通過）':'，全部已計入通過'}；列入的字會分散排驗證複習，答錯進錯字本、通過先扣回。</p>
  <div class="bar"><i style="width:${pct}%"></i></div><div class="miles">${miles}</div>`;
  if(!st.started){head+=`<p>段考前先專心複習七上，這裡寒假再開始，不會影響現在的單字測驗。</p>
  <p>第一次開始先做 <b>30 字基準抽測</b>，看看已經會多少，再決定從哪一批開始；抽測不會直接跳過整批，家長可以調整起始批次。</p>
- <div class="row"><button class="btn primary" id="planBaseline">📏 做基準抽測開始</button><button class="btn" id="planStart1">直接從第1批開始</button></div>`}
- else{const newN=Math.min(st.dailyNew,PLAN.length-st.pointer);
+ <div class="row"><button class="btn primary" id="planBaseline">📏 做基準抽測開始</button><button class="btn" id="planStart1">直接開始每日進度</button></div>`}
+ else{const newN=planNextNew(st,st.dailyNew).length;
   head+=todayDone?`<p>🎉 今天的 2000 單進度完成了！明天再來，複習字會自己排好。</p><div class="row"><button class="btn" id="planExtra">再複習到期字（${Math.min(due.length,20)}字）</button></div>`
   :`<p>今天約 10 分鐘：新字 <b>${newN}</b> 個閃卡 → 小測（到期複習 ${Math.min(due.length,20)} 字＋新字）→ 挑 2 字造句。</p>
   <div class="row"><button class="btn primary" id="planGo">▶ 開始今天的進度</button></div>`}
  head+=`<details class="planSet"><summary>家長調整（開始日期／每日新字／起始批次／匯出匯入）</summary>
  <p>開始日期 <input type="date" id="psDate" value="${st.startDate}"> 每日新字 <select id="psDaily">${[2,3,4,5].map(n=>`<option value="${n}"${st.dailyNew===n?' selected':''}>${n} 個</option>`).join('')}</select>
- 起始批次 <input type="number" id="psBatch" min="1" max="202" value="${Math.min(202,Math.floor(st.pointer/10)+1)}" style="width:70px">
+ 起始批次 <input type="number" id="psBatch" min="1" max="202" value="${cb.batch}" style="width:70px">
  <button class="btn" id="psSave">儲存調整</button></p>
  <p class="sub">起始批次之前的字會排進 90 天內分散驗證複習，不直接算通過。進度會雲端同步；也可以匯出備份。</p>
  <div class="row"><button class="btn" id="psExport">⬇ 匯出進度</button><label class="btn" style="cursor:pointer">⬆ 匯入進度<input type="file" id="psImport" accept=".json" style="display:none"></label>
+ <button class="btn" id="psTbSync">📚 對帳七上進度</button>
  ${st.started?'<button class="btn" id="psBaseline2">重做基準抽測</button>':''}</div></details></div>`;
  const sents=st.sentences.slice(-6).reverse();
  view.innerHTML=head+(sents.length?`<div class="card" style="margin-top:14px;min-height:auto"><h3>✍️ 最近造句（不判分，給家長看）</h3>${sents.map(s=>`<p><b>${escHtml(s.word)}</b>（${s.date}）：${escHtml(s.text)}</p>`).join('')}</div>`:'')+recentHTML();
@@ -350,14 +377,17 @@ function planHome(){window.__planView='home';const st=planLoad();const due=planD
  on('#psBaseline2',()=>planStartBaseline());
  on('#planStart1',()=>{const go=()=>{const s=planLoad();s.started=true;planSave(s);planHome()};
    if(planToday()<st.startDate)confirmBox('還沒到開始日期 '+st.startDate+'，段考前先複習七上比較好。確定要提前開始嗎？',go,'提前開始','先不要','好，寒假再開始。');else go()});
+ on('#psTbSync',()=>{const s2=planLoad();planReconcileTb(s2);planSave(s2);const t2=planTbStats(s2);
+  toast('七上已列入 '+t2.imported+' 字，其中待加強 '+t2.pending+' 字，通過 '+t2.passed+' 字。');planHome()});
  on('#planGo',()=>planStartToday(false));
  on('#planExtra',()=>planStartToday(true));
  on('#psSave',()=>{const s=planLoad();s.startDate=$('#psDate').value||s.startDate;s.dailyNew=+$('#psDaily').value;
-   const b=Math.max(1,Math.min(202,+$('#psBatch').value||1));planSetPointer(s,(b-1)*10);if(b>1)s.started=true;planSave(s);toast('已儲存調整，目前第 '+b+' 批。');planHome()});
+   const b=Math.max(1,Math.min(202,+$('#psBatch').value||1));planReconcileTb(s);planSetPointer(s,(b-1)*10);if(b>1)s.started=true;planSave(s);toast('已儲存調整，目前第 '+b+' 批。');planHome()});
  on('#psExport',()=>{const blob=new Blob([JSON.stringify(planLoad(),null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='annie-2000-progress.json';a.click()});
  const imp=$('#psImport');if(imp)imp.onchange=()=>{const f=imp.files[0];if(!f)return;f.text().then(t=>{try{const o=JSON.parse(t);if(!o||!o.learned)throw 0;planSave(Object.assign(planDefault(),o));toast('進度已匯入。');planHome()}catch(e){toast('匯入失敗，檔案格式不對。')}})}}
 function planStartToday(extraOnly){const st=planLoad();
- planNewWords=extraOnly?[]:PLAN.slice(st.pointer,st.pointer+st.dailyNew);
+ if(planReconcileTb(st))planSave(st);
+ planNewWords=extraOnly?[]:planNextNew(st,st.dailyNew);
  planLearnList=planNewWords;planLearnIdx=0;planLearnFlip=false;
  if(planLearnList.length)planLearnCard();else planStartQuiz()}
 function planLearnCard(){window.__planView='flow';const x=planLearnList[planLearnIdx];
@@ -401,7 +431,7 @@ function planEnd(){if(planEnd.done===queue)return;planEnd.done=queue;vocabRunAct
  if(planQuizMeta&&planQuizMeta.newWords.length)st.pointer=Math.min(PLAN.length,Math.max(st.pointer,(PLAN_BY_W[planQuizMeta.newWords[planQuizMeta.newWords.length-1]]||{idx:st.pointer-1}).idx+1));
  st.days[planToday()]={correct:score,total:queue.length,newCount:planQuizMeta?planQuizMeta.newWords.length:0,ts:Date.now()};
  planSave(st);
- const detail=(vocabAutoSubmitReason==='switch'?'因切換視窗自動交卷｜':(vocabAutoSubmitReason==='leave'?'因離開作答自動交卷｜':''))+'第'+Math.min(202,Math.floor(st.pointer/10)+1)+'批・累計學過'+Math.min(st.pointer,2005)+'/2005・到期複習'+(planQuizMeta?planQuizMeta.dueCount:0)+'字';
+ const detail=(vocabAutoSubmitReason==='switch'?'因切換視窗自動交卷｜':(vocabAutoSubmitReason==='leave'?'因離開作答自動交卷｜':''))+'第'+planCurrentBatch(st).batch+'批・累計學過'+planLearnedCount(st)+'/2005・測驗通過'+planPassedCount(st)+'・到期複習'+(planQuizMeta?planQuizMeta.dueCount:0)+'字';
  const up=uploadScore('2000單進度小測',score,queue.length,detail);
  planQuizMeta=Object.assign({},planQuizMeta,{up,unanswered:unanswered.length});
  if(vocabAutoSubmitReason)planSummary();else planSentence()}
@@ -419,11 +449,12 @@ function planSummary(){window.__planView='flow';const st=planLoad();
  view.innerHTML=`<div class="card"><div class="word" style="font-size:32px">🏁 今天的 2000 單完成</div>
  ${vocabAutoSubmitReason?'<p>⚠️ 因'+(vocabAutoSubmitReason==='switch'?'切換視窗':'離開作答')+'自動交卷，未答算錯並進錯字本，明天會再複習。</p>':''}
  <p style="font-size:22px">小測答對 ${score} / ${queue.length} 題</p>
- <p>累計學過 <b>${Math.min(st.pointer,2005).toLocaleString()} / 2,005</b>｜測驗通過 <b>${planPassedCount(st).toLocaleString()}</b> 字｜連續學習 <b>${planStreak(st)}</b> 天｜明天待複習 <b>${Object.values(st.learned).filter(e=>e.due===planAddDays(planToday(),1)).length}</b> 字</p>
+ <p>累計學過 <b>${planLearnedCount(st).toLocaleString()} / 2,005</b>｜測驗通過 <b>${planPassedCount(st).toLocaleString()}</b> 字｜連續學習 <b>${planStreak(st)}</b> 天｜明天待複習 <b>${Object.values(st.learned).filter(e=>e.due===planAddDays(planToday(),1)).length}</b> 字</p>
  <p>${planQuizMeta?planQuizMeta.up:''}</p>
  <div class="row"><button class="btn primary" id="planBack">回 2000 單進度</button></div></div>${recentHTML()}`;
  $('#planBack').onclick=planHome}
-function planStartBaseline(){const pool=shuffle(PLAN.filter(x=>x.grp===1)).slice(0,30);
+function planStartBaseline(){const st0=planLoad();if(planReconcileTb(st0))planSave(st0);
+ const pool=shuffle(PLAN.filter(x=>x.grp===1&&!(st0.learned[x.w]&&st0.learned[x.w].stage>=1))).slice(0,30);
  queue=pool.map((x,i)=>makePlanQ(x,i%2?'zhen':'enzh'));
  runMode='baseline';qi=0;score=0;runStart=Date.now();runWrong=[];baselineEnd.done=null;
  vocabSwitchSubmitted=false;vocabAutoSubmitReason=null;vocabRunActive=true;vocabGuardArmedAt=Date.now();
@@ -433,18 +464,19 @@ function planStartBaseline(){const pool=shuffle(PLAN.filter(x=>x.grp===1)).slice
 function baselineEnd(){window.__planView='flow';if(baselineEnd.done===queue)return;baselineEnd.done=queue;vocabRunActive=false;stopTimer();
  const unanswered=queue.filter(q=>q.result===undefined);
  unanswered.forEach(q=>{q.result=false;addWrong(q.x.w);runWrong.push(q.x.w)});
- const suggested=Math.round(450*score/queue.length/10)*10;
+ const stB=planLoad();planReconcileTb(stB);
+ const suggested=Math.max(Math.round(450*score/queue.length/10)*10,Math.ceil(planPassedCount(stB)/10)*10);
  const st=planLoad();st.baseline={date:planToday(),score:score,total:queue.length,suggested:suggested};planSave(st);
  const up=uploadScore('2000單基準抽測',score,queue.length,'建議起始累計約'+suggested+'字');
  const sugBatch=Math.min(202,Math.floor(suggested/10)+1);
  view.innerHTML=`<div class="card" style="min-height:auto"><div class="word" style="font-size:30px">📏 基準抽測完成</div>
  <p style="font-size:22px">答對 ${score} / ${queue.length} 題</p>
- <p>建議從第 <b>${sugBatch}</b> 批開始（累計約 ${suggested} 字）。前面的字會排進 90 天內分散驗證複習，測驗通過才算完成，不直接跳過。</p>
+ <p>建議從第 <b>${sugBatch}</b> 批開始（累計約 ${suggested} 字，已包含七上列入的通過字數）。前面的字會排進 90 天內分散驗證複習，測驗通過才算完成，不直接跳過；每日新字會跳過已學過的字。</p>
  <p>家長可調整起始批次：<input type="number" id="baseBatch" min="1" max="202" value="${sugBatch}" style="width:70px"> 批</p>
  <p>${up}</p>
  <div class="row"><button class="btn primary" id="baseApply">用這個批次開始</button><button class="btn" id="baseLater">先不開始</button></div></div>${recentHTML()}`;
  $('#baseApply').onclick=()=>{const s=planLoad();const b=Math.max(1,Math.min(202,+$('#baseBatch').value||sugBatch));
-  planSetPointer(s,(b-1)*10);s.started=true;planSave(s);toast('已從第 '+b+' 批開始，明天起照每日流程。');planHome()};
+  planReconcileTb(s);planSetPointer(s,(b-1)*10);s.started=true;planSave(s);toast('已從第 '+b+' 批開始，明天起照每日流程。');planHome()};
  $('#baseLater').onclick=planHome}
 
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{if(vocabRunActive){vocabWarnLeave();return}document.querySelectorAll('[data-m]').forEach(x=>x.classList.remove('on'));b.classList.add('on');mode=b.dataset.m;render()});
@@ -588,7 +620,7 @@ function normPlan(d){
   pointer:Math.max(0,Math.min(2016,Number(d.pointer)||0)),learned:learned,
   days:(d.days&&typeof d.days==="object"&&!Array.isArray(d.days))?d.days:{},
   sentences:Array.isArray(d.sentences)?d.sentences.filter(function(x){return x&&x.word&&x.text}).slice(-200):[],
-  baseline:(d.baseline&&typeof d.baseline==="object")?d.baseline:null,updatedAt:Number(d.updatedAt)||0};
+  baseline:(d.baseline&&typeof d.baseline==="object")?d.baseline:null,tbImported:!!d.tbImported,tbImportedAt:String(d.tbImportedAt||""),updatedAt:Number(d.updatedAt)||0};
 }
 function localPlan(){
  try{var raw=localStorage.getItem(PLAN_KEY);if(!raw)return null;return normPlan(JSON.parse(raw))}
@@ -601,6 +633,8 @@ function mergePlan(cloud,local){
  var out=JSON.parse(JSON.stringify(base));
  out.pointer=Math.max(cloud.pointer,local.pointer);
  out.started=cloud.started||local.started;
+ out.tbImported=!!(cloud.tbImported||local.tbImported);
+ out.tbImportedAt=[cloud.tbImportedAt,local.tbImportedAt].filter(Boolean).sort()[0]||"";
  out.learned={};
  [cloud,local].forEach(function(d){Object.keys(d.learned).forEach(function(w){
   var e=d.learned[w],old=out.learned[w];
@@ -619,6 +653,8 @@ function wouldShrinkPlan(cloud,merged){
  if(!merged)return true;
  if(merged.pointer<cloud.pointer)return true;
  if(Object.keys(merged.learned).length<Object.keys(cloud.learned).length)return true;
+ /* 通過數可因驗證答錯合法扣回，不列入縮水防護；以 learned 筆數/pointer/tbImported 防覆蓋 */
+ if(cloud.tbImported&&!merged.tbImported)return true;
  return false;
 }
 function parsePlanState(resources){
