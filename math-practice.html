@@ -556,8 +556,42 @@ function paintUpload(rec){const el=$("#uploadStatus");if(!el)return;
 let lastRec=null;
 function retryUpload(){if(lastRec)upload(lastRec);
  else toast("找不到要重新上傳的成績，請回首頁查看最近成績。");}
+
+/* 原錯題完整呈現＋逐題檢討篩選（2026-12-27） */
+function expOfQ(q){return (typeof expHtml==="function")?expHtml(q):esc(q.exp||"");}
+function origQHtml(q,d,idx){if(!q)return"";
+ const imgSrc=(q.img&&typeof CB_IMGS!=="undefined"&&CB_IMGS[q.img])?CB_IMGS[q.img]:"";
+ return `<div style="border-top:1px dashed #ccc;padding-top:8px;margin-top:8px">
+ <p><b>原題${idx!==undefined?" "+(idx+1):""}：</b>${d?(d.firstCorrect?"✅ 答對":"❌ 答錯"):""}${d&&d.conf==="guess"?"（用猜的）":d&&d.conf==="unsure"?"（不確定）":""}</p>
+ ${q.passage?`<div class="passage">${esc(q.passage)}</div>`:""}
+ ${q.svg?`<div class="fig">${q.svg}<div class="figsrc">自製示意圖（原練習題，非考古題原圖）</div></div>`:""}
+ ${imgSrc?`<div class="fig"><img src="${imgSrc}" alt="原卷原圖" style="max-width:100%"><div class="figsrc">原卷原圖</div></div>`:""}
+ <p><b>${esc(q.q)}</b></p>
+ <p>${(q.options||[]).map((o,j)=>`${"ABCD"[j]}. ${esc(o)}${j===q.ans?" ✅ 正確答案":""}${d&&d.sel===j&&j!==q.ans?" ❌ 你的答案":""}${d&&d.sel===j&&j===q.ans?"（你的答案）":""}`).join("<br>")}</p>
+ <p>你的答案：${!d||d.sel===null||d.sel===undefined?"未作答":"ABCD"[d.sel]+". "+esc(q.options[d.sel])}<br>正確答案：${"ABCD"[q.ans]}. ${esc(q.options[q.ans])}</p>
+ <div class="exp">解析：${expOfQ(q)}${d&&d.reason?`<br>你標的錯誤原因：${esc(d.reason)}`:""}</div></div>`;}
+let detailFilter="all";
+function setDetailFilter(f){detailFilter=f;
+ document.querySelectorAll("[data-detail-filter]").forEach(b=>{
+  const on=b.getAttribute("data-detail-filter")===f;
+  b.classList.toggle("secondary",!on);b.style.fontWeight=on?"800":"";});
+ document.querySelectorAll("[data-detail-result]").forEach(el=>{
+  el.style.display=(f==="all"||el.getAttribute("data-detail-result")===f)?"":"none";});
+ const c=document.querySelector("#detailFilterCount");
+ if(c){const all=document.querySelectorAll("[data-detail-result]");
+  const n=[...all].filter(el=>el.style.display!=="none").length;
+  c.textContent=`顯示 ${n} / ${all.length} 題`;}}
+function detailFilterHtml(rec){const ds=rec.details||[];
+ const ok=ds.filter(d=>d.firstCorrect).length,ng=ds.length-ok;
+ return `<div class="card"><div class="row" style="align-items:center">
+ <b>檢討篩選：</b>
+ <button data-detail-filter="all" onclick="setDetailFilter('all')">全部（${ds.length}）</button>
+ <button class="secondary" data-detail-filter="correct" onclick="setDetailFilter('correct')">✅ 對的（${ok}）</button>
+ <button class="secondary" data-detail-filter="wrong" onclick="setDetailFilter('wrong')">❌ 錯的（${ng}）</button>
+ <span id="detailFilterCount" class="muted">顯示 ${ds.length} / ${ds.length} 題</span></div></div>`;}
+
 function detailHtml(rec){return (rec.details||[]).map((d,i)=>{const q=QMAP[d.id];
- if(!q)return"";return `<div class="card"><p><span class="badge">${esc(UMAP[q.unit].title)}</span>
+ if(!q)return"";return `<div class="card" data-detail-result="${d.firstCorrect?"correct":"wrong"}"><p><span class="badge">${esc(UMAP[q.unit].title)}</span>
  <span class="badge">${esc(q.cat)}</span> ${d.firstCorrect?"✅":"❌"}
  ${d.conf==="guess"?"（用猜的）":d.conf==="unsure"?"（不確定）":d.conf==="sure"?"":"（未標信心）"}</p>
  ${q.passage?`<div class="passage">${esc(q.passage)}</div>`:""}
@@ -584,7 +618,7 @@ function showResult(rec){VIEW="result";lastRec=rec;const pend=pendingConcepts();
    <button class="secondary" onclick="home()">回首頁</button></div></div>
   ${analysisHtml(rec)}
   ${recentHtml()}
-  <h2>逐題檢討（對答案）</h2>${detailHtml(rec)}`;
+  <h2>逐題檢討（對答案）</h2>${detailFilterHtml(rec)}${detailHtml(rec)}`;
  paintUpload(rec);window.scrollTo(0,0);}
 function showHistory(i){VIEW="history";const rec=S.history[i];
  if(!rec){toast("找不到這筆成績紀錄。");return home();}lastRec=rec;
@@ -594,7 +628,7 @@ function showHistory(i){VIEW="history";const rec=S.history[i];
  <p id="uploadStatus"></p>
  <button class="secondary" onclick="home()">回首頁</button></div>
  ${analysisHtml(rec)}
- <h2>逐題檢討（對答案）</h2>${detailHtml(rec)}`;
+ <h2>逐題檢討（對答案）</h2>${detailFilterHtml(rec)}${detailHtml(rec)}`;
  paintUpload(rec);window.scrollTo(0,0);}
 
 /* ===== 弱點分析 / 家長報告 / 補強提示詞 ===== */
@@ -610,8 +644,7 @@ function groupStat(rows,keyFn,labelFn){
   if(r.d.firstCorrect&&!r.d.conf)g.noconf++;
   if(!r.d.firstCorrect&&r.d.conf==="sure")g.confWrong++;
   if(r.d.sel===null||r.d.sel===undefined)g.unanswered++;
-  if((r.d.sel!==null&&r.d.sel!==undefined)&&
-   (!r.d.firstCorrect||r.d.conf!=="sure"))g.evidence.push(r);}
+  if(!r.d.firstCorrect||r.d.conf!=="sure")g.evidence.push(r);}
  return Object.values(m).map(g=>({...g,
   acc:g.total?Math.round(g.correct/g.total*100):0,
   priority:(g.wrong-g.unanswered)*3+g.confWrong*2+g.guessed*1.5+g.unsure*1+g.noconf*1}));
@@ -673,7 +706,7 @@ function analysisHtml(rec){const a=analyze(rec);
    <b>${esc(g.label)}</b> <span class="muted">${esc(UMAP[g.unit].title)}・${esc(g.cat)}</span></p>
    <p>${g.wrong?`錯 ${g.wrong} 題`:""}${g.confWrong?`・很確定卻錯 ${g.confWrong} 題（觀念錯誤）`:""}
    ${g.guessed?`・猜對 ${g.guessed} 題`:""}${g.unsure?`・不確定答對 ${g.unsure} 題`:""}${g.noconf?`・未標信心答對 ${g.noconf} 題`:""}</p>
-   ${ev?`<div class="exp">關鍵解析：${esc(ev.q.exp)}</div>`:""}
+   ${g.evidence.length?`<div class="exp"><b>📌 原錯題（${g.evidence.length} 題）</b>${g.evidence.map((r,j)=>origQHtml(r.q,r.d,j)).join("")}</div>`:""}
    <p class="muted">${esc(trioProgressText(g.key))}。當天做3題類似練習不算精熟，隔天變式驗證通過才算掌握。</p>
    <div class="row"><button onclick="startTrio('${g.key}')">錯題加強3題</button>
    <button class="secondary" onclick="startCatDrill('${g.cat}')">加強「${esc(g.cat)}」題型</button></div></div>`;});
