@@ -84,6 +84,18 @@ const defPlan=()=>RAW.map((r,i)=>r.map(([s,n,m],j)=>({id:`d${i}t${j}`,s,n,m,u:''
 // 輪替：週一國文、週二自然、週三地理、週四公民、週五數學、週六英文、週日歷史；週一練習接前一週週日歷史
 const ROT=['國文','自然','地理','公民','數學','英文','歷史'];
 const LEARN='https://gordan928.github.io/learning/learning.html',PRAC_BASE='https://gordan928.github.io/practice/',OLD_PRAC_INDEX=PRAC_BASE+'practice-index.html',VOCAB='https://gordan928.github.io/practice/english-vocab.html?mode=mixed&unit=all',CROSS='https://gordan928.github.io/practice/cross-reading.html',PAST='https://gordan928.github.io/past-exam/past-exam.html';
+// 英文聽力（基礎版）每日10分鐘（使用者2026-12-27核准）：休息時段撥10分鐘，優先20:30–20:40；
+// 該時段已有格（跨單元/數學/國文/生物/鴻安等）時接在20:30–21:30間第一個10分鐘空檔，不覆蓋既有格；無空檔（如12/27生物合併格佔滿）當天不排。
+// 只排2026-12-27起至段考前（第2週週日起至第5週），段考週/段考日不排。
+const _tm=s=>{const[h,m]=String(s||'').split(':').map(Number);return isNaN(h)?null:h*60+(m||0)};
+const _ts=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
+function listeningSlot(items){let cur=_tm('20:30');const end=_tm('21:30');
+ const busy=items.map(t=>[_tm(t.a),_tm(t.b)]).filter(([a,b])=>a!==null&&b!==null&&b>cur&&a<end).sort((x,y)=>x[0]-y[0]);
+ for(const[a,b]of busy){if(a-cur>=10)return[_ts(cur),_ts(cur+10)];cur=Math.max(cur,b)}
+ return end-cur>=10?[_ts(cur),_ts(cur+10)]:null}
+const listeningItem=(wi,i,items)=>{const slot=listeningSlot(items);if(!slot)return null;
+ return{id:`w${wi}_${i}lis`,s:'英文',n:'英文聽力（基礎版）',a:slot[0],b:slot[1],u:'好題聯播網基礎版・聽最新一集',l:CROSS+'?type=listening'}};
+const listeningEligible=(wi,i)=>(wi===1&&i===6)||wi===2||wi===3||wi===4;
 // 練習+訂正直接連到該科目頁面（地理/歷史/公民同屬社會科頁面），不經練習入口頁
 const PRAC={國文:PRAC_BASE+'chinese-practice.html',數學:PRAC_BASE+'math-practice.html',社會:PRAC_BASE+'social-practice.html',地理:PRAC_BASE+'social-practice.html',歷史:PRAC_BASE+'social-practice.html',公民:PRAC_BASE+'social-practice.html',自然:PRAC_BASE+'science-practice.html',英文:PRAC_BASE+'english-practice.html'};
 // 練習設定（2026-12-22）：單元練習25題20分鐘（數學30分鐘）、範圍練習50題35分鐘；計劃標籤同步，考古題模擬維持35分鐘
@@ -197,6 +209,8 @@ function genWeek(wi){const W=WEEK_UNITS[wi],prev=WEEK_UNITS[wi-1];
   // 鴻安生物影片/模擬卷（見 HG_FIX）：在考古題35分鐘結束時間調整之後套用，影片格19:00–20:00、模擬格21:30–22:30不被縮短
   if(wi===4){items.forEach(t=>{if(HG_FIX[t.id])Object.assign(t,HG_FIX[t.id])});
    if(i===2)items.push({...HG_ITEM})}
+  // 英文聽力（基礎版）每日10分鐘：最後才加，依當天既有格找20:30後第一個空檔；無空檔不排
+  if(listeningEligible(wi,i)){const lis=listeningItem(wi,i,items);if(lis)items.push(lis)}
   return items.sort((x,y)=>x.a.localeCompare(y.a))})}
 let WEEKS={};WEEK_UNITS.forEach((W,wi)=>WEEKS[W.start]=genWeek(wi));
 // 預載週結構驗證：必須是 7 天的陣列。截斷/損壞的週（例如只剩週一）不可直接蓋掉完整預載，
@@ -358,6 +372,14 @@ Object.values(WEEKS).forEach(pl=>pl.forEach(ts=>ts.forEach(t=>{
 // 數學單元練習改25題30分鐘（2026-12-22）：已標20分鐘的數學單元格改標30分鐘，其他科目不動，保留id/時間/勾選
 Object.values(WEEKS).forEach(pl=>pl.forEach(ts=>ts.forEach(t=>{
  if(t.s==='數學'&&t.n===UNIT_PRACTICE&&t.l===PRAC['數學']){t.n=MATH_UNIT_PRACTICE;migDirty=true}})));
+// 英文聽力（基礎版）每日10分鐘（2026-12-27核准）：舊雲端/本機計劃補上英聽格（2026-12-27起至第5週，段考週不排）。
+// 依當天既有格找20:30後第一個10分鐘空檔，不覆蓋家長編輯與既有格、保留勾選；無空檔（如12/27）不硬加；標 migDirty 同步。
+Object.entries(WEEKS).forEach(([k,pl])=>{const wi=WEEK_UNITS.findIndex(w=>w.start===k);
+ if(wi<0||!Array.isArray(pl))return;
+ pl.forEach((ts,i)=>{if(!Array.isArray(ts)||!listeningEligible(wi,i))return;
+  if(ts.some(t=>t.id===`w${wi}_${i}lis`))return;
+  const lis=listeningItem(wi,i,ts);if(!lis)return;
+  ts.push(lis);ts.sort((x,y)=>String(x.a||'').localeCompare(String(y.a||'')));migDirty=true})});
 }
 applyMigrations();
 const weekKey=()=>iso(mon(off));
