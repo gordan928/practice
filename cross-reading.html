@@ -229,7 +229,7 @@ function submit(timedOut){
 /* 英文聽力（2026-12-27 由教學影片頁移入）：頁面內播放、播放計時（暫停停）、
    紀錄 id 與本機 key 沿用教學影片頁（tv_english_listening_basic_ep01 / annie_teaching_videos_v1，
    同 origin 共用），上傳同一份學習紀錄試算表（pull-merge-push，只增不減，拉失敗不推）。 */
-const LISTENING_EPS=[{id:'tv_english_listening_basic_ep01',subject:'英文',name:'英聽練習（基礎版）第1集 My First Visit 第一次去同學家玩',src:'好題聯播網',url:'https://www.youtube.com/watch?v=FgBj_JxbE4M',yt:'FgBj_JxbE4M'}];
+const LISTENING_EPS=[{id:'tv_english_listening_basic_ep01',subject:'英文',name:'英聽練習（基礎版）第1集 My First Visit 第一次去同學家玩',src:'好題聯播網',url:'https://www.youtube.com/watch?v=FgBj_JxbE4M',yt:'FgBj_JxbE4M'},{id:'tv_english_listening_basic_ep02',subject:'英文',name:'英聽練習（基礎版）第2集 Our New Desks at School 教室換座位',src:'好題聯播網',url:'https://www.youtube.com/watch?v=LzqpAel6AcI',yt:'LzqpAel6AcI'}];
 const TV_KEY='annie_teaching_videos_v1';
 const TV_GAS_URL='https://script.google.com/macros/s/AKfycbz3m0pLFwnyLiIznVy8j3fSxcB-6PCHV09HPIcU0pLfF1Wlh83dawuigfERJm-XvBRg/exec';
 const tvToday=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
