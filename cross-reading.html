@@ -121,7 +121,7 @@ function renderTest(){
  const p=paper();
  let lastGroup=-1,body='';
  p.questions.forEach(q=>{
-  if(q.g!==lastGroup){lastGroup=q.g;const g=p.groups[q.g];body+=`<section class="group"><h2>${esc(g.title)}</h2><div class="passage">${passageHtml(g.passage)}</div></section>`}
+  if(q.g!==lastGroup){lastGroup=q.g;const g=p.groups[q.g];body+=`<section class="group" data-groupsec="${q.g}"><h2>${esc(g.title)}</h2><div class="passage">${passageHtml(g.passage)}</div></section>`}
   const stem=q.stem||('第 '+q.n+' 格應填入哪一個？');
   body+=`<article class="q" id="q${q.n}"><h3>${q.n}. ${esc(stem)}<span class="qstatus ${answers[q.n]?'done':''}" id="qs${q.n}">${answers[q.n]?'已答 '+answers[q.n]:'未答'}</span></h3>${q.options.map((o,i)=>{const L='ABCD'[i];return `<button class="opt ${answers[q.n]===L?'sel':''}" onclick="pick(${q.n},'${L}')"><b>(${L})</b> ${esc(o)}</button>`}).join('')}</article>`;
  });
@@ -176,6 +176,18 @@ window.addEventListener('beforeunload',e=>{if(VIEW==='test'&&!submitted){
 window.addEventListener('pagehide',()=>{if(VIEW==='test'&&!submitted)leaveSubmit();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)switchAutoSubmit()});
 let __blurTimer=null,__blurEl=null,__blurLeft=3;function __blurActive(){try{if(typeof S!=='undefined'&&S.session&&typeof VIEW!=='undefined'&&VIEW==='run'&&S.session.mode!=='review')return true}catch(e){}try{if(typeof queue!=='undefined'&&queue.length&&(typeof runMode!=='undefined'))return true}catch(e){}try{if(typeof VIEW!=='undefined'&&VIEW==='test')return true}catch(e){}try{if(typeof cur!=='undefined'&&cur&&typeof checked!=='undefined'&&!checked)return true}catch(e){}try{if(typeof currentQuizConfig!=='undefined'&&currentQuizConfig)return true}catch(e){}return false}function __blurCancel(){if(__blurTimer){clearInterval(__blurTimer);__blurTimer=null}if(__blurEl){__blurEl.remove();__blurEl=null}}window.addEventListener('focus',__blurCancel);window.addEventListener('blur',()=>{if(__blurTimer||document.hidden||guardSuppress||!__blurActive())return;__blurLeft=3;__blurEl=document.createElement('div');__blurEl.id='blurWarn';__blurEl.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;font-weight:800;text-align:center;padding:24px';__blurEl.textContent='⚠️ 視窗失去焦點，請點回作答頁，3 秒後自動交卷';document.body.appendChild(__blurEl);__blurTimer=setInterval(()=>{__blurLeft--;if(__blurLeft<=0){__blurCancel();switchAutoSubmit();}else if(__blurEl)__blurEl.textContent='⚠️ 視窗失去焦點，請點回作答頁，'+__blurLeft+' 秒後自動交卷';},1000);});
+
+/* 原錯題帶出＋逐題檢討篩選（2026-12-27） */
+function setCrossFilter(f,btn){
+ let shown=0,total=0;
+ document.querySelectorAll('article.q[data-result]').forEach(el=>{total++;
+  const show=(f==='all'||el.dataset.result===f);el.style.display=show?'':'none';if(show)shown++;});
+ document.querySelectorAll('section.group[data-groupsec]').forEach(sec=>{
+  const any=[...document.querySelectorAll('article.q[data-g="'+sec.dataset.groupsec+'"]')].some(el=>el.style.display!=='none');
+  sec.style.display=any?'':'none';});
+ const c=document.getElementById('crossFilterCount');if(c)c.textContent='顯示 '+shown+' / '+total+' 題';
+ document.querySelectorAll('[data-cf]').forEach(b=>b.style.outline=(b===btn?'3px solid #888':''));
+}
 function submit(timedOut){
  if(submitted)return;
  const p=paper(),unansweredList=p.questions.filter(q=>!answers[q.n]).map(q=>q.n),unanswered=unansweredList.length;
@@ -197,13 +209,20 @@ function submit(timedOut){
  p.questions.forEach(q=>{
   if(q.g!==lastGroup){lastGroup=q.g;const g=p.groups[q.g];body+=`<section class="group"><h2>${esc(g.title)}</h2><div class="passage">${passageHtml(g.passage)}</div>${articleVideoHtml(q.g)}</section>`}
   const stem=q.stem||('第 '+q.n+' 格應填入哪一個？');const mine=answers[q.n]||'未作答';
-  body+=`<article class="q"><h3>${answers[q.n]===q.answer?'✅':'❌'} ${q.n}. ${esc(stem)}</h3>
+  body+=`<article class="q" data-result="${answers[q.n]===q.answer?'correct':'wrong'}" data-g="${q.g}"><h3>${answers[q.n]===q.answer?'✅':'❌'} ${q.n}. ${esc(stem)}</h3>
   ${q.options.map((o,i)=>{const L='ABCD'[i];return `<button class="opt ${L===q.answer?'ok':(L===answers[q.n]?'no':'')}" disabled><b>(${L})</b> ${esc(o)}</button>`}).join('')}
   <div class="explain"><b>你的答案：${mine}｜正確答案：${q.answer}</b>${answers[q.n]===q.answer?`<details><summary style="cursor:pointer;font-weight:700">看解析</summary>${esc(q.explanation)}</details>`:`<br>${esc(q.explanation)}`}</div></article>`;
  });
+ const weakGroups=p.groups.map((g,gi)=>({g,gi,wrong:p.questions.filter(q=>q.g===gi&&answers[q.n]!==q.answer)})).filter(x=>x.wrong.length);
+ const weakHtml=weakGroups.length?`<div class="card"><h2>🎯 不熟概念與錯題加強</h2>`+weakGroups.map(x=>`<div><p><b>${esc(x.g.title)}</b>・錯 ${x.wrong.length} 題</p><div class="explain"><b>📌 原錯題（${x.wrong.length} 題）</b>`
+  +x.wrong.map(q=>`<div style="border-top:1px dashed #ccc;margin-top:8px;padding-top:8px"><b>${q.n}. ${esc(q.stem||('第 '+q.n+' 格應填入哪一個？'))}</b>`
+   +q.options.map((o,i)=>{const L='ABCD'[i];return `<button class="opt ${L===q.answer?'ok':(L===answers[q.n]?'no':'')}" disabled><b>(${L})</b> ${esc(o)}${L===q.answer?' ✅ 正確答案':(L===answers[q.n]?' ❌ 你的答案':'')}</button>`}).join('')
+   +`<div class="explain"><b>你的答案：${answers[q.n]||'未作答'}｜正確答案：${q.answer}</b><br>${esc(q.explanation)}</div></div>`).join('')+`</div></div>`).join('')+`</div>`
+  :`<div class="card"><h2>🎯 不熟概念與錯題加強</h2><p>這回沒有錯題，全部答對 🌟</p></div>`;
+ const filterHtml=`<div class="card"><b>📝 逐題檢討篩選：</b> <button class="btn" data-cf="all" onclick="setCrossFilter('all',this)">全部（${p.questions.length}）</button> <button class="btn" data-cf="correct" onclick="setCrossFilter('correct',this)">✅ 對的（${correct}）</button> <button class="btn" data-cf="wrong" onclick="setCrossFilter('wrong',this)">❌ 錯的（${wrong.length}）</button> <span id="crossFilterCount">顯示 ${p.questions.length} / ${p.questions.length} 題</span></div>`;
  app.innerHTML=`<span class="badge">${title()}</span><div class="card center"><div class="score">${Math.round(correct/p.questions.length*100)} 分</div>
  <p>答對 ${correct}/${p.questions.length} 題・用時 ${fmt(sec)}${timedOut?'・⏰ 時間到自動交卷':''}${autoSubmitReason==='switch'?'・⚠️ 因切換視窗自動交卷':(autoSubmitReason==='leave'?'・⚠️ 因離開作答自動交卷':'')}</p><p>${wrong.length?'錯題：第 '+wrong.join('、')+' 題':'全部答對！'}</p><div class="note">${esc(uploadMsg)}</div>
- <div class="row"><button class="btn" onclick="home()">回測驗清單</button><button class="btn primary" onclick="startTest()">再做一次</button></div></div>${recentHtml()}${body}`;
+ <div class="row"><button class="btn" onclick="home()">回測驗清單</button><button class="btn primary" onclick="startTest()">再做一次</button></div></div>${recentHtml()}${weakHtml}${filterHtml}${body}`;
  window.scrollTo(0,0);
 }
 
