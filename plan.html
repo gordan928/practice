@@ -93,7 +93,10 @@ const RANGE_PRACTICE_IDS=new Set(['w1_6bio','w2_6bio','w3_6bio','w4_1m']);
 const BIO_U={1:'4-1～4-3',2:'4-1～5-2',3:'第4–5章',4:'第4–5章'};
 // 1/17（第5週週日）生物改錯題訂正＋4-3補強（使用者批准）：鴻安模擬已排1/13且無4-3題、1/16下午已排自然考古題模擬，
 // 不再塞整卷；時段20:30–21:05不變（21:05–21:30仍休息），連自然練習頁（無深連結參數，範圍欄寫明做法）
+// 12/27（第2週週日）生物改生物第4章模擬卷一＋卷二合併一格100題（使用者指定）：20:30–21:50連做35+35分鐘+訂正，英文順延21:50–22:30，
+// 連自然練習頁模擬區（無深連結參數，範圍欄寫明點哪個入口）；名稱不以「考古題模擬」開頭，避免被考古題連結遷移改掉
 const bioItem=wi=>wi===4?{id:'w4_6bio',s:'生物',n:'生物錯題訂正＋4-3植物感應補強',a:'20:30',b:'21:05',u:'先訂正鴻安模擬錯題，再做4-3植物感應練習',l:PRAC['自然']}
+ :wi===1?{id:'w1_6bio',s:'生物',n:'生物第4章模擬卷一＋卷二100題・35＋35分鐘＋訂正錯題',a:'20:30',b:'21:50',u:'第4章・點自然練習模擬區，先做「生物第4章模擬卷一」，做完接著「生物第4章模擬卷二」',l:PRAC['自然']}
  :({id:`w${wi}_6bio`,s:'生物',n:RANGE_PRACTICE,a:'20:30',b:'21:00',u:BIO_U[wi],l:PRAC['自然']});
 // 考前最後假日 1/16–17 下午考古題模擬（全範圍、直達該科練習頁）：週六國文/自然/地理、週日數學/公民/英文
 const WEEKEND_PM={5:[['國文','14:00','15:00','L7–L10＋自學三'],['自然','15:20','16:20','第4–5章'],['地理','16:40','17:40','第5–6章']],
@@ -167,11 +170,11 @@ function genWeek(wi){const W=WEEK_UNITS[wi],prev=WEEK_UNITS[wi-1];
             :[{id:idp+'a',s:sj,n:W.full?'考古題模擬+訂正錯題':'看教學影片+讀課文筆記',a:'19:00',b:'20:00',u:W.u[sj],l:W.full?PAST:LEARN}]),
    {id:idp+'v',s:'英文',n:'背英文單字',a:'20:00',b:'20:30',u:'混合測驗25題＋錯字練習',l:VOCAB},
    // 1/17週日下午已排英文考古題模擬，21:30英文格移除，避免重複又太晚（晚上歷史/背單字/生物保留）
-   ...(wi===4&&i===6?[]:[{id:idp+'b',s:ps,n:W.full?'考古題模擬+訂正錯題':(ps==='數學'?MATH_UNIT_PRACTICE:UNIT_PRACTICE),a:'21:30',b:'22:30',u:pu,l:W.full?PAST:PRAC[ps]}])];
+   ...(wi===4&&i===6?[]:[{id:idp+'b',s:ps,n:W.full?'考古題模擬+訂正錯題':(ps==='數學'?MATH_UNIT_PRACTICE:UNIT_PRACTICE),a:(wi===1&&i===6?'21:50':'21:30'),b:'22:30',u:pu,l:W.full?PAST:PRAC[ps]}])];
   // 數學原本一週只練一天（週六21:30練週五進度），週二20:30再加一次數學練習（20:30–21:00洗澡休息時段前半）；段考週週二為考試日不加。
   // 週二當週數學還沒看影片（週五才教），所以練上週已教單元；第1週練2-4、第5週全範圍
   if(i===1)items.push({id:idp+'m',s:'數學',n:W.full?RANGE_PRACTICE:MATH_UNIT_PRACTICE,a:'20:30',b:'21:00',u:(W.full||!prev)?W.u['數學']:prev.u['數學'],l:PRAC['數學']});
-  // 國文原本一週只練一天（週二21:30練週一進度），週四20:30再加一次國文練習（20:30–21:00洗澡休息時段前半，週四無跨單元閱讀不衝突）；段考週週四1/21不排故不加。
+  // 國文原本一週只練一天（週二21:30練週一進度），週四20:30再加一次國文練習（20:30–21:00洗澡休息時段前半，週四無跨單元練習不衝突）；段考週週四1/21不排故不加。
   // 國文週一已看影片讀完、週二已練一次，週四練當週單元間隔複習；第5週全範圍
   // 第5週（1/14）國文改考古題模擬+訂正錯題，與該週其他格一致
   if(i===3)items.push({id:idp+'c',s:'國文',n:W.full?'考古題模擬+訂正錯題':UNIT_PRACTICE,a:'20:30',b:'21:00',u:W.u['國文'],l:W.full?PAST:PRAC['國文']});
@@ -183,10 +186,10 @@ function genWeek(wi){const W=WEEK_UNITS[wi],prev=WEEK_UNITS[wi-1];
    items.push({id:idp+'cv',s:'國文',n:'看教學影片+讀課文筆記',a:'21:00',b:'21:30',u:'L8 朋友相交',l:LEARN})}
   // 12/25 週五21:00–21:30空檔加數學3-1單元練習25題（19:00已看3-1影片，21:30公民練習不變）
   if(wi===1&&i===4)items.push({id:idp+'m',s:'數學',n:MATH_UNIT_PRACTICE,a:'21:00',b:'21:30',u:'3-1 以符號列式與運算',l:PRAC['數學']});
-  // 跨單元閱讀：2026-12-23 起，週三英文閱讀、週五英文克漏字、週六國文白話文，逐週下一回；段考前第5週（2027-01-11 起）暫停，只排到第4週（1/10 那週）
-  if(wi>=1&&wi<=3&&i===2)items.push({id:idp+'r',s:'英文',n:'跨單元閱讀：英文閱讀一般 第'+(wi+10)+'回',a:'20:30',b:'21:05',u:'20題・限時35分鐘',l:CROSS+'?type=english&round='+(wi+10)});
-  if(wi>=1&&wi<=3&&i===4)items.push({id:idp+'r',s:'英文',n:'跨單元閱讀：英文克漏字一般 第'+String(wi).padStart(2,'0')+'份',a:'20:30',b:'21:00',u:'30題・限時30分鐘',l:CROSS+'?type=cloze&round='+wi});
-  if(wi>=1&&wi<=3&&i===5)items.push({id:idp+'r',s:'國文',n:'跨單元閱讀：白話文入門 第'+(wi+10)+'回',a:'20:30',b:'20:55',u:'15題・限時25分鐘',l:CROSS+'?type=chinese&round='+(wi+10)});
+  // 跨單元練習：2026-12-23 起，週三英文閱讀、週五英文克漏字、週六國文白話文/文言文一週交替（12/26白話11、1/2文言11、1/9白話12）；段考前第5週（2027-01-11 起）暫停，只排到第4週（1/10 那週）
+  if(wi>=1&&wi<=3&&i===2)items.push({id:idp+'r',s:'英文',n:'跨單元練習：英文閱讀 第'+(wi+10)+'回',a:'20:30',b:'21:05',u:'20題・限時35分鐘',l:CROSS+'?type=english&round='+(wi+10)});
+  if(wi>=1&&wi<=3&&i===4)items.push({id:idp+'r',s:'英文',n:'跨單元練習：英文克漏字 第'+String(wi).padStart(2,'0')+'份',a:'20:30',b:'21:00',u:'30題・限時30分鐘',l:CROSS+'?type=cloze&round='+wi});
+  if(wi>=1&&wi<=3&&i===5){const cl=wi%2===0,rd=cl?10+wi/2:11+(wi-1)/2;items.push({id:idp+'r',s:'國文',n:'跨單元練習：'+(cl?'國文文言文':'國文白話文')+' 第'+rd+'回',a:'20:30',b:'20:55',u:'15題・限時25分鐘',l:CROSS+'?type='+(cl?'classical':'chinese')+'&round='+rd})}
   if(wi>=1&&wi<=4&&i===6)items.push(bioItem(wi));
   if(wi===4&&(i===5||i===6))items.push(...weekendPmItems(i));
   if(wi===4)items.forEach(t=>{if(W4_FIX[t.id])Object.assign(t,W4_FIX[t.id]);
@@ -214,6 +217,11 @@ function ingestWeeks(src){let repaired=false;if(!src||typeof src!=='object'||Arr
 try{const saved=JSON.parse(localStorage.getItem('annie_plan_weeks_v1')||'{}');ingestWeeks(saved)}catch(e){}
 let migDirty=false;
 function applyMigrations(){
+// 跨單元改名（2026-12-27）：舊雲端/本機標籤「跨單元閱讀：…」改「跨單元練習：…」，國文白話文/文言文正名，拿掉英文閱讀/克漏字「一般」；只改名稱，id/時間/連結/勾選不動，標 migDirty 同步
+Object.values(WEEKS).forEach(pl=>pl.forEach(ts=>ts.forEach(t=>{
+ if(typeof t.n!=='string'||!t.n.startsWith('跨單元閱讀：'))return;
+ const nn=t.n.replace('跨單元閱讀：','跨單元練習：').replace('英文閱讀一般','英文閱讀').replace('英文克漏字一般','英文克漏字').replace('白話文入門','國文白話文').replace('：文言文','：國文文言文');
+ if(nn!==t.n){t.n=nn;migDirty=true}})));
 // 本機存過的舊預載計劃，練習+訂正連結也要由入口頁改為該科目頁面（保留原 item id 與其他編輯）
 Object.values(WEEKS).forEach(fixPracticeLinks);
 // 本機存過的舊預載計劃也要補上單字測驗連結（只補背英文單字那格，不動其他編輯與勾選 id）
@@ -225,22 +233,22 @@ Object.entries(SCI_FIX).forEach(([k,[oldU,newU]])=>{if(WEEKS[k])WEEKS[k].forEach
 if(WEEKS['2027-01-18'])WEEKS['2027-01-18'].forEach((ts,i)=>{if(i>=3)WEEKS['2027-01-18'][i]=ts.filter(t=>!(t.id===`w5_${i}a`||t.id===`w5_${i}v`))});
 // 1/19 考試日晚上不背英文單字：本機若存過舊版，移除週二背單字格（只移除預載格 w5_1v，保留家長自訂項目與其他勾選 id）
 if(WEEKS['2027-01-18']&&WEEKS['2027-01-18'][1])WEEKS['2027-01-18'][1]=WEEKS['2027-01-18'][1].filter(t=>t.id!=='w5_1v');
-// 本機存過的舊預載計劃也要補上跨單元閱讀（週三英文閱讀/週五克漏字/週六國文白話文 20:30，只補缺漏、把舊版週三國文與週六英文對換、把舊版週日克漏字移至週五，不動其他編輯與勾選 id）；段考前第5週暫停，舊版已排入的要移除
+// 本機存過的舊預載計劃也要補上跨單元練習（週三英文閱讀/週五克漏字/週六國文白話文 20:30，只補缺漏、把舊版週三國文與週六英文對換、把舊版週日克漏字移至週五，不動其他編輯與勾選 id）；段考前第5週暫停，舊版已排入的要移除
 Object.entries(WEEKS).forEach(([k,pl])=>{const wi=WEEK_UNITS.findIndex(w=>w.start===k);
- if(wi>=4){pl.forEach((ts,i)=>{pl[i]=ts.filter(t=>!(t.id===`w${wi}_${i}r`&&String(t.n||'').startsWith('跨單元閱讀')))});return}
+ if(wi>=4){pl.forEach((ts,i)=>{pl[i]=ts.filter(t=>!(t.id===`w${wi}_${i}r`&&String(t.n||'').startsWith('跨單元練習')))});return}
  if(wi<1)return;
- const eng={s:'英文',n:'跨單元閱讀：英文閱讀一般 第'+(wi+10)+'回',a:'20:30',b:'21:05',u:'20題・限時35分鐘',l:CROSS+'?type=english&round='+(wi+10)};
- const chi={s:'國文',n:'跨單元閱讀：白話文入門 第'+(wi+10)+'回',a:'20:30',b:'20:55',u:'15題・限時25分鐘',l:CROSS+'?type=chinese&round='+(wi+10)};
- const cloze={s:'英文',n:'跨單元閱讀：英文克漏字一般 第'+String(wi).padStart(2,'0')+'份',a:'20:30',b:'21:00',u:'30題・限時30分鐘',l:CROSS+'?type=cloze&round='+wi};
+ const eng={s:'英文',n:'跨單元練習：英文閱讀 第'+(wi+10)+'回',a:'20:30',b:'21:05',u:'20題・限時35分鐘',l:CROSS+'?type=english&round='+(wi+10)};
+ const cl=wi%2===0,crd=cl?10+wi/2:11+(wi-1)/2,chi={s:'國文',n:'跨單元練習：'+(cl?'國文文言文':'國文白話文')+' 第'+crd+'回',a:'20:30',b:'20:55',u:'15題・限時25分鐘',l:CROSS+'?type='+(cl?'classical':'chinese')+'&round='+crd};
+ const cloze={s:'英文',n:'跨單元練習：英文克漏字 第'+String(wi).padStart(2,'0')+'份',a:'20:30',b:'21:00',u:'30題・限時30分鐘',l:CROSS+'?type=cloze&round='+wi};
  pl.forEach((ts,i)=>ts.forEach(t=>{if(t.id!==`w${wi}_${i}r`)return;
-  if(i===2&&String(t.n||'').startsWith('跨單元閱讀：白話文'))Object.assign(t,eng);
-  if(i===5&&String(t.n||'').startsWith('跨單元閱讀：英文閱讀'))Object.assign(t,chi)}));
+  if(i===2&&String(t.n||'').startsWith('跨單元練習：國文白話文'))Object.assign(t,eng);
+  if(i===5&&(String(t.n||'').startsWith('跨單元練習：英文閱讀')||String(t.n||'').startsWith('跨單元練習：國文白話文')||String(t.n||'').startsWith('跨單元練習：國文文言文'))&&t.n!==chi.n){Object.assign(t,chi);migDirty=true}}));
  const add=(i,item)=>{if(pl[i]&&!pl[i].some(t=>t.id===item.id)){pl[i].push(item);pl[i].sort((x,y)=>x.a.localeCompare(y.a))}};
  const idp=i=>`w${wi}_${i}`;
  add(2,{id:idp(2)+'r',...eng});
  add(5,{id:idp(5)+'r',...chi});
  // 舊版克漏字在週日：整格移至週五 20:30（保留原 item id，完成勾選不失效）；週五已有克漏字時只移除週日舊格，兩邊都沒有時補上週五
- const isCloze=t=>String(t.n||'').startsWith('跨單元閱讀：英文克漏字')||String(t.l||'').includes('type=cloze');
+ const isCloze=t=>String(t.n||'').startsWith('跨單元練習：英文克漏字')||String(t.l||'').includes('type=cloze');
  let moved=null;
  if(pl[6])pl[6]=pl[6].filter(t=>{if(isCloze(t)){if(!moved)moved=t;return false}return true});
  if(pl[4]&&pl[4].some(isCloze)){pl[4].forEach(t=>{if(isCloze(t))Object.assign(t,cloze)})}
@@ -301,6 +309,13 @@ Object.entries(WEEKS).forEach(([k,pl])=>{const wi=WEEK_UNITS.findIndex(w=>w.star
  const it=bioItem(wi),ex=pl[6].find(t=>t.id===it.id);
  // 1/17舊版生物格改為錯題訂正＋4-3補強版：舊考古題模擬預設格（標籤/時間/範圍/連結全符）與更舊的做練習版都換；家長已改過名稱者不覆寫
  if(wi===4&&ex&&((ex.s==='生物'&&ex.n==='考古題模擬+訂正錯題'&&ex.a==='20:30'&&ex.b==='21:05'&&ex.u==='第4–5章'&&ex.l===PAST)||(ex.n==='做練習+訂正錯題'&&ex.u==='第4–5章考古題模擬'))){Object.assign(ex,it);migDirty=true}
+ // 12/27舊版生物格改卷一＋卷二合併一格（範圍練習/單卷版都換，移除14:00卷一格，英文21:30順延21:50；保留id與勾選）
+ else if(wi===1&&ex&&ex.s==='生物'&&ex.a==='20:30'&&ex.l===PRAC['自然']&&(ex.n===RANGE_PRACTICE||ex.n==='做練習+訂正錯題'||/^生物第4章模擬卷[一二]50題/.test(ex.n))){
+  Object.assign(ex,it);
+  const sun=pl[6],bi=sun.findIndex(t=>t.id==='w1_6bio1');
+  if(bi>=0&&sun[bi].s==='生物'&&sun[bi].a==='14:00')sun.splice(bi,1);
+  const en=sun.find(t=>t.id==='w1_6b');if(en&&en.s==='英文'&&en.a==='21:30'&&en.b==='22:30')en.a='21:50';
+  sun.sort((x,y)=>String(x.a||'').localeCompare(String(y.a||'')));migDirty=true}
  else if(!ex&&!pl[6].some(t=>t.s==='生物'&&t.a==='20:30')){pl[6].push(it);
   pl[6].sort((x,y)=>x.a.localeCompare(y.a));migDirty=true}});
 // 舊雲端/本機計劃補上 1/16–17 下午考古題模擬（只補缺漏、不重複，不動家長編輯與勾選 id），
