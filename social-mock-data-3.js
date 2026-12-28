@@ -4,3 +4,11 @@ function startPaperMock(pid){const p=MOCK_PAPERS.find(x=>x.id===pid);if(!p)retur
 function mockDoneTag(t){try{const r=(S.history||[]).find(x=>x&&x.title&&x.title.indexOf(t)===0);if(!r)return"";const d=String(r.time||"").slice(5,10).replace("-","/");return ` <span style="color:#16a34a">✓已完成 ${r.score}分 ${d}</span>`;}catch(e){return"";}}
 function mockCardHtml(){let h=`<div class="card"><h2>🎯 百題加強</h2><p class="muted">好題聯播網百題題庫分組作答，限時35分鐘，時間到自動交卷，交卷後看解析與錯題加強。</p>`;let lastGroup=null;for(const p of MOCK_PAPERS){if(p.group&&p.group!==lastGroup){h+=`<h3>${esc(p.group)}</h3>`;lastGroup=p.group;}h+=`<button class="mode" onclick="startPaperMock('${p.id}')"><b>${esc(p.title)} ${p.qids.length} 題・35分鐘${mockDoneTag(p.title)}</b><span>${esc(p.source||"整卷模擬")}</span></button>`;}return h+"</div>";}
 MOCK_QUESTIONS.forEach(q=>{QMAP[q.id]=q;});if(typeof VIEW!=="undefined"&&VIEW==="home")home();
+/* 直達作答（2026-12-28）：計劃表連結帶 ?mock=civ5g1 時，開頁直接開始該組百題，不停在入口。
+   別名避免把內部分級字眼放進網址；開始後移除參數，重新整理不會重開新卷（離開/切換交卷規則不變）。 */
+(function(){try{const m=new URLSearchParams(location.search).get("mock");if(!m)return;
+const alias={"civ5g1":"bai-公民5-一般-1"};const pid=alias[m]||m;
+if(!MOCK_PAPERS.some(x=>x.id===pid))return;
+history.replaceState(null,"",location.pathname);
+startPaperMock(pid);}catch(e){}})();
+
