@@ -62,7 +62,12 @@ button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px soli
 .fig{margin:12px 0}.fig img{max-width:100%;border:1px solid #ddd;border-radius:8px}.figsrc{font-size:13px;color:#607d8b;margin-top:4px}.wb{background:#fffef8;border:6px solid #8a97a5;border-radius:14px;padding:14px;margin:12px 0;background-image:linear-gradient(#00000008 1px,transparent 1px);background-size:100% 30px;white-space:normal}
 .wb h4{margin:0 0 8px;color:#175e63}
 .wbstep{display:none;margin:10px 0;padding:10px 14px;border-radius:12px;line-height:1.7;animation:wbpop .35s}
-.wbstep.show{display:block}@keyframes wbpop{from{opacity:0;transform:translateY(8px)}}
+.wbstep.show{display:block}
+.wbstep{cursor:pointer}.wbstep.speaking{outline:3px solid #e11d48;background:#fff7cc}
+.wbvoice{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.wbvoice button{cursor:pointer}.wbvoice select{max-width:180px;padding:6px;border-radius:8px}
+.wbvoice-note{font-size:13px;color:#64748b}
+@keyframes wbpop{from{opacity:0;transform:translateY(8px)}}
 .wb1{background:#fff3cd;border-left:8px solid #e6a817}.wb2{background:#ffe3e3;border-left:8px solid #d33}
 .wb3{background:#e3f2fd;border-left:8px solid #2b6cb0;font-weight:700}.wb4{background:#f1f1f1;border-left:8px solid #888}
 .wb5{background:#e6f7e6;border-left:8px solid #2e9e4f;font-weight:800}
@@ -100,17 +105,83 @@ function expHtml(q){const w=WB[q.id];if(!w)return esc(q.exp);
  const id='wb'+(++wbSeq);
  const chain=esc(w[2]).split(' → ').join(' <span class="wbarrow">➜</span> ');
  return `<div class="wb" id="${id}" data-step="0"><h4>🖊️ 白板解析：按下一步，一步一步看</h4>
- <div class="wbstep wb1">💡 先想生活例子：${esc(w[0])}</div>
- <div class="wbstep wb2">🔴 圈關鍵字：<span class="wbcircle">${esc(w[1])}</span></div>
- <div class="wbstep wb3">🧭 箭頭推導：${chain}<br>所以答案是 <span class="wbcircle">${"ABCD"[q.ans]}</span></div>
- <div class="wbstep wb4">✂️ 劃掉錯的：${esc(w[3])}</div>
- <div class="wbstep wb5">⭐ 口訣記住：${esc(w[4])}</div>
- <div class="wbctrl"><button type="button" class="secondary" onclick="wbStep('${id}',-1)">← 上一步</button><button type="button" onclick="wbStep('${id}',1)">下一步 ▶</button><button type="button" class="secondary" onclick="wbAll('${id}')">全部展開</button></div></div>`;}
+ <div class="wbstep wb1" title="點這步跳步聽" onclick="wbVoiceJump('${id}',0)">💡 先想生活例子：${esc(w[0])}</div>
+ <div class="wbstep wb2" title="點這步跳步聽" onclick="wbVoiceJump('${id}',1)">🔴 圈關鍵字：<span class="wbcircle">${esc(w[1])}</span></div>
+ <div class="wbstep wb3" title="點這步跳步聽" onclick="wbVoiceJump('${id}',2)">🧭 箭頭推導：${chain}<br>所以答案是 <span class="wbcircle">${"ABCD"[q.ans]}</span></div>
+ <div class="wbstep wb4" title="點這步跳步聽" onclick="wbVoiceJump('${id}',3)">✂️ 劃掉錯的：${esc(w[3])}</div>
+ <div class="wbstep wb5" title="點這步跳步聽" onclick="wbVoiceJump('${id}',4)">⭐ 口訣記住：${esc(w[4])}</div>
+ <div class="wbvoice"><button type="button" onclick="wbVoicePlay('${id}')">🔊 聽講解</button><button type="button" class="secondary wbvoice-pause" onclick="wbVoicePause('${id}')">暫停</button><button type="button" class="secondary" onclick="wbVoiceStop()">停止</button><button type="button" class="secondary" onclick="wbVoicePlay('${id}',0)">重播</button><select class="wbvoice-select" aria-label="選擇朗讀聲音" onchange="wbVoicePick(this)"></select><span class="wbvoice-note">即時語音白板，台灣口音，點步驟可跳步聽</span></div><div class="wbctrl"><button type="button" class="secondary" onclick="wbStep('${id}',-1)">← 上一步</button><button type="button" onclick="wbStep('${id}',1)">下一步 ▶</button><button type="button" class="secondary" onclick="wbAll('${id}')">全部展開</button></div></div>`;}
 function wbStep(id,d){const el=document.getElementById(id);if(!el)return;
  let n=Math.max(0,Math.min(5,(+el.dataset.step||0)+d));el.dataset.step=n;
  el.querySelectorAll('.wbstep').forEach((st,i)=>st.classList.toggle('show',i<n));}
 function wbAll(id){const el=document.getElementById(id);if(!el)return;el.dataset.step=5;
  el.querySelectorAll('.wbstep').forEach(st=>st.classList.add('show'));}
+/* ===== 即時語音白板：白板五步當講稿，speechSynthesis 即時朗讀＋逐步高亮揭示。
+   只用台灣口音（zh-TW，去重）；裝置沒有台灣聲音時不朗讀、改計時揭示並提示下載。 ===== */
+var wbVoiceSynth=("speechSynthesis" in window)?window.speechSynthesis:null;
+var wbVoiceList=[],wbVoiceURI="",wbVoiceId=null,wbVoiceStep=-1,wbVoiceRun=0,wbVoiceTimer=null,wbVoicePaused=false;
+function wbSpeakText(s){return String(s||"")
+ .replace(/→/g,"，接著").replace(/⇒/g,"，所以").replace(/×/g,"乘以").replace(/÷/g,"除以")
+ .replace(/√/g,"根號").replace(/π/g,"派").replace(/²/g,"平方").replace(/³/g,"立方")
+ .replace(/≤/g,"小於等於").replace(/≥/g,"大於等於").replace(/≠/g,"不等於")
+ .replace(/°/g,"度").replace(/＋/g,"加").replace(/＝/g,"等於").replace(/＜/g,"小於").replace(/＞/g,"大於")
+ .replace(/−/g,"負").replace(/[💡🔴🧭✂️⭐🖊️➜]/g,"").replace(/\s+/g," ").trim();}
+function wbVoiceFill(){if(!wbVoiceSynth)return;
+ var seen={},list=[];
+ wbVoiceSynth.getVoices().forEach(function(v){if(!/^zh[-_]TW/i.test(v.lang))return;
+  var k=v.name+"|"+v.lang;if(seen[k])return;seen[k]=1;list.push(v);});
+ wbVoiceList=list;
+ document.querySelectorAll(".wbvoice-select").forEach(function(sel){
+  var cur=wbVoiceURI||sel.value;sel.innerHTML="";
+  if(!list.length){var o=document.createElement("option");o.textContent="無台灣口音聲音";sel.appendChild(o);return;}
+  list.forEach(function(v){var o=document.createElement("option");o.value=v.voiceURI;o.textContent=v.name+"（台灣）";sel.appendChild(o);});
+  if(cur&&list.some(function(v){return v.voiceURI===cur;}))sel.value=cur;});}
+function wbVoicePick(sel){wbVoiceURI=sel.value;
+ document.querySelectorAll(".wbvoice-select").forEach(function(s){s.value=wbVoiceURI;});}
+if(wbVoiceSynth&&wbVoiceSynth.addEventListener)wbVoiceSynth.addEventListener("voiceschanged",wbVoiceFill);
+function wbVoiceNote(id,msg){var el=document.getElementById(id);if(!el)return;
+ var n=el.querySelector(".wbvoice-note");if(n)n.textContent=msg;}
+function wbVoiceResetBtns(){document.querySelectorAll(".wbvoice-pause").forEach(function(b){b.textContent="暫停";});}
+function wbVoiceStop(){wbVoiceRun++;wbVoiceId=null;wbVoiceStep=-1;wbVoicePaused=false;
+ if(wbVoiceTimer){clearTimeout(wbVoiceTimer);wbVoiceTimer=null;}
+ if(wbVoiceSynth)wbVoiceSynth.cancel();
+ document.querySelectorAll(".wbstep.speaking").forEach(function(s){s.classList.remove("speaking");});
+ wbVoiceResetBtns();}
+function wbVoicePause(id){if(wbVoiceId!==id)return;
+ var el=document.getElementById(id),btn=el?el.querySelector(".wbvoice-pause"):null;
+ if(!wbVoicePaused){wbVoicePaused=true;if(wbVoiceSynth)wbVoiceSynth.pause();
+  if(wbVoiceTimer){clearTimeout(wbVoiceTimer);wbVoiceTimer=null;}
+  if(btn)btn.textContent="繼續";}
+ else{wbVoicePaused=false;if(btn)btn.textContent="暫停";
+  if(wbVoiceSynth&&wbVoiceSynth.speaking)wbVoiceSynth.resume();
+  else wbVoiceSpeakStep(id,wbVoiceStep,wbVoiceRun);}}
+function wbVoiceJump(id,i){wbVoicePlay(id,i);}
+function wbVoicePlay(id,from){wbVoiceStop();wbVoiceFill();
+ var el=document.getElementById(id);if(!el)return;
+ wbVoiceId=id;wbVoicePaused=false;var run=++wbVoiceRun;
+ if(!wbVoiceList.length)wbVoiceNote(id,"這台裝置沒有台灣口音聲音，先計時逐步揭示；可到系統語音設定下載中文（台灣）聲音。");
+ else wbVoiceNote(id,"即時語音白板，台灣口音，點步驟可跳步聽");
+ wbVoiceSpeakStep(id,(typeof from==="number"?from:0),run);}
+function wbVoiceSpeakStep(id,i,run){if(run!==wbVoiceRun||wbVoiceId!==id)return;
+ var el=document.getElementById(id);if(!el){wbVoiceStop();return;}
+ var steps=el.querySelectorAll(".wbstep");
+ if(i>=steps.length){wbVoiceStop();wbVoiceNote(id,"講解結束，可按重播再聽一次。");return;}
+ wbVoiceStep=i;el.dataset.step=i+1;
+ steps.forEach(function(st,j){st.classList.toggle("show",j<=i);st.classList.toggle("speaking",j===i);});
+ steps[i].scrollIntoView({block:"nearest",behavior:"smooth"});
+ var text=wbSpeakText(steps[i].textContent);
+ var next=function(){if(run===wbVoiceRun&&!wbVoicePaused)wbVoiceSpeakStep(id,i+1,run);};
+ if(wbVoiceSynth&&wbVoiceList.length){
+  var u=new SpeechSynthesisUtterance(text);
+  var v=wbVoiceList.find(function(x){return x.voiceURI===wbVoiceURI;})||wbVoiceList[0];
+  u.voice=v;u.lang="zh-TW";u.rate=0.95;
+  u.onend=next;u.onerror=next;
+  wbVoiceSynth.speak(u);}
+ else{wbVoiceTimer=setTimeout(next,Math.max(3500,Math.min(12000,text.length*180)));}}
+document.addEventListener("click",function(e){
+ if(!wbVoiceId)return;var el=document.getElementById(wbVoiceId);
+ if(!el||!el.contains(e.target))wbVoiceStop();},true);
+
 
 const QMAP=Object.fromEntries(QUESTIONS.concat(MOCK_QUESTIONS).map(q=>[q.id,q]));
 const UMAP=Object.fromEntries(UNITS.map(u=>[u.id,u]));
