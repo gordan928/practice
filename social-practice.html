@@ -677,22 +677,23 @@ function setDetailFilter(f){detailFilter=f;
   const on=b.getAttribute("data-detail-filter")===f;
   b.classList.toggle("secondary",!on);b.style.fontWeight=on?"800":"";});
  document.querySelectorAll("[data-detail-result]").forEach(el=>{
-  el.style.display=(f==="all"||el.getAttribute("data-detail-result")===f)?"":"none";});
+  el.style.display=(f==="all"||el.getAttribute("data-detail-result")===f||(f==="strengthen"&&el.getAttribute("data-detail-strengthen")==="1"))?"":"none";});
  const c=document.querySelector("#detailFilterCount");
  if(c){const all=document.querySelectorAll("[data-detail-result]");
   const n=[...all].filter(el=>el.style.display!=="none").length;
   c.textContent=`顯示 ${n} / ${all.length} 題`;}}
 function detailFilterHtml(rec){const ds=rec.details||[];
- const ok=ds.filter(d=>d.firstCorrect).length,ng=ds.length-ok;
+ const ok=ds.filter(d=>d.firstCorrect).length,ng=ds.length-ok,st=ds.filter(d=>d.firstCorrect&&d.conf!=="sure").length;
  return `<div class="card"><div class="row" style="align-items:center">
  <b>檢討篩選：</b>
  <button data-detail-filter="all" onclick="setDetailFilter('all')">全部（${ds.length}）</button>
  <button class="secondary" data-detail-filter="correct" onclick="setDetailFilter('correct')">✅ 對的（${ok}）</button>
  <button class="secondary" data-detail-filter="wrong" onclick="setDetailFilter('wrong')">❌ 錯的（${ng}）</button>
+ <button class="secondary" data-detail-filter="strengthen" onclick="setDetailFilter('strengthen')">⚠️ 不確定答對・加強（${st}）</button>
  <span id="detailFilterCount" class="muted">顯示 ${ds.length} / ${ds.length} 題</span></div></div>`;}
 
 function detailHtml(rec){return (rec.details||[]).map((d,i)=>{const q=QMAP[d.id];
- if(!q)return"";return `<div class="card" data-detail-result="${d.firstCorrect?"correct":"wrong"}"><p><span class="badge">${esc(UMAP[q.unit].title)}</span>
+ if(!q)return"";return `<div class="card" data-detail-result="${d.firstCorrect?"correct":"wrong"}" data-detail-strengthen="${d.firstCorrect&&d.conf!=="sure"?1:0}"><p><span class="badge">${esc(UMAP[q.unit].title)}</span>
  <span class="badge">${esc(q.cat)}</span> ${d.firstCorrect?"✅":(d.sel===q.ans?"❌ 第一次答錯・訂正後答對":"❌")}
  ${d.conf==="guess"?"（用猜的）":d.conf==="unsure"?"（不確定）":d.conf==="sure"?"":"（未標信心）"}</p>
  ${q.passage?`<div class="passage">${esc(q.passage)}</div>`:""}
