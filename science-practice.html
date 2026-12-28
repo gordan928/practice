@@ -530,7 +530,7 @@ function confirmAnswer(){const run=S.session;if(!run)return home();
   run.answers[q.id]={sel:cur.sel,conf:cur.conf,firstCorrect:correct,attempts:1};
   save();return nextQ();}
  if(cur.attempts===0){
-  run.answers[q.id]={sel:cur.sel,conf:cur.conf,firstCorrect:correct,attempts:1};}
+  run.answers[q.id]={sel:cur.sel,firstSel:cur.sel,conf:cur.conf,firstCorrect:correct,attempts:1};}
  else{run.answers[q.id].attempts=cur.attempts+1;run.answers[q.id].sel=cur.sel;}
  if(correct){cur.phase="done";
   if(cur.conf!=="sure"&&run.mode!=="review"&&run.mode!=="trio")queueConcept(q,0,Date.now());
@@ -563,7 +563,7 @@ function finishRun(){stopTimer();const run=S.session;if(!run)return;
   if(isSeen){seenT++;if(a.firstCorrect)seenC++;}else{newT++;if(a.firstCorrect)newC++;}
   if(a.firstCorrect&&a.conf==="guess")guessed++;
   if(!a.firstCorrect&&a.conf==="sure")confWrong++;
-  details.push({id,sel:a.sel,conf:a.conf,firstCorrect:!!a.firstCorrect,reason:a.reason||null,
+  details.push({id,sel:a.sel,firstSel:(a.firstSel!==undefined?a.firstSel:a.sel),conf:a.conf,firstCorrect:!!a.firstCorrect,reason:a.reason||null,
    attempts:a.attempts||0,seenBefore:isSeen});
   S.seen[id]=(S.seen[id]||0)+1;
   if(run.mode==="review"){
@@ -663,7 +663,7 @@ function expOfQ(q){return (typeof expHtml==="function")?expHtml(q):esc(q.exp||""
 function origQHtml(q,d,idx){if(!q)return"";
  const imgSrc=(q.img&&typeof CB_IMGS!=="undefined"&&CB_IMGS[q.img])?CB_IMGS[q.img]:"";
  return `<div style="border-top:1px dashed #ccc;padding-top:8px;margin-top:8px">
- <p><b>原題${idx!==undefined?" "+(idx+1):""}：</b>${d?(d.firstCorrect?"✅ 答對":"❌ 答錯"):""}${d&&d.conf==="guess"?"（用猜的）":d&&d.conf==="unsure"?"（不確定）":""}</p>
+ <p><b>原題${idx!==undefined?" "+(idx+1):""}：</b>${d?(d.firstCorrect?"✅ 答對":(d.sel===q.ans?"❌ 第一次答錯・訂正後答對":"❌ 答錯")):""}${d&&d.conf==="guess"?"（用猜的）":d&&d.conf==="unsure"?"（不確定）":""}</p>
  ${q.passage?`<div class="passage">${esc(q.passage)}</div>`:""}
  ${q.svg?`<div class="fig">${q.svg}<div class="figsrc">自製示意圖（原練習題，非考古題原圖）</div></div>`:""}
  ${imgSrc?`<div class="fig"><img src="${imgSrc}" alt="原卷原圖" style="max-width:100%"><div class="figsrc">原卷原圖</div></div>`:""}
@@ -693,12 +693,12 @@ function detailFilterHtml(rec){const ds=rec.details||[];
 
 function detailHtml(rec){return (rec.details||[]).map((d,i)=>{const q=QMAP[d.id];
  if(!q)return"";return `<div class="card" data-detail-result="${d.firstCorrect?"correct":"wrong"}"><p><span class="badge">${esc(UMAP[q.unit].title)}</span>
- <span class="badge">${esc(q.cat)}</span> ${d.firstCorrect?"✅":"❌"}
+ <span class="badge">${esc(q.cat)}</span> ${d.firstCorrect?"✅":(d.sel===q.ans?"❌ 第一次答錯・訂正後答對":"❌")}
  ${d.conf==="guess"?"（用猜的）":d.conf==="unsure"?"（不確定）":d.conf==="sure"?"":"（未標信心）"}</p>
  ${q.passage?`<div class="passage">${esc(q.passage)}</div>`:""}
   ${q.svg?`<div class="fig">${q.svg}<div class="figsrc">自製示意圖（原練習題，非考古題原圖）</div></div>`:""} ${q.img?`<div class="fig"><img src="${CB_IMGS[q.img]}" alt="考古題原卷原圖"><div class="figsrc">${q.hg?"原卷原圖（鴻安文教模擬試題擷取）":q.mock?"原卷原圖（模擬試題擷取）":"原卷原圖（考古題擷取）"}</div></div>`:""}
  <p><b>${i+1}. ${esc(q.q)}</b></p>
- <p>你的答案：${d.sel===null?"未作答":"ABCD"[d.sel]+". "+esc(q.options[d.sel])}<br>
+ <p>${!d.firstCorrect&&d.sel===q.ans?`第一次答案：${d.firstSel!==undefined&&d.firstSel!==null&&d.firstSel!==d.sel?"ABCD"[d.firstSel]+". "+esc(q.options[d.firstSel]):"答錯（舊紀錄未存第一次選項）"}<br>訂正後答案：`:"你的答案："}${d.sel===null||d.sel===undefined?"未作答":"ABCD"[d.sel]+". "+esc(q.options[d.sel])}<br>
  正確答案：${"ABCD"[q.ans]}. ${esc(q.options[q.ans])}</p>
  ${d.firstCorrect&&d.conf==="sure"?`<details class="exp"><summary style="cursor:pointer;font-weight:700">看解析</summary>${expHtml(q)}</details>`:`<div class="exp">${expHtml(q)}${d.reason?`<br>你標的錯誤原因：${esc(d.reason)}`:""}</div>`}</div>`;}).join("");}
 function showResult(rec){VIEW="result";lastRec=rec;const pend=pendingConcepts();
