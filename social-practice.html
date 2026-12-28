@@ -191,6 +191,7 @@ function load(){try{const s=JSON.parse(localStorage.getItem(KEY));
    if(!s.seen||typeof s.seen!=="object")s.seen={};
    if(!s.concepts||typeof s.concepts!=="object")s.concepts={};
    if(!Array.isArray(s.history))s.history=[];
+   if(!Array.isArray(s.deletedHistory))s.deletedHistory=[];
    const r=s.session;
    if(!r||!Array.isArray(r.qids)||!r.qids.length||!r.answers||
     !r.cur||r.qids.some(id=>!QMAP[id])||
@@ -1164,7 +1165,9 @@ function makeBadge(){
 /* ---------- 合併邏輯 ---------- */
 function mergeProgress(a,b){ /* a=雲端 b=本機，回傳合併後（不含 session） */
  a=a||{};b=b||{};
- var out={seen:{},concepts:{},history:[]};
+ var out={seen:{},concepts:{},history:[],deletedHistory:[]};
+ var delSet={};[a.deletedHistory||[],b.deletedHistory||[]].forEach(function(list){(Array.isArray(list)?list:[]).forEach(function(k){delSet[k]=1})});
+ out.deletedHistory=Object.keys(delSet).slice(-50);
  [a.seen||{},b.seen||{}].forEach(function(seen){
   Object.keys(seen).forEach(function(k){out.seen[k]=Math.max(out.seen[k]||0,Number(seen[k])||0)});
  });
@@ -1186,6 +1189,7 @@ function mergeProgress(a,b){ /* a=雲端 b=本機，回傳合併後（不含 ses
  [a.history||[],b.history||[]].forEach(function(hist){
   hist.forEach(function(r){if(!r)return;
    var key=[r.time,r.title,r.score,r.correct,r.total].join("|");
+   if(delSet[key])return;
    if(!hmap[key])hmap[key]=r;
    else{var keep=(r.details&&!hmap[key].details)?r:hmap[key];
     var other=keep===r?hmap[key]:r;
@@ -1221,8 +1225,8 @@ function mergeData(cloud,local){
 function localPayloadData(){
  var local=readLocal();
  if(KIND==="progress"){
-  if(!local||typeof local!=="object")return{seen:{},concepts:{},history:[]};
-  return{seen:local.seen||{},concepts:local.concepts||{},history:local.history||[]};
+  if(!local||typeof local!=="object")return{seen:{},concepts:{},history:[],deletedHistory:[]};
+  return{seen:local.seen||{},concepts:local.concepts||{},history:local.history||[],deletedHistory:local.deletedHistory||[]};
  }
  return Array.isArray(local)?local:[];
 }
@@ -1234,7 +1238,7 @@ function applyMerged(merged){
   var next=Object.assign({},local,merged); /* session 保留本機 */
   try{localStorage.setItem(STORAGE_KEY,JSON.stringify(next))}catch(e){}
   if(typeof S!=="undefined"&&S&&typeof S==="object"){
-   S.seen=merged.seen;S.concepts=merged.concepts;S.history=merged.history;
+   S.seen=merged.seen;S.concepts=merged.concepts;S.history=merged.history;S.deletedHistory=merged.deletedHistory||[];
    if((typeof VIEW==="undefined"||VIEW==="home")&&typeof home==="function"){
     var _y=window.scrollY||0;try{home();window.scrollTo(0,_y);}catch(e){}}
    if(typeof flushPendingUploads==="function"){try{flushPendingUploads()}catch(e){}}
@@ -1271,7 +1275,7 @@ function parseCloudState(resources){
 function parseCloud(resources){return parseCloudState(resources).data}
 function isEmptyData(d){
  if(KIND==="progress")return!d||(!Object.keys(d.seen||{}).length&&
-  !Object.keys(d.concepts||{}).length&&!(d.history||[]).length);
+  !Object.keys(d.concepts||{}).length&&!(d.history||[]).length&&!(d.deletedHistory||[]).length);
  return!Array.isArray(d)||!d.length;
 }
 function wouldShrink(cloud,merged){
