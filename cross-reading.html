@@ -38,6 +38,23 @@ h1{font-size:30px;margin:10px 0 4px}.sub{color:#64748b;line-height:1.7}.card{bac
 .tvclose{position:absolute;top:12px;right:12px;border:0;background:#fdf2f8;border-radius:999px;width:36px;height:36px;font-size:17px;cursor:pointer}
 .epRow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border:2px solid #fbcfe8;border-radius:16px;padding:16px;margin:12px 0;background:#fff}
 .epRow b{font-size:17px}.epRow .muted{color:#64748b;font-size:14px;margin-top:4px}
+.wb{background:#fffef8;border:6px solid #8a97a5;border-radius:14px;padding:14px;margin:12px 0;background-image:linear-gradient(#00000008 1px,transparent 1px);background-size:100% 30px;white-space:normal;text-align:left}
+.wb h4{margin:0 0 8px;color:#175e63}
+.wbstep{display:none;margin:10px 0;padding:10px 14px;border-radius:12px;line-height:1.7;animation:wbpop .35s}
+.wbstep.show{display:block}
+.wbstep{cursor:pointer}.wbstep.speaking{outline:3px solid #e11d48;background:#fff7cc}
+.wbvoice{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.wbvoice button{cursor:pointer}.wbvoice select{max-width:180px;padding:6px;border-radius:8px;font:inherit}
+.wbvoice-note{font-size:13px;color:#64748b}
+@keyframes wbpop{from{opacity:0;transform:translateY(8px)}}
+.wb1{background:#fff3cd;border-left:8px solid #e6a817}.wb2{background:#ffe3e3;border-left:8px solid #d33}
+.wb3{background:#e3f2fd;border-left:8px solid #2b6cb0;font-weight:700}.wb4{background:#f1f1f1;border-left:8px solid #888}
+.wb5{background:#e6f7e6;border-left:8px solid #2e9e4f;font-weight:800}
+.wbcircle{display:inline-block;border:3px solid #d33;border-radius:50%/60%;padding:2px 14px;color:#d33;font-weight:900;transform:rotate(-2deg)}
+.wbarrow{color:#2b6cb0;font-weight:900}
+.wbctrl{display:flex;gap:10px;margin-top:10px}.wbctrl button{flex:1}
+.wbvoice button,.wbctrl button{border:0;border-radius:999px;padding:9px 14px;font:inherit;font-size:15px;font-weight:800;cursor:pointer;background:#8b5cf6;color:#fff;box-shadow:0 2px 8px #0001}
+.wbvoice button.secondary,.wbctrl button.secondary{background:#fff;color:#5b21b6;border:2px solid #ddd6fe}
 </style></head><body><main class="wrap" id="app"></main><div id="toast" role="status" aria-live="polite"></div><div id="modal" aria-hidden="true"></div>
 <div id="tvModal" role="dialog" aria-modal="true"><div class="tvbox">
 <button class="tvclose" id="tvCloseBtn" aria-label="關閉">✕</button>
@@ -57,6 +74,108 @@ let type=['chinese','classical','english','cloze','listening'].includes(qs.get('
 let round=parseInt(qs.get('round'))||(type==='cloze'?1:11);
 let answers={},started=0,left=0,timer=null,submitted=false,uploadMsg='',switchSubmitted=false,autoSubmitReason=null,guardArmedAt=0,guardSuppress=false;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ===== 即時語音白板解析（比照五科）：把原逐題解析拆成白板五步當講稿，
+   國文白話文/國文文言文/英文閱讀/英文克漏字逐題解析都可聽講解；英文聽力卡本身是聽力，不加。
+   原解析文字完整保留：正確選項段進第3步、錯誤選項段進第4步（克漏字原解析進第3步）。 ===== */
+let wbSeq=0;
+function expHtml(q){
+ const id='wb'+(++wbSeq);
+ const ansIdx='ABCD'.indexOf(q.answer);
+ const ansOpt=(q.options&&q.options[ansIdx])||'';
+ const stem=q.stem||('第 '+q.n+' 格應填入哪一個？');
+ const raw=String(q.explanation||'').trim();
+ const parts=raw.split(/(?=[（(][A-D][）)])/).map(s=>s.trim()).filter(Boolean);
+ let why='',wrongHtml='';
+ if(parts.length===4&&parts.every((p,i)=>p[1]==='ABCD'[i])){
+  why=parts[ansIdx].replace(/^[（(][A-D][）)]\s*正確[：:，,]?\s*/,'');
+  wrongHtml=parts.filter((p,i)=>i!==ansIdx).map(p=>esc(p)).join('<br>');
+ }else{
+  why=raw.toLowerCase().indexOf(ansOpt.toLowerCase())===0?raw.slice(ansOpt.length).trim():raw;
+  const others=(q.options||[]).filter((o,i)=>i!==ansIdx);
+  wrongHtml=esc('其他選項（'+others.join('、')+'）和上面的線索對不上，先劃掉。');
+ }
+ const memo=type==='cloze'?'空格前後一起看，時態和搭配一起檢查。'
+  :(type==='english'?'回文章找原句，選項要和原句對得上。':'回原文找線索，選項要和原文對得上。');
+ return `<div class="wb" id="${id}" data-step="0"><h4>🖊️ 白板解析：按下一步，一步一步看</h4>
+ <div class="wbstep wb1" title="點這步跳步聽" onclick="wbVoiceJump('${id}',0)">💡 先看題目問什麼：${esc(stem)}</div>
+ <div class="wbstep wb2" title="點這步跳步聽" onclick="wbVoiceJump('${id}',1)">🔴 圈正確選項：<span class="wbcircle">(${esc(q.answer)}) ${esc(ansOpt)}</span></div>
+ <div class="wbstep wb3" title="點這步跳步聽" onclick="wbVoiceJump('${id}',2)">🧭 箭頭推導：${esc(why)}<br>所以答案是 <span class="wbcircle">${esc(q.answer)}</span></div>
+ <div class="wbstep wb4" title="點這步跳步聽" onclick="wbVoiceJump('${id}',3)">✂️ 劃掉錯的：<br>${wrongHtml}</div>
+ <div class="wbstep wb5" title="點這步跳步聽" onclick="wbVoiceJump('${id}',4)">⭐ 口訣記住：${esc(memo)}答案是 ${esc(q.answer)}：${esc(ansOpt)}。</div>
+ <div class="wbvoice"><button type="button" onclick="wbVoicePlay('${id}')">🔊 聽講解</button><button type="button" class="secondary wbvoice-pause" onclick="wbVoicePause('${id}')">暫停</button><button type="button" class="secondary" onclick="wbVoiceStop()">停止</button><button type="button" class="secondary" onclick="wbVoicePlay('${id}',0)">重播</button><select class="wbvoice-select" aria-label="選擇朗讀聲音" onchange="wbVoicePick(this)"></select><span class="wbvoice-note">即時語音白板，台灣口音，點步驟可跳步聽</span></div><div class="wbctrl"><button type="button" class="secondary" onclick="wbStep('${id}',-1)">← 上一步</button><button type="button" onclick="wbStep('${id}',1)">下一步 ▶</button><button type="button" class="secondary" onclick="wbAll('${id}')">全部展開</button></div></div>`;
+}
+function wbStep(id,d){const el=document.getElementById(id);if(!el)return;
+ let n=Math.max(0,Math.min(5,(+el.dataset.step||0)+d));el.dataset.step=n;
+ el.querySelectorAll('.wbstep').forEach((st,i)=>st.classList.toggle('show',i<n));}
+function wbAll(id){const el=document.getElementById(id);if(!el)return;el.dataset.step=5;
+ el.querySelectorAll('.wbstep').forEach(st=>st.classList.add('show'));}
+/* ===== 即時語音白板：白板五步當講稿，speechSynthesis 即時朗讀＋逐步高亮揭示。
+   只用台灣口音（zh-TW，去重）；裝置沒有台灣聲音時不朗讀、改計時揭示並提示下載。 ===== */
+var wbVoiceSynth=("speechSynthesis" in window)?window.speechSynthesis:null;
+var wbVoiceList=[],wbVoiceURI="",wbVoiceId=null,wbVoiceStep=-1,wbVoiceRun=0,wbVoiceTimer=null,wbVoicePaused=false;
+function wbSpeakText(s){return String(s||"")
+ .replace(/→/g,"，接著").replace(/⇒/g,"，所以").replace(/×/g,"乘以").replace(/÷/g,"除以")
+ .replace(/√/g,"根號").replace(/π/g,"派").replace(/²/g,"平方").replace(/³/g,"立方")
+ .replace(/≤/g,"小於等於").replace(/≥/g,"大於等於").replace(/≠/g,"不等於")
+ .replace(/°/g,"度").replace(/＋/g,"加").replace(/＝/g,"等於").replace(/＜/g,"小於").replace(/＞/g,"大於")
+ .replace(/−/g,"負").replace(/[💡🔴🧭✂️⭐🖊️➜]/g,"").replace(/\s+/g," ").trim();}
+function wbVoiceFill(){if(!wbVoiceSynth)return;
+ var seen={},list=[];
+ wbVoiceSynth.getVoices().forEach(function(v){if(!/^zh[-_]TW/i.test(v.lang))return;
+  var k=v.name+"|"+v.lang;if(seen[k])return;seen[k]=1;list.push(v);});
+ wbVoiceList=list;
+ document.querySelectorAll(".wbvoice-select").forEach(function(sel){
+  var cur=wbVoiceURI||sel.value;sel.innerHTML="";
+  if(!list.length){var o=document.createElement("option");o.textContent="無台灣口音聲音";sel.appendChild(o);return;}
+  list.forEach(function(v){var o=document.createElement("option");o.value=v.voiceURI;o.textContent=v.name+"（台灣）";sel.appendChild(o);});
+  if(cur&&list.some(function(v){return v.voiceURI===cur;}))sel.value=cur;});}
+function wbVoicePick(sel){wbVoiceURI=sel.value;
+ document.querySelectorAll(".wbvoice-select").forEach(function(s){s.value=wbVoiceURI;});}
+if(wbVoiceSynth&&wbVoiceSynth.addEventListener)wbVoiceSynth.addEventListener("voiceschanged",wbVoiceFill);
+function wbVoiceNote(id,msg){var el=document.getElementById(id);if(!el)return;
+ var n=el.querySelector(".wbvoice-note");if(n)n.textContent=msg;}
+function wbVoiceResetBtns(){document.querySelectorAll(".wbvoice-pause").forEach(function(b){b.textContent="暫停";});}
+function wbVoiceStop(){wbVoiceRun++;wbVoiceId=null;wbVoiceStep=-1;wbVoicePaused=false;
+ if(wbVoiceTimer){clearTimeout(wbVoiceTimer);wbVoiceTimer=null;}
+ if(wbVoiceSynth)wbVoiceSynth.cancel();
+ document.querySelectorAll(".wbstep.speaking").forEach(function(s){s.classList.remove("speaking");});
+ wbVoiceResetBtns();}
+function wbVoicePause(id){if(wbVoiceId!==id)return;
+ var el=document.getElementById(id),btn=el?el.querySelector(".wbvoice-pause"):null;
+ if(!wbVoicePaused){wbVoicePaused=true;if(wbVoiceSynth)wbVoiceSynth.pause();
+  if(wbVoiceTimer){clearTimeout(wbVoiceTimer);wbVoiceTimer=null;}
+  if(btn)btn.textContent="繼續";}
+ else{wbVoicePaused=false;if(btn)btn.textContent="暫停";
+  if(wbVoiceSynth&&wbVoiceSynth.speaking)wbVoiceSynth.resume();
+  else wbVoiceSpeakStep(id,wbVoiceStep,wbVoiceRun);}}
+function wbVoiceJump(id,i){wbVoicePlay(id,i);}
+function wbVoicePlay(id,from){wbVoiceStop();wbVoiceFill();
+ var el=document.getElementById(id);if(!el)return;
+ wbVoiceId=id;wbVoicePaused=false;var run=++wbVoiceRun;
+ if(!wbVoiceList.length)wbVoiceNote(id,"這台裝置沒有台灣口音聲音，先計時逐步揭示；可到系統語音設定下載中文（台灣）聲音。");
+ else wbVoiceNote(id,"即時語音白板，台灣口音，點步驟可跳步聽");
+ wbVoiceSpeakStep(id,(typeof from==="number"?from:0),run);}
+function wbVoiceSpeakStep(id,i,run){if(run!==wbVoiceRun||wbVoiceId!==id)return;
+ var el=document.getElementById(id);if(!el){wbVoiceStop();return;}
+ var steps=el.querySelectorAll(".wbstep");
+ if(i>=steps.length){wbVoiceStop();wbVoiceNote(id,"講解結束，可按重播再聽一次。");return;}
+ wbVoiceStep=i;el.dataset.step=i+1;
+ steps.forEach(function(st,j){st.classList.toggle("show",j<=i);st.classList.toggle("speaking",j===i);});
+ steps[i].scrollIntoView({block:"nearest",behavior:"smooth"});
+ var text=wbSpeakText(steps[i].textContent);
+ var next=function(){if(run===wbVoiceRun&&!wbVoicePaused)wbVoiceSpeakStep(id,i+1,run);};
+ if(wbVoiceSynth&&wbVoiceList.length){
+  var u=new SpeechSynthesisUtterance(text);
+  var v=wbVoiceList.find(function(x){return x.voiceURI===wbVoiceURI;})||wbVoiceList[0];
+  u.voice=v;u.lang="zh-TW";u.rate=0.95;
+  u.onend=next;u.onerror=next;
+  wbVoiceSynth.speak(u);}
+ else{wbVoiceTimer=setTimeout(next,Math.max(3500,Math.min(12000,text.length*180)));}}
+document.addEventListener("click",function(e){
+ if(!wbVoiceId)return;var el=document.getElementById(wbVoiceId);
+ if(!el||!el.contains(e.target))wbVoiceStop();},true);
+
 /* 頁面內提示與確認框（比照五科練習）：不用 alert/confirm，避免在手機 App 內建瀏覽器被擋下 */
 let toastTimer=null,modalCb=null,modalNoMsg=null;
 function toast(msg){const el=document.getElementById("toast");if(!el)return;
@@ -211,18 +330,19 @@ function submit(timedOut){
   const stem=q.stem||('第 '+q.n+' 格應填入哪一個？');const mine=answers[q.n]||'未作答';
   body+=`<article class="q" data-result="${answers[q.n]===q.answer?'correct':'wrong'}" data-g="${q.g}"><h3>${answers[q.n]===q.answer?'✅':'❌'} ${q.n}. ${esc(stem)}</h3>
   ${q.options.map((o,i)=>{const L='ABCD'[i];return `<button class="opt ${L===q.answer?'ok':(L===answers[q.n]?'no':'')}" disabled><b>(${L})</b> ${esc(o)}</button>`}).join('')}
-  <div class="explain"><b>你的答案：${mine}｜正確答案：${q.answer}</b>${answers[q.n]===q.answer?`<details><summary style="cursor:pointer;font-weight:700">看解析</summary>${esc(q.explanation)}</details>`:`<br>${esc(q.explanation)}`}</div></article>`;
+  <div class="explain"><b>你的答案：${mine}｜正確答案：${q.answer}</b>${answers[q.n]===q.answer?`<details><summary style="cursor:pointer;font-weight:700">看解析</summary>${expHtml(q)}</details>`:expHtml(q)}</div></article>`;
  });
  const weakGroups=p.groups.map((g,gi)=>({g,gi,wrong:p.questions.filter(q=>q.g===gi&&answers[q.n]!==q.answer)})).filter(x=>x.wrong.length);
  const weakHtml=weakGroups.length?`<div class="card"><h2>🎯 不熟概念與錯題加強</h2>`+weakGroups.map(x=>`<div><p><b>${esc(x.g.title)}</b>・錯 ${x.wrong.length} 題</p><div class="explain"><b>📌 原錯題（${x.wrong.length} 題）</b>`
   +x.wrong.map(q=>`<div style="border-top:1px dashed #ccc;margin-top:8px;padding-top:8px"><b>${q.n}. ${esc(q.stem||('第 '+q.n+' 格應填入哪一個？'))}</b>`
    +q.options.map((o,i)=>{const L='ABCD'[i];return `<button class="opt ${L===q.answer?'ok':(L===answers[q.n]?'no':'')}" disabled><b>(${L})</b> ${esc(o)}${L===q.answer?' ✅ 正確答案':(L===answers[q.n]?' ❌ 你的答案':'')}</button>`}).join('')
-   +`<div class="explain"><b>你的答案：${answers[q.n]||'未作答'}｜正確答案：${q.answer}</b><br>${esc(q.explanation)}</div></div>`).join('')+`</div></div>`).join('')+`</div>`
+   +`<div class="explain"><b>你的答案：${answers[q.n]||'未作答'}｜正確答案：${q.answer}</b>${expHtml(q)}</div></div>`).join('')+`</div></div>`).join('')+`</div>`
   :`<div class="card"><h2>🎯 不熟概念與錯題加強</h2><p>這回沒有錯題，全部答對 🌟</p></div>`;
  const filterHtml=`<div class="card"><b>📝 逐題檢討篩選：</b> <button class="btn" data-cf="all" onclick="setCrossFilter('all',this)">全部（${p.questions.length}）</button> <button class="btn" data-cf="correct" onclick="setCrossFilter('correct',this)">✅ 對的（${correct}）</button> <button class="btn" data-cf="wrong" onclick="setCrossFilter('wrong',this)">❌ 錯的（${wrong.length}）</button> <span id="crossFilterCount">顯示 ${p.questions.length} / ${p.questions.length} 題</span></div>`;
  app.innerHTML=`<span class="badge">${title()}</span><div class="card center"><div class="score">${Math.round(correct/p.questions.length*100)} 分</div>
  <p>答對 ${correct}/${p.questions.length} 題・用時 ${fmt(sec)}${timedOut?'・⏰ 時間到自動交卷':''}${autoSubmitReason==='switch'?'・⚠️ 因切換視窗自動交卷':(autoSubmitReason==='leave'?'・⚠️ 因離開作答自動交卷':'')}</p><p>${wrong.length?'錯題：第 '+wrong.join('、')+' 題':'全部答對！'}</p><div class="note">${esc(uploadMsg)}</div>
  <div class="row"><button class="btn" onclick="home()">回測驗清單</button><button class="btn primary" onclick="startTest()">再做一次</button></div></div>${recentHtml()}${weakHtml}${filterHtml}${body}`;
+ wbVoiceFill();
  window.scrollTo(0,0);
 }
 
