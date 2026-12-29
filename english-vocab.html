@@ -74,7 +74,20 @@ const LISTEN_VOCAB={
 ["after school","放學後","phr.","We play basketball after school."],
 ["leave home","離開家、出門","phr.","I leave home at seven."],
 ["come home","回家","phr.","Come home early today."],
-["good idea","好主意","phr.","That is a good idea."]]}
+["good idea","好主意","phr.","That is a good idea."]]},
+4:{title:'My Tomato Plant',words:[
+["plan","計畫","n./v.","We have a plan for the weekend."],
+["plant","植物；種植","n./v.","My tomato plant is small."],
+["plane","飛機","n.","The plane is in the sky."],
+["tomato","番茄","n.","I eat a tomato every day."],
+["water","水；澆水","n./v.","Water the plant every day."],
+["bug","蟲","n.","There is a bug on the leaf."],
+["bring","帶來","v.","Please bring your book."],
+["visit","拜訪、參觀","v.","We visit Grandma on Sunday."],
+["by plane","搭飛機","phr.","They go to Japan by plane."],
+["how often","多久一次","phr.","How often do you water the plant?"],
+["get home","到家","phr.","I get home at five."],
+["at work","在工作；上班","phr.","Dad is at work now."]]}
 };
 const LISTEN_ALL=Object.keys(LISTEN_VOCAB).flatMap(ep=>LISTEN_VOCAB[ep].words.map(a=>({w:a[0],zh:a[1],pos:a[2],ex:a[3],u:'listen'+ep,src:'英聽',label:'英聽第'+ep+'集複習'})));
 function listenReviewEp(todayStr){
