@@ -87,7 +87,20 @@ const LISTEN_VOCAB={
 ["by plane","搭飛機","phr.","They go to Japan by plane."],
 ["how often","多久一次","phr.","How often do you water the plant?"],
 ["get home","到家","phr.","I get home at five."],
-["at work","在工作；上班","phr.","Dad is at work now."]]}
+["at work","在工作；上班","phr.","Dad is at work now."]]},
+5:{title:'Drawing Our Families in Art Class',words:[
+["young","年輕的","adj.","My cousin is young."],
+["cousin","堂表兄弟姊妹","n.","My cousin lives near my house."],
+["difficult","困難的","adj.","This question is difficult."],
+["paint","顏料","n.","We need red paint for art class."],
+["mix","混在一起","v.","Mix blue and yellow to make green."],
+["wet","濕的","adj.","The paint is still wet."],
+["wonderful","很棒的","adj.","Your drawing is wonderful."],
+["parent","爸爸或媽媽","n.","My parent helps me with homework."],
+["look like","看起來像…","phr.","You look like your mother."],
+["next to","在…旁邊","phr.","Sit next to me, please."],
+["here you are","拿去吧、給你","phr.","Here you are. This is your pencil."],
+["good job","做得好","phr.","Good job! Your picture is nice."]]}
 };
 const LISTEN_ALL=Object.keys(LISTEN_VOCAB).flatMap(ep=>LISTEN_VOCAB[ep].words.map(a=>({w:a[0],zh:a[1],pos:a[2],ex:a[3],u:'listen'+ep,src:'英聽',label:'英聽第'+ep+'集複習'})));
 function listenReviewEp(todayStr){
