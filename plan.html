@@ -244,6 +244,24 @@ function genWeek(wi){const W=WEEK_UNITS[wi],prev=WEEK_UNITS[wi-1];
   // 12/30加排歷史百題加強一組（使用者2026-12-29指定）：當天19:00–22:00已滿、21:15–21:30休息不夠一組，
   // 排單字後22:00–22:50空檔；歷史第6章週日才教，先做已教的第5章第一組，50題限時35分鐘＋訂正。
   if(wi===2&&i===2)items.push({id:idp+'hisbai',s:'歷史',n:'百題加強・歷史第5章・第一組',a:'22:00',b:'22:50',u:'50題・限時35分鐘＋訂正錯題',l:PRAC['社會']});
+  // 12/30加排國文L7單元練習（使用者2026-12-30指定）：當天19:00–22:50已滿（含22:00歷史百題）、
+  // 21:15–21:30休息不夠一組，排歷史百題後22:50–23:20，25題限時20分鐘＋訂正，不擠休息與單字。
+  if(wi===2&&i===2)items.push({id:idp+'chi7',s:'國文',n:UNIT_PRACTICE,a:'22:50',b:'23:20',u:'L7 兒時記趣',l:PRAC['國文']});
+  // 12/31加排地理百題加強一組（使用者2026-12-30指定）：當天19:00–22:00已滿、21:10–21:30休息不夠一組，
+  // 排單字後22:00–22:50空檔；比照公民、歷史先做第5章第一組，50題限時35分鐘＋訂正。
+  if(wi===2&&i===3)items.push({id:idp+'geobai',s:'地理',n:'百題加強・地理第5章・第一組',a:'22:00',b:'22:50',u:'50題・限時35分鐘＋訂正錯題',l:PRAC['社會']});
+  // 12/31加排自然4-1單元練習（使用者2026-12-30指定）：當天19:00–22:50已滿（含22:00地理百題）、
+  // 21:10–21:30休息不夠一組，排地理百題後22:50–23:20，25題限時20分鐘＋訂正，不擠休息與單字。
+  if(wi===2&&i===3)items.push({id:idp+'sci41',s:'自然',n:UNIT_PRACTICE,a:'22:50',b:'23:20',u:'4-1 神經系統',l:PRAC['自然']});
+  // 自然4-2單元練習改排1/1週五（使用者2026-12-30指定由12/31移來，避免23:50太晚）：
+  // 週五下午14:00自然5-2影片＋15:00練習後休息30分鐘，16:00–16:30練4-2，晚上數學照舊。
+  if(wi===2&&i===4)items.push({id:'w2_3sci42',s:'自然',n:UNIT_PRACTICE,a:'16:00',b:'16:30',u:'4-2 內分泌系統',l:PRAC['自然']});
+  // 1/2週六加排地理/歷史/公民百題加強第二組（使用者2026-12-30指定）：比照第一組做第5章第二組，
+  // 週六白天空檔下午排三組、各50題限時35分鐘＋訂正、中間休息10分鐘，晚上英文/跨單元/英聽/單字不動。
+  if(wi===2&&i===5)items.push(
+   {id:idp+'geobai2',s:'地理',n:'百題加強・地理第5章・第二組',a:'14:00',b:'14:50',u:'50題・限時35分鐘＋訂正錯題',l:PRAC['社會']},
+   {id:idp+'hisbai2',s:'歷史',n:'百題加強・歷史第5章・第二組',a:'15:00',b:'15:50',u:'50題・限時35分鐘＋訂正錯題',l:PRAC['社會']},
+   {id:idp+'civbai2',s:'公民',n:'百題加強・公民第5章・第二組',a:'16:00',b:'16:50',u:'50題・限時35分鐘＋訂正錯題',l:PRAC['社會']});
   // 英文聽力（基礎版）每日10分鐘：最後才加，依當天既有格找20:30後第一個空檔；無空檔不排（12/27生物合併格佔滿，當天不排）。
   if(listeningEligible(wi,i)){const lis=listeningItem(wi,i,items);if(lis)items.push(lis)}
   return items.sort((x,y)=>x.a.localeCompare(y.a))})}
@@ -516,6 +534,40 @@ Object.entries(WEEKS).forEach(([k,pl])=>{const wi=WEEK_UNITS.findIndex(w=>w.star
  if(Array.isArray(ts)&&!ts.some(t=>t.id==='w2_2hisbai')&&!ts.some(t=>t.a==='22:00')){
   ts.push({id:'w2_2hisbai',s:'歷史',n:'百題加強・歷史第5章・第一組',a:'22:00',b:'22:50',u:'50題・限時35分鐘＋訂正錯題',l:PRAC['社會']});
   ts.sort((x,y)=>String(x.a||'').localeCompare(String(y.a||'')));migDirty=true}}
+// 12/30國文L7練習遷移（2026-12-30）：舊雲端/本機計劃補上當天22:50–23:20格，已有不重加、該時段已有其他格不硬加，保留勾選。
+{const ts=WEEKS['2026-12-28']&&WEEKS['2026-12-28'][2];
+ if(Array.isArray(ts)&&!ts.some(t=>t.id==='w2_2chi7')&&!ts.some(t=>t.a==='22:50')){
+  ts.push({id:'w2_2chi7',s:'國文',n:UNIT_PRACTICE,a:'22:50',b:'23:20',u:'L7 兒時記趣',l:PRAC['國文']});
+  ts.sort((x,y)=>String(x.a||'').localeCompare(String(y.a||'')));migDirty=true}}
+// 12/31地理百題加強遷移（2026-12-30）：舊雲端/本機計劃補上當天22:00–22:50空檔格，已有不重加、該時段已有其他格不硬加，保留勾選。
+{const ts=WEEKS['2026-12-28']&&WEEKS['2026-12-28'][3];
+ if(Array.isArray(ts)&&!ts.some(t=>t.id==='w2_3geobai')&&!ts.some(t=>t.a==='22:00')){
+  ts.push({id:'w2_3geobai',s:'地理',n:'百題加強・地理第5章・第一組',a:'22:00',b:'22:50',u:'50題・限時35分鐘＋訂正錯題',l:PRAC['社會']});
+  ts.sort((x,y)=>String(x.a||'').localeCompare(String(y.a||'')));migDirty=true}}
+// 12/31自然4-1練習遷移（2026-12-30）：舊雲端/本機計劃補上當天22:50–23:20格，已有不重加、該時段已有其他格不硬加，保留勾選。
+{const ts=WEEKS['2026-12-28']&&WEEKS['2026-12-28'][3];
+ if(Array.isArray(ts)&&!ts.some(t=>t.id==='w2_3sci41')&&!ts.some(t=>t.a==='22:50')){
+  ts.push({id:'w2_3sci41',s:'自然',n:UNIT_PRACTICE,a:'22:50',b:'23:20',u:'4-1 神經系統',l:PRAC['自然']});
+  ts.sort((x,y)=>String(x.a||'').localeCompare(String(y.a||'')));migDirty=true}}
+// 自然4-2練習改排1/1週五遷移（2026-12-30）：舊雲端/本機12/31的4-2格整格移至週五16:00–16:30
+// （保留原id與勾選）；兩邊都沒有時補週五格，該時段已有其他格不硬加。
+{const thu=WEEKS['2026-12-28']&&WEEKS['2026-12-28'][3],fri=WEEKS['2026-12-28']&&WEEKS['2026-12-28'][4];
+ if(Array.isArray(thu)&&Array.isArray(fri)){
+  const j=thu.findIndex(t=>t.id==='w2_3sci42');
+  if(j>=0&&!fri.some(t=>t.id==='w2_3sci42')){
+   const it=thu.splice(j,1)[0];it.a='16:00';it.b='16:30';fri.push(it);migDirty=true}
+  else if(j<0&&!fri.some(t=>t.id==='w2_3sci42')&&!fri.some(t=>t.a==='16:00')){
+   fri.push({id:'w2_3sci42',s:'自然',n:UNIT_PRACTICE,a:'16:00',b:'16:30',u:'4-2 內分泌系統',l:PRAC['自然']});migDirty=true}
+  fri.sort((x,y)=>String(x.a||'').localeCompare(String(y.a||'')))}}
+// 1/2週六地理/歷史/公民百題第二組遷移（2026-12-30）：舊雲端/本機計劃補上週六下午三格，
+// 已有不重加、該時段已有其他格不硬加，保留勾選；標migDirty同步。
+{const ts=WEEKS['2026-12-28']&&WEEKS['2026-12-28'][5];
+ if(Array.isArray(ts)){[
+  {id:'w2_5geobai2',s:'地理',n:'百題加強・地理第5章・第二組',a:'14:00',b:'14:50',u:'50題・限時35分鐘＋訂正錯題',l:PRAC['社會']},
+  {id:'w2_5hisbai2',s:'歷史',n:'百題加強・歷史第5章・第二組',a:'15:00',b:'15:50',u:'50題・限時35分鐘＋訂正錯題',l:PRAC['社會']},
+  {id:'w2_5civbai2',s:'公民',n:'百題加強・公民第5章・第二組',a:'16:00',b:'16:50',u:'50題・限時35分鐘＋訂正錯題',l:PRAC['社會']}
+ ].forEach(it=>{if(!ts.some(t=>t.id===it.id)&&!ts.some(t=>t.a===it.a)){ts.push(it);migDirty=true}});
+  ts.sort((x,y)=>String(x.a||'').localeCompare(String(y.a||'')))}}
 // 名稱統一「自然」（2026-12-28使用者指定）：舊雲端/本機科目標籤、名稱、範圍欄的「生物」一律改「自然」，保留id/時間/連結/勾選；標migDirty同步。
 Object.values(WEEKS).forEach(pl=>pl.forEach(ts=>ts.forEach(t=>{
  ['s','n','u'].forEach(f=>{if(typeof t[f]==='string'&&t[f].includes('生物')){
