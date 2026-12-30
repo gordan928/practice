@@ -211,7 +211,9 @@ function genWeek(wi){const W=WEEK_UNITS[wi],prev=WEEK_UNITS[wi-1];
   if(wi>=1&&wi<=3&&i===2)items.push({id:idp+'r',s:'英文',n:'跨單元練習：英文閱讀 第'+(wi+10)+'回',a:'20:30',b:'21:05',u:'20題・限時35分鐘',l:CROSS+'?type=english&round='+(wi+10)});
   if(wi>=1&&wi<=3&&i===4)items.push({id:idp+'r',s:'英文',n:'跨單元練習：英文克漏字 第'+String(wi).padStart(2,'0')+'份',a:'20:30',b:'21:00',u:'30題・限時30分鐘',l:CROSS+'?type=cloze&round='+wi});
   if(wi>=1&&wi<=3&&i===5){const cl=wi%2===0,rd=cl?10+wi/2:11+(wi-1)/2;items.push({id:idp+'r',s:'國文',n:'跨單元練習：'+(cl?'國文文言文':'國文白話文')+' 第'+rd+'回',a:'20:30',b:'20:55',u:'15題・限時25分鐘',l:CROSS+'?type='+(cl?'classical':'chinese')+'&round='+rd})}
-  if(wi>=1&&wi<=4&&i===6)items.push(bioItem(wi));
+  // 1/3週日自然範圍練習移除（使用者2026-12-30指定）：第3週週日不排自然，20:30–21:00休息；
+  // 12/27、1/10、1/17週日自然照舊
+  if(wi>=1&&wi<=4&&wi!==2&&i===6)items.push(bioItem(wi));
   if(wi===4&&(i===5||i===6))items.push(...weekendPmItems(i));
   if(wi===4)items.forEach(t=>{if(W4_FIX[t.id])Object.assign(t,W4_FIX[t.id]);
    if(String(t.n||'').startsWith('考古題模擬'))t.b=mockEnd(t.a)});
@@ -264,6 +266,8 @@ function genWeek(wi){const W=WEEK_UNITS[wi],prev=WEEK_UNITS[wi-1];
    {id:idp+'civbai2',s:'公民',n:'百題加強・公民第5章・第二組',a:'16:00',b:'16:50',u:'50題・限時35分鐘＋訂正錯題',l:PRAC['社會']});
   // 英文聽力（基礎版）每日10分鐘：最後才加，依當天既有格找20:30後第一個空檔；無空檔不排（12/27生物合併格佔滿，當天不排）。
   if(listeningEligible(wi,i)){const lis=listeningItem(wi,i,items);if(lis)items.push(lis)}
+  // 1/3自然移除後英聽維持原21:00–21:10，不因20:30空檔提前（其他格不動）
+  if(wi===2&&i===6){const lis=items.find(t=>t.id==='w2_6lis');if(lis){lis.a='21:00';lis.b='21:10'}}
   return items.sort((x,y)=>x.a.localeCompare(y.a))})}
 let WEEKS={};WEEK_UNITS.forEach((W,wi)=>WEEKS[W.start]=genWeek(wi));
 // 預載週結構驗證：必須是 7 天的陣列。截斷/損壞的週（例如只剩週一）不可直接蓋掉完整預載，
@@ -373,7 +377,7 @@ if(WEEKS['2026-12-21']&&Array.isArray(WEEKS['2026-12-21'][4])){const fri=WEEKS['
 // 舊雲端/本機計劃補上週日生物練習（第2–5週週日20:30–21:00，只補缺漏、不重複，不動家長編輯與勾選 id）；
 // 新增時標 migDirty，由呼叫端 bump secTs.weeks + needPush 把補好的計劃推回 Cloudflare
 Object.entries(WEEKS).forEach(([k,pl])=>{const wi=WEEK_UNITS.findIndex(w=>w.start===k);
- if(wi<1||wi>4||!pl[6])return;
+ if(wi<1||wi>4||wi===2||!pl[6])return; // 1/3週日自然已移除（2026-12-30），不補回
  const it=bioItem(wi),ex=pl[6].find(t=>t.id===it.id);
  // 1/17舊版生物格改為錯題訂正＋4-3補強版：舊考古題模擬預設格（標籤/時間/範圍/連結全符）與更舊的做練習版都換；家長已改過名稱者不覆寫
  if(wi===4&&ex&&((ex.s==='生物'&&ex.n==='考古題模擬+訂正錯題'&&ex.a==='20:30'&&ex.b==='21:05'&&ex.u==='第4–5章'&&ex.l===PAST)||(ex.n==='做練習+訂正錯題'&&ex.u==='第4–5章考古題模擬'))){Object.assign(ex,it);migDirty=true}
@@ -574,6 +578,12 @@ Object.values(WEEKS).forEach(pl=>pl.forEach(ts=>ts.forEach(t=>{
   t[f]=t[f].replace('先做「生物第4章模擬卷一」，做完接著「生物第4章模擬卷二」','先做第4章模擬卷一，做完接著第4章模擬卷二')
            .replace('「生物期末模擬試題（鴻安文教）」入口','鴻安文教模擬試題入口')
            .split('生物').join('自然');migDirty=true}})})));
+// 1/3週日自然移除遷移（2026-12-30使用者指定）：舊雲端/本機計劃移除該格（w2_6bio），
+// 預設與補格遷移都已排除，不會補回；英聽21:00、單字21:30與勾選不動；標migDirty同步。
+{const ts=WEEKS['2026-12-28']&&WEEKS['2026-12-28'][6];
+ if(Array.isArray(ts)){const before=ts.length;
+  WEEKS['2026-12-28'][6]=ts.filter(t=>t.id!=='w2_6bio');
+  if(WEEKS['2026-12-28'][6].length!==before)migDirty=true}}
 }
 applyMigrations();
 const weekKey=()=>iso(mon(off));
