@@ -100,7 +100,20 @@ const LISTEN_VOCAB={
 ["look like","看起來像…","phr.","You look like your mother."],
 ["next to","在…旁邊","phr.","Sit next to me, please."],
 ["here you are","拿去吧、給你","phr.","Here you are. This is your pencil."],
-["good job","做得好","phr.","Good job! Your picture is nice."]]}
+["good job","做得好","phr.","Good job! Your picture is nice."]]},
+6:{title:'Making Breakfast on Sunday',words:[
+["bottle", "瓶子", "n.", "There is a bottle of milk on the table."],
+["butter", "奶油", "n.", "I put butter on my toast."],
+["cheap", "便宜的", "adj.", "This bag is cheap."],
+["burn", "烤焦、燒焦", "v.", "Do not burn the toast."],
+["careful", "小心的", "adj.", "Be careful with the hot pan."],
+["delicious", "好吃的", "adj.", "The breakfast is delicious."],
+["tired", "累的", "adj.", "I am tired this morning."],
+["restaurant", "餐廳", "n.", "We eat lunch at a restaurant."],
+["how much", "多少錢", "phr.", "How much is the milk?"],
+["wash the dishes", "洗碗", "phr.", "Please wash the dishes after breakfast."],
+["it's your turn", "輪到你了", "phr.", "It's your turn to cook."],
+["good idea", "好主意", "phr.", "That is a good idea."]]}
 };
 const LISTEN_ALL=Object.keys(LISTEN_VOCAB).flatMap(ep=>LISTEN_VOCAB[ep].words.map(a=>({w:a[0],zh:a[1],pos:a[2],ex:a[3],u:'listen'+ep,src:'英聽',label:'英聽第'+ep+'集複習'})));
 function listenReviewEp(todayStr){
