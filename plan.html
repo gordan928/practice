@@ -97,6 +97,19 @@ const listeningEpisode=(wi,i)=>(wi-2)*7+i+1; // 12/28(wi=2,i=0)=第1集，依序
 const listeningItem=(wi,i,items)=>{const slot=listeningSlot(items);if(!slot)return null;const ep=listeningEpisode(wi,i);
  return{id:`w${wi}_${i}lis`,s:'英文',n:`英文聽力（基礎版）第${ep}集`,a:slot[0],b:slot[1],u:`好題聯播網基礎版・第${ep}集`,l:CROSS+'?type=listening'}};
 const listeningEligible=(wi,i)=>wi===2||wi===3||wi===4;
+// 每日英文閱讀素養題（使用者2027-01-02指定加入計劃）：2027-01-02起每天一格10分鐘，接在英聽後、
+// 21:30單字/下一格前空檔，不擠既有格與休息；段考週（第6週1/18起）停，只排到1/17。
+const DAILY_ENG=PRAC_BASE+'daily-english.html';
+const planDate=(wi,i)=>{const d=new Date(WEEK_UNITS[wi].start+'T00:00:00');d.setDate(d.getDate()+i);
+ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dailyEngEligible=(wi,i)=>wi>=2&&wi<=4&&planDate(wi,i)>='2027-01-02';
+function dailyEngItem(wi,i,items){const lis=items.find(t=>t.id===`w${wi}_${i}lis`);
+ let cur=lis?_tm(lis.b):_tm('20:30');const end=_tm('21:30');if(cur===null||cur>=end)return null;
+ const busy=items.filter(t=>t!==lis).map(t=>[_tm(t.a),_tm(t.b)]).filter(([a,b])=>a!==null&&b!==null&&b>cur&&a<end).sort((x,y)=>x[0]-y[0]);
+ for(const[a,b]of busy){if(a-cur>=10)break;cur=Math.max(cur,b)}
+ if(end-cur<10)return null;const date=planDate(wi,i),md=(+date.slice(5,7))+'/'+(+date.slice(8,10));
+ return{id:`w${wi}_${i}deng`,s:'英文',n:'每日英文閱讀素養題',a:_ts(cur),b:_ts(cur+10),
+  u:`好題聯播網・${md} 新聞3題`,l:DAILY_ENG+'?date='+date}}
 // 練習+訂正直接連到該科目頁面（地理/歷史/公民同屬社會科頁面），不經練習入口頁
 const PRAC={國文:PRAC_BASE+'chinese-practice.html',數學:PRAC_BASE+'math-practice.html',社會:PRAC_BASE+'social-practice.html',地理:PRAC_BASE+'social-practice.html',歷史:PRAC_BASE+'social-practice.html',公民:PRAC_BASE+'social-practice.html',自然:PRAC_BASE+'science-practice.html',英文:PRAC_BASE+'english-practice.html'};
 // 練習設定（2026-12-22）：單元練習25題20分鐘（數學30分鐘）、範圍練習50題35分鐘；計劃標籤同步，考古題模擬維持35分鐘
@@ -264,6 +277,8 @@ function genWeek(wi){const W=WEEK_UNITS[wi],prev=WEEK_UNITS[wi-1];
   if(listeningEligible(wi,i)){const lis=listeningItem(wi,i,items);if(lis)items.push(lis)}
   // 1/3自然移除後英聽維持原21:00–21:10，不因20:30空檔提前（其他格不動）
   if(wi===2&&i===6){const lis=items.find(t=>t.id==='w2_6lis');if(lis){lis.a='21:00';lis.b='21:10'}}
+  // 每日英文閱讀素養題：英聽後接10分鐘（1/2起、段考週停，見 dailyEngItem）
+  if(dailyEngEligible(wi,i)){const de=dailyEngItem(wi,i,items);if(de)items.push(de)}
   return items.sort((x,y)=>x.a.localeCompare(y.a))})}
 let WEEKS={};WEEK_UNITS.forEach((W,wi)=>WEEKS[W.start]=genWeek(wi));
 // 預載週結構驗證：必須是 7 天的陣列。截斷/損壞的週（例如只剩週一）不可直接蓋掉完整預載，
@@ -517,6 +532,14 @@ Object.entries(WEEKS).forEach(([k,pl])=>{const wi=WEEK_UNITS.findIndex(w=>w.star
    return}
   const lis=listeningItem(wi,i,ts);if(!lis)return;
   ts.push(lis);ts.sort((x,y)=>String(x.a||'').localeCompare(String(y.a||'')));migDirty=true})});
+// 每日英文閱讀素養題遷移（2027-01-02使用者指定）：舊雲端/本機計劃補上1/2–1/17每天英聽後10分鐘格，
+// 已有不重加、無空檔不硬加、不覆蓋家長編輯，保留既有格與勾選；段考週不排。標 migDirty 同步。
+Object.entries(WEEKS).forEach(([k,pl])=>{const wi=WEEK_UNITS.findIndex(w=>w.start===k);
+ if(wi<0||!Array.isArray(pl))return;
+ pl.forEach((ts,i)=>{if(!Array.isArray(ts)||!dailyEngEligible(wi,i))return;
+  if(ts.some(t=>t.id===`w${wi}_${i}deng`))return;
+  const de=dailyEngItem(wi,i,ts);if(!de)return;
+  ts.push(de);ts.sort((x,y)=>String(x.a||'').localeCompare(String(y.a||'')));migDirty=true})});
 // 12/28公民百題遷移（2026-12-28）：舊雲端/本機計劃補上當天20:40–21:30空檔格，已有不重加，保留勾選。
 {const ts=WEEKS['2026-12-28']&&WEEKS['2026-12-28'][0];
  const ex=Array.isArray(ts)&&ts.find(t=>t.id==='w2_0civbai');
