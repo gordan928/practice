@@ -16,9 +16,9 @@ function deMerge(a,b){let out={};[a||{},b||{}].forEach(src=>{Object.keys(src).fo
 function deBadge(t){let el=document.getElementById('syncBadge');if(!el){el=document.createElement('div');el.id='syncBadge';el.style.cssText='position:fixed;left:10px;bottom:10px;background:rgba(255,255,255,.92);border:1px solid #ddd;border-radius:99px;padding:4px 10px;font-size:12px;color:#666';document.body.appendChild(el)}el.textContent=t}
 function deRefreshMarks(){
   const rec=deLoad(),sel=document.getElementById('dateSel');
-  [...sel.options].forEach(o=>{const base=o.value+(o.value=='2027-01-02'?'（週六）':'（週五）');const r=rec[o.value];o.textContent=r?base+' ✓已完成 '+r.correct+'/'+r.total+' '+r.doneDate:base});
+  [...sel.options].forEach(o=>{const base=o.value+(o.value=='2027-01-02'?'（週六）':'（週五）');const r=rec[o.value];o.textContent=r?base+' ✓已完成 '+r.correct+'/'+r.total+' '+r.doneDate+(r.voice?' 🎤語音已上傳':''):base});
   const cur=sel.value,r=rec[cur];let b=document.getElementById('doneBanner');
-  if(r){if(!b){b=document.createElement('div');b.id='doneBanner';b.style.cssText='background:#dcfce7;padding:12px;border-radius:12px;margin:12px 0;font-weight:700';document.getElementById('day').prepend(b)}b.textContent='✓已完成 '+r.correct+'/'+r.total+'・'+r.doneDate+' '+r.doneTime}
+  if(r){if(!b){b=document.createElement('div');b.id='doneBanner';b.style.cssText='background:#dcfce7;padding:12px;border-radius:12px;margin:12px 0;font-weight:700';document.getElementById('day').prepend(b)}b.textContent='✓已完成 '+r.correct+'/'+r.total+'・'+r.doneDate+' '+r.doneTime+(r.voice?'・🎤語音已上傳':'')}
 }
 async function deSync(push){
   try{
@@ -45,15 +45,90 @@ async function deSync(push){
   }catch(e){deBadge('☁️ 待同步（已存本機）')}
 }
 
+// --- 語音說大意：錄音/試聽/重錄/上傳（分段存 Apps Script 同步列）---
+let vRec=null,vChunks=[],vBlob=null,vTimer=null,vSec=0,vStream=null;
+function vStatus(t){let e=document.getElementById('vStatus');if(e)e.textContent=t}
+function vInit(date){
+  vBlob=null;vSec=0;
+  const rec=deLoad()[date];
+  if(rec&&rec.voice){vStatus('🎤 語音已上傳 '+rec.voiceDate+' '+rec.voiceTime+'（'+rec.voiceSec+'秒）');document.getElementById('vPlay').style.display='inline-block'}
+}
+async function vStart(date){
+  try{
+    vStream=await navigator.mediaDevices.getUserMedia({audio:true});
+  }catch(e){vStatus('無法使用麥克風，請允許麥克風權限');return}
+  vChunks=[];vSec=0;
+  let mime=MediaRecorder.isTypeSupported('audio/webm;codecs=opus')?'audio/webm;codecs=opus':(MediaRecorder.isTypeSupported('audio/mp4')?'audio/mp4':'');
+  vRec=new MediaRecorder(vStream,{mimeType:mime||undefined,audioBitsPerSecond:16000});
+  vRec.ondataavailable=e=>{if(e.data.size)vChunks.push(e.data)};
+  vRec.onstop=()=>{
+    vBlob=new Blob(vChunks,{type:vRec.mimeType||'audio/webm'});
+    let a=document.getElementById('vAudio');a.src=URL.createObjectURL(vBlob);a.style.display='block';
+    document.getElementById('vUpload').style.display='inline-block';
+    document.getElementById('vStart').textContent='🔄 重錄';
+    vStatus('錄好了（'+vSec+'秒），先試聽，沒問題按上傳');
+    if(vStream)vStream.getTracks().forEach(t=>t.stop());
+  };
+  vRec.start();
+  document.getElementById('vStart').style.display='none';
+  document.getElementById('vStop').style.display='inline-block';
+  vStatus('🔴 錄音中…用中文說這篇新聞在講什麼（0秒）');
+  vTimer=setInterval(()=>{vSec++;vStatus('🔴 錄音中…用中文說這篇新聞在講什麼（'+vSec+'秒）');if(vSec>=90)vStop()},1000);
+}
+function vStop(){if(vTimer)clearInterval(vTimer);document.getElementById('vStop').style.display='none';document.getElementById('vStart').style.display='inline-block';if(vRec&&vRec.state!=='inactive')vRec.stop()}
+async function vUpload(date){
+  if(!vBlob){vStatus('還沒錄音');return}
+  vStatus('上傳中…請不要關頁面');
+  try{
+    let buf=await vBlob.arrayBuffer();let bytes=new Uint8Array(buf);let bin='';
+    for(let i=0;i<bytes.length;i+=8192)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));
+    let b64=btoa(bin);let CH=36000;let parts=[];
+    for(let i=0;i<b64.length;i+=CH)parts.push(b64.slice(i,i+CH));
+    let res=await fetch(SYNC_URL+'?action=getAll&t='+Date.now());let j=await res.json();
+    if(!j||j.status!=='success')throw 0;
+    let kept=j.data.filter(it=>!(it&&typeof it.id==='string'&&it.id.startsWith('annie_voice_'+date+'_')));
+    parts.forEach((part,i)=>{kept.push({id:'annie_voice_'+date+'_'+i,subject:'語音大意',title:'🎤 Annie語音大意 '+date+' '+(i+1)+'/'+parts.length,type:'voice',url:'',description:vBlob.type+'|'+vSec,completed:true,focusSeconds:vSec,notes:'VOICE1:'+part})});
+    let body=JSON.stringify({action:'syncAll',data:kept,history:j.history||[]});
+    let r2=await fetch(SYNC_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body});
+    let j2=await r2.json();if(!j2||j2.status!=='success')throw 0;
+    let now=new Date(),rec=deLoad();let old=rec[date]||{};
+    rec[date]=Object.assign({},old,{voice:true,voiceSec:vSec,voiceDate:now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0'),voiceTime:String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0'),ts:Math.max(now.getTime(),old.ts||0)});
+    if(!rec[date].total){rec[date].correct=old.correct||0;rec[date].total=3;rec[date].doneDate=rec[date].voiceDate;rec[date].doneTime=rec[date].voiceTime}
+    deSave(rec);deRefreshMarks();deSync(true);
+    document.getElementById('vPlay').style.display='inline-block';
+    vStatus('✅ 語音已上傳，家長可以點開聽了');
+  }catch(e){vStatus('上傳失敗，請再按一次上傳')}
+}
+async function vPlayCloud(date){
+  vStatus('讀取語音中…');
+  try{
+    let res=await fetch(SYNC_URL+'?action=getAll&t='+Date.now());let j=await res.json();
+    let items=j.data.filter(it=>it&&typeof it.id==='string'&&it.id.startsWith('annie_voice_'+date+'_'));
+    if(!items.length){vStatus('雲端還沒有這天的語音');return}
+    items.sort((a,b)=>parseInt(a.id.split('_').pop())-parseInt(b.id.split('_').pop()));
+    let mime=(items[0].description||'audio/webm').split('|')[0];
+    let b64=items.map(it=>it.notes.slice(7)).join('');
+    let bin=atob(b64);let bytes=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    let a=document.getElementById('vAudio');a.src=URL.createObjectURL(new Blob([bytes],{type:mime}));a.style.display='block';a.play();
+    vStatus('🎤 播放 Annie 的語音大意');
+  }catch(e){vStatus('讀取失敗，請再試一次')}
+}
+
 function render(date){
  const d=DAYS[date]; if(!d)return;
  document.getElementById('dateSel').value=date;
  let el=document.getElementById('day');let answered=0,correct=0;
- el.innerHTML='<h2>'+date+' '+d.title+'</h2><img alt="新聞"><div id="qs"></div>';
+ el.innerHTML='<h2>'+date+' '+d.title+'</h2><img alt="新聞"><div id="qs"></div><div class="q"><b>🎤 用語音說大意</b><p>讀完後，用中文說說這篇新聞在講什麼（約30秒～1分鐘）。</p><p id="vStatus"></p><audio id="vAudio" controls style="display:none;width:100%"></audio><p><button id="vStart" class="opt" style="display:inline-block;width:auto">🎤 開始錄音</button> <button id="vStop" class="opt" style="display:none;width:auto">⏹ 停止</button> <button id="vUpload" class="opt" style="display:none;width:auto">⬆️ 上傳語音</button> <button id="vPlay" class="opt" style="display:none;width:auto">▶️ 聽已上傳語音</button></p></div>';
+ document.getElementById('vStart').onclick=()=>vStart(date);
+ document.getElementById('vStop').onclick=()=>vStop();
+ document.getElementById('vUpload').onclick=()=>vUpload(date);
+ document.getElementById('vPlay').onclick=()=>vPlayCloud(date);
+ vInit(date);
  el.querySelector('img').src=d.img;
  d.qs.forEach((x,i)=>{let qd=document.createElement('div');qd.className='q';qd.innerHTML='<b>'+(i+1)+'. '+x.q+'</b>';
   x.o.forEach((o,j)=>{let b=document.createElement('button');b.className='opt';b.textContent='ABCD'[j]+'. '+o;
-   b.onclick=()=>{qd.querySelectorAll('button').forEach((bb,k)=>{bb.disabled=true;if(k==x.a)bb.classList.add('ok')});if(j!=x.a)b.classList.add('bad');else correct++;answered++;qd.querySelector('.exp').style.display='block';if(answered===d.qs.length){let now=new Date(),rec=deLoad();rec[date]={correct:correct,total:d.qs.length,ts:now.getTime(),doneDate:now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0'),doneTime:String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0')};deSave(rec);deRefreshMarks();deSync(true);alert('完成！'+correct+'/'+d.qs.length+'，已記錄。')}};
+   b.onclick=()=>{qd.querySelectorAll('button').forEach((bb,k)=>{bb.disabled=true;if(k==x.a)bb.classList.add('ok')});if(j!=x.a)b.classList.add('bad');else correct++;answered++;qd.querySelector('.exp').style.display='block';if(answered===d.qs.length){let now=new Date(),rec=deLoad();rec[date]=Object.assign({},rec[date]||{},{correct:correct,total:d.qs.length,ts:now.getTime(),doneDate:now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0'),doneTime:String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0')});deSave(rec);deRefreshMarks();deSync(true);alert('完成！'+correct+'/'+d.qs.length+'，已記錄。')}};
    qd.appendChild(b)});
   let e=document.createElement('div');e.className='exp';e.textContent='解析：'+x.e;qd.appendChild(e);
   document.getElementById('qs').appendChild(qd)});
