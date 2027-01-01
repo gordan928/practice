@@ -66,11 +66,14 @@
 
   <a class="subject" href="daily-english.html">
     <div class="icon">📰</div>
-    <div><div class="name">每日英文閱讀素養題</div><div class="desc">好題聯播網・每日英文新聞，依日期選讀</div></div>
+    <div><div class="name">每日英文閱讀素養題</div><div class="desc" id="dailyEnglishDesc">好題聯播網・每日英文新聞，依日期選讀</div></div>
     <div class="arrow">›</div>
   </a>
 
   <p class="tip"><strong>練習小提醒：</strong>答對看過的題不算學會，換個問法、隔天還答得出來才算。錯題先看提示想一想，再看解析。</p>
 </main>
+<script>
+(function(){try{var rec=JSON.parse(localStorage.getItem("annie_daily_english_v1")||"{}");var ks=Object.keys(rec).sort();if(ks.length){var last=ks[ks.length-1],r=rec[last];document.getElementById("dailyEnglishDesc").textContent="好題聯播網・每日英文新聞 ✓已完成 "+ks.length+" 天（最近 "+last+" "+r.correct+"/"+r.total+"）"}}catch(e){}})();
+</script>
 </body>
 </html>
