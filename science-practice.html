@@ -74,6 +74,10 @@ button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px soli
 .wb5{background:#e6f7e6;border-left:8px solid #2e9e4f;font-weight:800}
 .wbcircle{display:inline-block;border:3px solid #d33;border-radius:50%/60%;padding:2px 14px;color:#d33;font-weight:900;transform:rotate(-2deg)}
 .wbarrow{color:#2b6cb0;font-weight:900}
+.h5kw{display:inline-block;background:linear-gradient(transparent 52%,#fde047 52%,#fde047 92%,transparent 92%);border:2.5px solid #dc2626;border-radius:999px;padding:0 7px;margin:1px 2px;font-weight:800;color:#991b1b;line-height:1.35}
+.h5kw2{display:inline-block;background:linear-gradient(transparent 52%,#bbf7d0 52%,#bbf7d0 92%,transparent 92%);border:2.5px solid #16a34a;border-radius:999px;padding:0 7px;margin:1px 2px;font-weight:800;color:#14532d;line-height:1.35}
+.h5fig{background:linear-gradient(180deg,#eff6ff,#fff);border:2px solid #fed7aa;border-radius:14px;padding:10px;margin:10px 0;text-align:center}
+.h5fig svg{max-width:100%;height:auto}.h5figcap{font-size:14px;font-weight:700;color:#9a3412}
 .wbctrl{display:flex;gap:10px;margin-top:10px}.wbctrl button{flex:1}
 </style>
 </head>
@@ -90,6 +94,24 @@ button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px soli
 <script src="science-questions.js"></script>
 <script src="science-mock-data.js"></script>
 <script src="science-wb.js"></script>
+<script src="science-ch45unit1-data.js"></script>
+<script src="science-ch45unit2-data.js"></script>
+<script src="science-ch45unit3-data.js"></script>
+<script src="science-ch45unit4-data.js"></script>
+<script src="science-ch45unit5-data.js"></script>
+<script src="science-ch45unit6-data.js"></script>
+<script src="science-ch45unit7-data.js"></script>
+<script src="science-ch45unit8-data.js"></script>
+<script src="science-ch45unit9-data.js"></script>
+<script src="science-ch45unit10-data.js"></script>
+<script src="science-ch45unit11-data.js"></script>
+<script src="science-ch45unit12-data.js"></script>
+<script src="science-ch45unit13-data.js"></script>
+<script src="science-ch45unit14-data.js"></script>
+<script src="science-ch45unit15-data.js"></script>
+<script src="science-ch45unit16-data.js"></script>
+<script src="science-ch45unit17-data.js"></script>
+<script src="science-ch45unit18-data.js"></script>
 <script>
 const CONFIG={subject:"自然",GOOGLE_SHEET_URL:"https://script.google.com/macros/s/AKfycbzH5hx88Onv0XBbX9jNTB5swbhMSsg8ukk8F_dnTFMrdkVNz_drSIYOU9RbLSsfEXWK/exec"};
 const UNITS=[{"id": "u11", "title": "1-1 探究自然的方法", "author": "第一章 生命的發現", "exam": 1}, {"id": "u12", "title": "1-2 生命現象與細胞的發現", "author": "第一章 生命的發現", "exam": 1}, {"id": "u13", "title": "1-3 細胞的型態與構造", "author": "第一章 生命的發現", "exam": 1}, {"id": "u14", "title": "1-4 細胞的組成與物質進出方式", "author": "第一章 生命的發現", "exam": 1}, {"id": "u15", "title": "1-5 生物體的組成層次", "author": "第一章 生命的發現", "exam": 1}, {"id": "u21", "title": "2-1 食物中的養分", "author": "第二章 生物體的營養", "exam": 2}, {"id": "u22", "title": "2-2 酵素", "author": "第二章 生物體的營養", "exam": 2}, {"id": "u23", "title": "2-3 植物如何製造養分", "author": "第二章 生物體的營養", "exam": 2}, {"id": "u24", "title": "2-4 人體如何獲得養分", "author": "第二章 生物體的營養", "exam": 2}, {"id": "u31", "title": "3-1 植物的運輸構造", "author": "第三章 生物體內的運輸", "exam": 2}, {"id": "u32", "title": "3-2 人體的循環", "author": "第三章 生物體內的運輸", "exam": 2}, {"id": "u33", "title": "3-3 人體的防禦", "author": "第三章 生物體內的運輸", "exam": 2}, {"id": "u41", "title": "4-1 神經系統", "author": "第四章 生物體的協調作用", "exam": 3}, {"id": "u42", "title": "4-2 內分泌系統", "author": "第四章 生物體的協調作用", "exam": 3}, {"id": "u43", "title": "4-3 植物的感應", "author": "第四章 生物體的協調作用", "exam": 3}, {"id": "u51", "title": "5-1 呼吸與氣體的恆定", "author": "第五章 生物體內的恆定", "exam": 3}, {"id": "u52", "title": "5-2 血糖的恆定", "author": "第五章 生物體內的恆定", "exam": 3}, {"id": "u53", "title": "5-3 排泄與水分的恆定", "author": "第五章 生物體內的恆定", "exam": 3}, {"id": "u54", "title": "5-4 體溫的恆定", "author": "第五章 生物體內的恆定", "exam": 3}]; const CB_IMGS=window.SCIENCE_CB_IMGS_DATA||{};
@@ -101,7 +123,60 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const HG_QUESTIONS=window.SCIENCE_HG_QUESTIONS||[];
 const BIO_MOCK_QUESTIONS=window.SCIENCE_BIO_MOCK_QUESTIONS||[]; const WB=window.SCIENCE_WB||{};
 let wbSeq=0;
-function expHtml(q){const w=WB[q.id];if(!w)return esc(q.exp);
+/* ===== 自然第三次段考Ch4-5：Gemini口語講稿＋關鍵字標注＋說明圖＋預生成語音（Aoede台灣腔，待補）。
+   音檔分180檔（每檔5題），點播放才載入對應檔，不拖慢練習頁；其他題目維持原即時語音白板。 ===== */
+function sciHl(text,kws,cls){let out=esc(text);
+ (kws||[]).slice().sort((a,b)=>b.length-a.length).forEach(k=>{if(k)out=out.replace(esc(k),'<span class="'+(cls||"h5kw")+'">'+esc(k)+'</span>');});
+ return out;}
+function sciExpHtml(q,d){const id='wb'+(++wbSeq);
+ const labels=["💡 先想生活例子：","🔴 圈關鍵字：","🧭 箭頭推導：","✂️ 劃掉錯的：","⭐ 口訣記住："];
+ const steps=d.steps.map((s,i)=>`<div class="wbstep wb${i+1}" title="點這步跳步聽" onclick="sciVoiceJump('${id}','${q.id}',${d.part},${i})">${labels[i]}${sciHl(s,d.keywords)}${i===2?`<br>所以答案是 <span class="h5kw2">${"ABCD"[q.ans]}${d.answerConcept?"・"+esc(d.answerConcept):""}</span>`:""}</div>`).join("");
+ const nodes=(d.fig&&d.fig.nodes||[]).slice(0,4),cap=(d.fig&&d.fig.caption)||"";
+ let boxes="";const fills=["#dbeafe","#fef3c7","#dcfce7","#fce7f3"];
+ nodes.forEach((node,j)=>{const x=10+j*130;
+  boxes+=`<rect x="${x}" y="35" width="112" height="62" rx="14" fill="${fills[j%4]}"/><text x="${x+56}" y="72" text-anchor="middle" font-size="16" font-weight="700" font-family="Microsoft JhengHei,sans-serif">${esc(node)}</text>`;
+  if(j<nodes.length-1)boxes+=`<path d="M${x+114} 66h14" stroke="#dc2626" stroke-width="5" marker-end="url(#arr${id})"/>`;});
+ const fig=nodes.length?`<div class="h5fig"><svg viewBox="0 0 530 115" width="530"><defs><marker id="arr${id}" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L7 3L0 6z" fill="#dc2626"/></marker></defs>${boxes}</svg><div class="h5figcap">${esc(cap)}</div></div>`:"";
+ return `<div class="wb" id="${id}" data-step="0"><h4>🖊️ 白板解析：按下一步，一步一步看</h4>
+ <div class="wbvoice-note"><span class="h5kw">紅圈螢光</span>＝重點／關鍵字　<span class="h5kw2">綠圈螢光</span>＝正確答案概念</div>${fig}${steps}
+ <div class="wbvoice"><button type="button" onclick="sciVoicePlay('${id}','${q.id}',${d.part})">🔊 聽講解</button><button type="button" class="secondary scivoice-pause" onclick="sciVoicePause('${id}')">暫停</button><button type="button" class="secondary" onclick="sciVoiceStop()">停止</button><button type="button" class="secondary" onclick="sciVoicePlay('${id}','${q.id}',${d.part},0)">重播</button><span class="wbvoice-note">Gemini語音講解，台灣腔，點步驟可跳步聽</span></div><div class="wbctrl"><button type="button" class="secondary" onclick="wbStep('${id}',-1)">← 上一步</button><button type="button" onclick="wbStep('${id}',1)">下一步 ▶</button><button type="button" class="secondary" onclick="wbAll('${id}')">全部展開</button></div></div>`;}
+var sciAudioEl=null,sciRun=0,sciId=null,sciPaused=false,sciLoaded={};
+function sciLoadPart(p){return new Promise((res,rej)=>{if(sciLoaded[p])return res();
+ let s=document.createElement('script');s.src='science-audio-p'+p+'.js';
+ s.onload=()=>{sciLoaded[p]=1;res()};s.onerror=rej;document.head.appendChild(s);});}
+function sciVoiceStop(){sciRun++;sciId=null;sciPaused=false;
+ if(sciAudioEl){sciAudioEl.pause();sciAudioEl=null;}
+ document.querySelectorAll(".wbstep.speaking").forEach(function(s){s.classList.remove("speaking");});
+ document.querySelectorAll(".scivoice-pause").forEach(function(b){b.textContent="暫停";});}
+function sciVoicePause(id){if(sciId!==id||!sciAudioEl)return;
+ var el=document.getElementById(id),btn=el?el.querySelector(".scivoice-pause"):null;
+ if(!sciPaused){sciPaused=true;sciAudioEl.pause();if(btn)btn.textContent="繼續";}
+ else{sciPaused=false;if(btn)btn.textContent="暫停";sciAudioEl.play();}}
+function sciVoiceJump(id,qid,part,i){sciVoicePlay(id,qid,part,i);}
+async function sciVoicePlay(id,qid,part,from){wbVoiceStop();sciVoiceStop();
+ var el=document.getElementById(id);if(!el)return;
+ sciId=id;sciPaused=false;var run=++sciRun;
+ try{await sciLoadPart(part);}catch(e){var n=el.querySelector(".wbvoice-note");if(n)n.textContent="語音檔載入失敗，請檢查網路後再按一次。";return;}
+ if(run!==sciRun||sciId!==id)return;
+ var a=(window.SCIENCE_AUDIO||{})[qid];
+ if(!a){var n2=el.querySelector(".wbvoice-note");if(n2)n2.textContent="這題語音還沒好，先看文字講解。";return;}
+ var steps=el.querySelectorAll(".wbstep");
+ for(var i=(typeof from==="number"?from:0);i<5;i++){
+  if(run!==sciRun||sciId!==id)return;
+  if(!a[i])continue;
+  el.dataset.step=i+1;
+  steps.forEach(function(st,j){st.classList.toggle("show",j<=i);st.classList.toggle("speaking",j===i);});
+  steps[i].scrollIntoView({block:"nearest",behavior:"smooth"});
+  await new Promise(function(r){sciAudioEl=new Audio(a[i]);sciAudioEl.onended=r;sciAudioEl.onerror=r;
+   var pr=sciAudioEl.play();if(pr&&pr.catch)pr.catch(r);});
+  if(run!==sciRun)return;
+  steps[i].classList.remove("speaking");}
+ sciVoiceStop();
+ var note=el.querySelector(".wbvoice-note");if(note)note.textContent="講解結束，可按重播再聽一次。";}
+document.addEventListener("click",function(e){
+ if(!sciId)return;var el=document.getElementById(sciId);
+ if(!el||!el.contains(e.target))sciVoiceStop();},true);
+function expHtml(q){const sv=window.SCIENCE_VOICE&&window.SCIENCE_VOICE[q.id];if(sv)return sciExpHtml(q,sv);const w=WB[q.id];if(!w)return esc(q.exp);
  const id='wb'+(++wbSeq);
  const chain=esc(w[2]).split(' → ').join(' <span class="wbarrow">➜</span> ');
  return `<div class="wb" id="${id}" data-step="0"><h4>🖊️ 白板解析：按下一步，一步一步看</h4>

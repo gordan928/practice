@@ -1,0 +1,1 @@
+window.SCIENCE_AUDIO=window.SCIENCE_AUDIO||{};Object.assign(window.SCIENCE_AUDIO,{"u41-f03": [null, null, null, null, null], "u42-f01": [null, null, null, null, null], "u42-f02": [null, null, null, null, null], "u42-f03": [null, null, null, null, null], "u43-f01": [null, null, null, null, null]});

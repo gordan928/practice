@@ -1,0 +1,1 @@
+window.SCIENCE_AUDIO=window.SCIENCE_AUDIO||{};Object.assign(window.SCIENCE_AUDIO,{"biosel-37": [null, null, null, null, null], "biosel-38": [null, null, null, null, null], "biosel-39": [null, null, null, null, null], "biosel-40": [null, null, null, null, null], "biosel-41": [null, null, null, null, null]});

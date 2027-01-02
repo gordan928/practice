@@ -1,0 +1,1 @@
+window.SCIENCE_AUDIO=window.SCIENCE_AUDIO||{};Object.assign(window.SCIENCE_AUDIO,{"cb-u41-\u7fe0\u5c4f12": [null, null, null, null, null], "cb-u54-\u7fe0\u5c4f13": [null, null, null, null, null], "cb-u53-\u7fe0\u5c4f14": [null, null, null, null, null], "cb-u52-\u7fe0\u5c4f16": [null, null, null, null, null], "cb-u52-\u7fe0\u5c4f17": [null, null, null, null, null]});
