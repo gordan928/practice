@@ -1,0 +1,1 @@
+window.H5_AUDIO=window.H5_AUDIO||{};Object.assign(window.H5_AUDIO,{"s229-his-basic-1": [null, null, null, null, null], "s229-his-basic-3": [null, null, null, null, null], "s229-his-basic-4": [null, null, null, null, null], "s229-his-basic-6": [null, null, null, null, null], "s229-his-basic-7": [null, null, null, null, null]});
