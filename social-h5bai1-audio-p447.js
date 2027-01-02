@@ -1,0 +1,1 @@
+window.H5_AUDIO=window.H5_AUDIO||{};Object.assign(window.H5_AUDIO,{"mock-social-civics-1-11": [null, null, null, null, null], "mock-social-civics-1-12": [null, null, null, null, null], "mock-social-civics-1-13": [null, null, null, null, null], "mock-social-civics-1-14": [null, null, null, null, null], "mock-social-civics-1-15": [null, null, null, null, null]});
