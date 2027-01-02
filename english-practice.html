@@ -75,6 +75,8 @@ button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px soli
 .wbcircle{display:inline-block;border:3px solid #d33;border-radius:50%/60%;padding:2px 14px;color:#d33;font-weight:900;transform:rotate(-2deg)}
 .wbarrow{color:#2b6cb0;font-weight:900}
 .wbctrl{display:flex;gap:10px;margin-top:10px}.wbctrl button{flex:1}
+.h5kw{display:inline-block;background:linear-gradient(transparent 52%,#fde047 52%,#fde047 92%,transparent 92%);border:2.5px solid #dc2626;border-radius:999px;padding:0 7px;margin:1px 2px;font-weight:800;color:#991b1b;line-height:1.35}
+.h5kw2{display:inline-block;background:linear-gradient(transparent 52%,#bbf7d0 52%,#bbf7d0 92%,transparent 92%);border:2.5px solid #16a34a;border-radius:999px;padding:0 7px;margin:1px 2px;font-weight:800;color:#14532d;line-height:1.35}
 </style>
 </head>
 <body>
@@ -90,6 +92,13 @@ button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px soli
 <script src="english-questions.js"></script>
 <script src="english-mock-data.js"></script>
 <script src="english-wb.js"></script>
+<script src="english-u56unit1-data.js"></script>
+<script src="english-u56unit2-data.js"></script>
+<script src="english-u56unit3-data.js"></script>
+<script src="english-u56unit4-data.js"></script>
+<script src="english-u56unit5-data.js"></script>
+<script src="english-u56unit6-data.js"></script>
+<script src="english-u56unit7-data.js"></script>
 <script>
 const CONFIG={subject:"英文",GOOGLE_SHEET_URL:"https://script.google.com/macros/s/AKfycbzH5hx88Onv0XBbX9jNTB5swbhMSsg8ukk8F_dnTFMrdkVNz_drSIYOU9RbLSsfEXWK/exec"};
 const UNITS=[{"id": "su", "title": "Starter Unit 打招呼與自我介紹", "author": "主格／所有格・be 動詞・What／How old", "exam": 1}, {"id": "u1", "title": "Unit 1 Who's That Handsome Boy?", "author": "be 動詞句型・形容詞・Who 問句", "exam": 1}, {"id": "u2", "title": "Unit 2 What Are Those?", "author": "指示詞・名詞複數・Where 問句", "exam": 1}, {"id": "u3", "title": "Unit 3 Open the Magic Door", "author": "祈使句・Let's・can・受格代名詞", "exam": 2}, {"id": "u4", "title": "Unit 4 What Time Is the Concert?", "author": "星期／時間・現在進行式", "exam": 2}, {"id": "u5", "title": "Unit 5 What's the Date?", "author": "日期／序數・When・時間介系詞", "exam": 3}, {"id": "u6", "title": "Unit 6 There Are Some Elephants over There", "author": "There is／are・some／any・位置介系詞", "exam": 3}];
@@ -108,7 +117,60 @@ function mockCardHtml(){let h=`<div class="card"><h2>🎯 第三次段考模擬�
 const QMAP=Object.fromEntries(QUESTIONS.concat(MOCK_QUESTIONS).map(q=>[q.id,q]));
 const WB=window.ENGLISH_WB||{};
 let wbSeq=0;
-function expHtml(q){const w=WB[q.id];if(!w)return esc(q.exp);
+
+/* ===== 英文新版講解：照英文素養逐句（重要單字・文法重點・重要句型・逐句講解・答案說明，無圖）
+   ＋Gemini預生成語音（Kore慢速）。音檔每檔5題，點播放才載入；其他題目維持原即時語音白板。 ===== */
+function h5Hl(text,kws,cls){let out=esc(text);
+ (kws||[]).slice().sort((a,b)=>b.length-a.length).forEach(k=>{if(k)out=out.replace(esc(k),'<span class="'+(cls||"h5kw")+'">'+esc(k)+'</span>');});
+ return out;}
+function h5ExpHtml(q,d){const id='wb'+(++wbSeq);
+ const vocab=d.vocab.map(v=>`<b>${esc(v[0])}</b> ${esc(v[1])}`).join('、');
+ let steps=`<div class="wbstep wb1">🔤 重要單字：${vocab}</div>
+ <div class="wbstep wb2">✏️ 文法重點：${h5Hl(d.grammar,d.keywords)}<br>🧩 重要句型：${h5Hl(d.pattern,d.keywords)}</div>`;
+ d.sentences.forEach((s,i)=>{
+  steps+=`<div class="wbstep wb3" title="點這句跳句聽" onclick="h5VoiceJump('${id}','${q.id}',${d.part},${i})">📖 逐句講解${d.sentences.length>1?'（第'+(i+1)+'句）':''}：<b>${h5Hl(s.en,d.keywords)}</b><br>翻譯：${esc(s.zh)}<br>單字：${esc(s.vocab)}<br>文法：${esc(s.grammar)}</div>`;});
+ steps+=`<div class="wbstep wb5" title="點這步聽答案說明" onclick="h5VoiceJump('${id}','${q.id}',${d.part},${d.sentences.length})">✅ 答案說明：${h5Hl(d.explain,d.keywords)}<br>所以答案是 <span class="h5kw2">${"ABCD"[q.ans]}${d.answerConcept?"・"+esc(d.answerConcept):""}</span></div>`;
+ return `<div class="wb" id="${id}" data-step="0"><h4>📚 英文講解：單字・文法・句型・逐句講解，按下一步一步一步看</h4>
+ <div class="wbvoice-note"><span class="h5kw">紅圈螢光</span>＝重點／關鍵字　<span class="h5kw2">綠圈螢光</span>＝正確答案概念</div>${steps}
+ <div class="wbvoice"><button type="button" onclick="h5VoicePlay('${id}','${q.id}',${d.part})">🔊 聽講解</button><button type="button" class="secondary h5voice-pause" onclick="h5VoicePause('${id}')">暫停</button><button type="button" class="secondary" onclick="h5VoiceStop()">停止</button><button type="button" class="secondary" onclick="h5VoicePlay('${id}','${q.id}',${d.part},0)">重播</button><span class="wbvoice-note">Gemini語音講解，慢速清楚，點逐句可跳句聽</span></div><div class="wbctrl"><button type="button" class="secondary" onclick="wbStep('${id}',-1)">← 上一步</button><button type="button" onclick="wbStep('${id}',1)">下一步 ▶</button><button type="button" class="secondary" onclick="wbAll('${id}')">全部展開</button></div></div>`;}
+var h5AudioEl=null,h5Run=0,h5Id=null,h5Paused=false,h5Loaded={};
+function h5LoadPart(p){return new Promise((res,rej)=>{if(h5Loaded[p])return res();
+ let s=document.createElement('script');s.src='english-audio-p'+p+'.js';
+ s.onload=()=>{h5Loaded[p]=1;res()};s.onerror=rej;document.head.appendChild(s);});}
+function h5VoiceStop(){h5Run++;h5Id=null;h5Paused=false;
+ if(h5AudioEl){h5AudioEl.pause();h5AudioEl=null;}
+ document.querySelectorAll(".wbstep.speaking").forEach(function(s){s.classList.remove("speaking");});
+ document.querySelectorAll(".h5voice-pause").forEach(function(b){b.textContent="暫停";});}
+function h5VoicePause(id){if(h5Id!==id||!h5AudioEl)return;
+ var el=document.getElementById(id),btn=el?el.querySelector(".h5voice-pause"):null;
+ if(!h5Paused){h5Paused=true;h5AudioEl.pause();if(btn)btn.textContent="繼續";}
+ else{h5Paused=false;if(btn)btn.textContent="暫停";h5AudioEl.play();}}
+function h5VoiceJump(id,qid,part,i){h5VoicePlay(id,qid,part,i);}
+async function h5VoicePlay(id,qid,part,from){wbVoiceStop();h5VoiceStop();
+ var el=document.getElementById(id);if(!el)return;
+ h5Id=id;h5Paused=false;var run=++h5Run;
+ try{await h5LoadPart(part);}catch(e){var n=el.querySelector(".wbvoice-note");if(n)n.textContent="語音檔載入失敗，請檢查網路後再按一次。";return;}
+ if(run!==h5Run||h5Id!==id)return;
+ var a=(window.ENGLISH_AUDIO||{})[qid];
+ if(!a||!a.some(Boolean)){var n2=el.querySelector(".wbvoice-note");if(n2)n2.textContent="這題語音還沒好，先看文字講解。";return;}
+ var steps=el.querySelectorAll(".wbstep");
+ for(var i=(typeof from==="number"?from:0);i<a.length;i++){
+  if(run!==h5Run||h5Id!==id)return;
+  if(!a[i])continue;
+  var si=i+2;
+  el.dataset.step=si+1;
+  steps.forEach(function(st,j){st.classList.toggle("show",j<=si);st.classList.toggle("speaking",j===si);});
+  steps[si].scrollIntoView({block:"nearest",behavior:"smooth"});
+  await new Promise(function(r){h5AudioEl=new Audio(a[i]);h5AudioEl.onended=r;h5AudioEl.onerror=r;
+   var pr=h5AudioEl.play();if(pr&&pr.catch)pr.catch(r);});
+  if(run!==h5Run)return;
+  steps[si].classList.remove("speaking");}
+ h5VoiceStop();
+ var note=el.querySelector(".wbvoice-note");if(note)note.textContent="講解結束，可按重播再聽一次。";}
+document.addEventListener("click",function(e){
+ if(!h5Id)return;var el=document.getElementById(h5Id);
+ if(!el||!el.contains(e.target))h5VoiceStop();},true);
+function expHtml(q){const h5=window.ENGLISH_VOICE&&window.ENGLISH_VOICE[q.id];if(h5)return h5ExpHtml(q,h5);const w=WB[q.id];if(!w)return esc(q.exp);
  const id='wb'+(++wbSeq);
  const chain=esc(w[2]).split(' → ').join(' <span class="wbarrow">➜</span> ');
  return `<div class="wb" id="${id}" data-step="0"><h4>🖊️ 白板解析：按下一步，一步一步看</h4>
@@ -119,9 +181,9 @@ function expHtml(q){const w=WB[q.id];if(!w)return esc(q.exp);
  <div class="wbstep wb5" title="點這步跳步聽" onclick="wbVoiceJump('${id}',4)">⭐ 口訣記住：${esc(w[4])}</div>
  <div class="wbvoice"><button type="button" onclick="wbVoicePlay('${id}')">🔊 聽講解</button><button type="button" class="secondary wbvoice-pause" onclick="wbVoicePause('${id}')">暫停</button><button type="button" class="secondary" onclick="wbVoiceStop()">停止</button><button type="button" class="secondary" onclick="wbVoicePlay('${id}',0)">重播</button><select class="wbvoice-select" aria-label="選擇朗讀聲音" onchange="wbVoicePick(this)"></select><span class="wbvoice-note">即時語音白板，台灣口音，點步驟可跳步聽</span></div><div class="wbctrl"><button type="button" class="secondary" onclick="wbStep('${id}',-1)">← 上一步</button><button type="button" onclick="wbStep('${id}',1)">下一步 ▶</button><button type="button" class="secondary" onclick="wbAll('${id}')">全部展開</button></div></div>`;}
 function wbStep(id,d){const el=document.getElementById(id);if(!el)return;
- let n=Math.max(0,Math.min(5,(+el.dataset.step||0)+d));el.dataset.step=n;
+ let total=el.querySelectorAll('.wbstep').length;let n=Math.max(0,Math.min(total,(+el.dataset.step||0)+d));el.dataset.step=n;
  el.querySelectorAll('.wbstep').forEach((st,i)=>st.classList.toggle('show',i<n));}
-function wbAll(id){const el=document.getElementById(id);if(!el)return;el.dataset.step=5;
+function wbAll(id){const el=document.getElementById(id);if(!el)return;el.dataset.step=el.querySelectorAll('.wbstep').length;
  el.querySelectorAll('.wbstep').forEach(st=>st.classList.add('show'));}
 /* ===== 即時語音白板：白板五步當講稿，speechSynthesis 即時朗讀＋逐步高亮揭示。
    只用台灣口音（zh-TW，去重）；裝置沒有台灣聲音時不朗讀、改計時揭示並提示下載。 ===== */
