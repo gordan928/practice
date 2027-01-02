@@ -77,6 +77,10 @@ button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px soli
 .wb5{background:#e6f7e6;border-left:8px solid #2e9e4f;font-weight:800}
 .wbcircle{display:inline-block;border:3px solid #d33;border-radius:50%/60%;padding:2px 14px;color:#d33;font-weight:900;transform:rotate(-2deg)}
 .wbarrow{color:#2b6cb0;font-weight:900}
+.h5kw{display:inline-block;background:linear-gradient(transparent 52%,#fde047 52%,#fde047 92%,transparent 92%);border:2.5px solid #dc2626;border-radius:999px;padding:0 7px;margin:1px 2px;font-weight:800;color:#991b1b;line-height:1.35}
+.h5kw2{display:inline-block;background:linear-gradient(transparent 52%,#bbf7d0 52%,#bbf7d0 92%,transparent 92%);border:2.5px solid #16a34a;border-radius:999px;padding:0 7px;margin:1px 2px;font-weight:800;color:#14532d;line-height:1.35}
+.h5fig{background:linear-gradient(180deg,#eff6ff,#fff);border:2px solid #fed7aa;border-radius:14px;padding:10px;margin:10px 0;text-align:center}
+.h5fig svg{max-width:100%;height:auto}.h5figcap{font-size:14px;font-weight:700;color:#9a3412}
 .wbctrl{display:flex;gap:10px;margin-top:10px}
 .wbctrl button{flex:1}
 </style>
@@ -94,6 +98,17 @@ button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px soli
 <script src="math-questions.js"></script>
 <script src="math-mock-data.js"></script>
 <script src="math-wb.js"></script>
+<script src="math-2433unit1-data.js"></script>
+<script src="math-2433unit2-data.js"></script>
+<script src="math-2433unit3-data.js"></script>
+<script src="math-2433unit4-data.js"></script>
+<script src="math-2433unit5-data.js"></script>
+<script src="math-2433unit6-data.js"></script>
+<script src="math-2433unit7-data.js"></script>
+<script src="math-2433unit8-data.js"></script>
+<script src="math-2433unit9-data.js"></script>
+<script src="math-2433unit10-data.js"></script>
+<script src="math-2433unit11-data.js"></script>
 <script>
 const CONFIG={subject:"數學",GOOGLE_SHEET_URL:"https://script.google.com/macros/s/AKfycbzH5hx88Onv0XBbX9jNTB5swbhMSsg8ukk8F_dnTFMrdkVNz_drSIYOU9RbLSsfEXWK/exec"};
 const UNITS=[{"id": "u11", "title": "1-1 數與數線", "author": "第一章 整數運算與科學記號", "exam": 1}, {"id": "u12", "title": "1-2 整數的加減運算", "author": "第一章 整數運算與科學記號", "exam": 1}, {"id": "u13", "title": "1-3 整數的乘除運算", "author": "第一章 整數運算與科學記號", "exam": 1}, {"id": "u14", "title": "1-4 指數與科學記號", "author": "第一章 整數運算與科學記號", "exam": 1}, {"id": "u21", "title": "2-1 質因數分解", "author": "第二章 因數分解與分數運算", "exam": 2}, {"id": "u22", "title": "2-2 公因數與公倍數", "author": "第二章 因數分解與分數運算", "exam": 2}, {"id": "u23", "title": "2-3 分數的四則運算", "author": "第二章 因數分解與分數運算", "exam": 2}, {"id": "u24", "title": "2-4 指數律", "author": "第二章 因數分解與分數運算", "exam": 3}, {"id": "u31", "title": "3-1 以符號列式與運算", "author": "第三章 一元一次方程式", "exam": 3}, {"id": "u32", "title": "3-2 一元一次方程式的列式與求解", "author": "第三章 一元一次方程式", "exam": 3}, {"id": "u33", "title": "3-3 一元一次方程式的應用", "author": "第三章 一元一次方程式", "exam": 3}];
@@ -112,7 +127,60 @@ function mockCardHtml(){let h=`<div class="card"><h2>🎯 第三次段考模擬�
 const QMAP=Object.fromEntries(QUESTIONS.concat(MOCK_QUESTIONS).map(q=>[q.id,q]));
 const WB=window.MATH_WB||{};
 let wbSeq=0;
-function expHtml(q){const w=WB[q.id];if(!w)return esc(q.exp);
+/* ===== 數學第三次段考2-4至3-3：Gemini口語講稿＋關鍵字標注＋說明圖＋預生成語音（Aoede台灣腔，待補）。
+   音檔分108檔（每檔5題），點播放才載入對應檔，不拖慢練習頁；其他題目維持原即時語音白板。 ===== */
+function mathHl(text,kws,cls){let out=esc(text);
+ (kws||[]).slice().sort((a,b)=>b.length-a.length).forEach(k=>{if(k)out=out.replace(esc(k),'<span class="'+(cls||"h5kw")+'">'+esc(k)+'</span>');});
+ return out;}
+function mathExpHtml(q,d){const id='wb'+(++wbSeq);
+ const labels=["💡 先想生活例子：","🔴 圈關鍵字：","🧭 箭頭推導：","✂️ 劃掉錯的：","⭐ 口訣記住："];
+ const steps=d.steps.map((s,i)=>`<div class="wbstep wb${i+1}" title="點這步跳步聽" onclick="mathVoiceJump('${id}','${q.id}',${d.part},${i})">${labels[i]}${mathHl(s,d.keywords)}${i===2?`<br>所以答案是 <span class="h5kw2">${"ABCD"[q.ans]}${d.answerConcept?"・"+esc(d.answerConcept):""}</span>`:""}</div>`).join("");
+ const nodes=(d.fig&&d.fig.nodes||[]).slice(0,4),cap=(d.fig&&d.fig.caption)||"";
+ let boxes="";const fills=["#dbeafe","#fef3c7","#dcfce7","#fce7f3"];
+ nodes.forEach((node,j)=>{const x=10+j*130;
+  boxes+=`<rect x="${x}" y="35" width="112" height="62" rx="14" fill="${fills[j%4]}"/><text x="${x+56}" y="72" text-anchor="middle" font-size="16" font-weight="700" font-family="Microsoft JhengHei,sans-serif">${esc(node)}</text>`;
+  if(j<nodes.length-1)boxes+=`<path d="M${x+114} 66h14" stroke="#dc2626" stroke-width="5" marker-end="url(#arr${id})"/>`;});
+ const fig=nodes.length?`<div class="h5fig"><svg viewBox="0 0 530 115" width="530"><defs><marker id="arr${id}" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L7 3L0 6z" fill="#dc2626"/></marker></defs>${boxes}</svg><div class="h5figcap">${esc(cap)}</div></div>`:"";
+ return `<div class="wb" id="${id}" data-step="0"><h4>🖊️ 白板解析：按下一步，一步一步看</h4>
+ <div class="wbvoice-note"><span class="h5kw">紅圈螢光</span>＝重點／關鍵字　<span class="h5kw2">綠圈螢光</span>＝正確答案概念</div>${fig}${steps}
+ <div class="wbvoice"><button type="button" onclick="mathVoicePlay('${id}','${q.id}',${d.part})">🔊 聽講解</button><button type="button" class="secondary mathvoice-pause" onclick="mathVoicePause('${id}')">暫停</button><button type="button" class="secondary" onclick="mathVoiceStop()">停止</button><button type="button" class="secondary" onclick="mathVoicePlay('${id}','${q.id}',${d.part},0)">重播</button><span class="wbvoice-note">Gemini語音講解，台灣腔，點步驟可跳步聽</span></div><div class="wbctrl"><button type="button" class="secondary" onclick="wbStep('${id}',-1)">← 上一步</button><button type="button" onclick="wbStep('${id}',1)">下一步 ▶</button><button type="button" class="secondary" onclick="wbAll('${id}')">全部展開</button></div></div>`;}
+var mathAudioEl=null,mathRun=0,mathId=null,mathPaused=false,mathLoaded={};
+function mathLoadPart(p){return new Promise((res,rej)=>{if(mathLoaded[p])return res();
+ let s=document.createElement('script');s.src='math-audio-p'+p+'.js';
+ s.onload=()=>{mathLoaded[p]=1;res()};s.onerror=rej;document.head.appendChild(s);});}
+function mathVoiceStop(){mathRun++;mathId=null;mathPaused=false;
+ if(mathAudioEl){mathAudioEl.pause();mathAudioEl=null;}
+ document.querySelectorAll(".wbstep.speaking").forEach(function(s){s.classList.remove("speaking");});
+ document.querySelectorAll(".mathvoice-pause").forEach(function(b){b.textContent="暫停";});}
+function mathVoicePause(id){if(mathId!==id||!mathAudioEl)return;
+ var el=document.getElementById(id),btn=el?el.querySelector(".mathvoice-pause"):null;
+ if(!mathPaused){mathPaused=true;mathAudioEl.pause();if(btn)btn.textContent="繼續";}
+ else{mathPaused=false;if(btn)btn.textContent="暫停";mathAudioEl.play();}}
+function mathVoiceJump(id,qid,part,i){mathVoicePlay(id,qid,part,i);}
+async function mathVoicePlay(id,qid,part,from){wbVoiceStop();mathVoiceStop();
+ var el=document.getElementById(id);if(!el)return;
+ mathId=id;mathPaused=false;var run=++mathRun;
+ try{await mathLoadPart(part);}catch(e){var n=el.querySelector(".wbvoice-note");if(n)n.textContent="語音檔載入失敗，請檢查網路後再按一次。";return;}
+ if(run!==mathRun||mathId!==id)return;
+ var a=(window.MATH_AUDIO||{})[qid];
+ if(!a){var n2=el.querySelector(".wbvoice-note");if(n2)n2.textContent="這題語音還沒好，先看文字講解。";return;}
+ var steps=el.querySelectorAll(".wbstep");
+ for(var i=(typeof from==="number"?from:0);i<5;i++){
+  if(run!==mathRun||mathId!==id)return;
+  if(!a[i])continue;
+  el.dataset.step=i+1;
+  steps.forEach(function(st,j){st.classList.toggle("show",j<=i);st.classList.toggle("speaking",j===i);});
+  steps[i].scrollIntoView({block:"nearest",behavior:"smooth"});
+  await new Promise(function(r){mathAudioEl=new Audio(a[i]);mathAudioEl.onended=r;mathAudioEl.onerror=r;
+   var pr=mathAudioEl.play();if(pr&&pr.catch)pr.catch(r);});
+  if(run!==mathRun)return;
+  steps[i].classList.remove("speaking");}
+ mathVoiceStop();
+ var note=el.querySelector(".wbvoice-note");if(note)note.textContent="講解結束，可按重播再聽一次。";}
+document.addEventListener("click",function(e){
+ if(!mathId)return;var el=document.getElementById(mathId);
+ if(!el||!el.contains(e.target))mathVoiceStop();},true);
+function expHtml(q){const sv=window.MATH_VOICE&&window.MATH_VOICE[q.id];if(sv)return mathExpHtml(q,sv);const w=WB[q.id];if(!w)return esc(q.exp);
  const id='wb'+(++wbSeq);
  const chain=esc(w[2]).split(' → ').join(' <span class="wbarrow">➜</span> ');
  return `<div class="wb" id="${id}" data-step="0"><h4>🖊️ 白板解析：按下一步，一步一步看</h4>
