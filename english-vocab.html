@@ -113,7 +113,25 @@ const LISTEN_VOCAB={
 ["how much", "多少錢", "phr.", "How much is the milk?"],
 ["wash the dishes", "洗碗", "phr.", "Please wash the dishes after breakfast."],
 ["it's your turn", "輪到你了", "phr.", "It's your turn to cook."],
-["good idea", "好主意", "phr.", "That is a good idea."]]}
+["good idea", "好主意", "phr.", "That is a good idea."]]},
+7:{title:'Fun in PE Class',words:[
+["hurt","會痛、感到痛","v.","My leg hurts after running."],
+["fall","跌倒","v.","Be careful. Do not fall."],
+["win","贏","v.","Our team can win the game."],
+["lose","輸","v.","We do not want to lose."],
+["be ready to","準備好要...","phr.","I am ready to run."],
+["wait for","等...","phr.","Wait for me, please."],
+["take off","脫掉","phr.","Take off your jacket."],
+["how many times","幾次、幾下","phr.","How many times can you jump?"]]},
+8:{title:'My Two Goldfish',words:[
+["goldfish","金魚","n.","I have two goldfish."],
+["quiet","安靜的","adj.","The goldfish are quiet."],
+["special","特別的","adj.","This fish is special."],
+["tail","尾巴","n.","The goldfish has a long tail."],
+["too much","太多...","phr.","Do not give the fish too much food."],
+["a lot of","很多...","phr.","There are a lot of fish here."],
+["I see","我知道了","phr.","I see. Thank you."],
+["after school","放學後","phr.","We play basketball after school."]]}
 };
 const LISTEN_ALL=Object.keys(LISTEN_VOCAB).flatMap(ep=>LISTEN_VOCAB[ep].words.map(a=>({w:a[0],zh:a[1],pos:a[2],ex:a[3],u:'listen'+ep,src:'英聽',label:'英聽第'+ep+'集複習'})));
 function listenReviewEp(todayStr){
