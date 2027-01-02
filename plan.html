@@ -83,7 +83,7 @@ const defPlan=()=>RAW.map((r,i)=>r.map(([s,n,m],j)=>({id:`d${i}t${j}`,s,n,m,u:''
 // 第3、4週每日節奏（2026-12-28起）：19:00看影片+讀課文（當日科目）→20:00立即練當日科目→20:30加練/跨單元/英聽→21:30背英文單字
 // 輪替：週一國文、週二自然、週三地理、週四公民、週五數學、週六英文、週日歷史；週一練習接前一週週日歷史
 const ROT=['國文','自然','地理','公民','數學','英文','歷史'];
-const LEARN='https://gordan928.github.io/learning/learning.html',PRAC_BASE='https://gordan928.github.io/practice/',OLD_PRAC_INDEX=PRAC_BASE+'practice-index.html',VOCAB='https://gordan928.github.io/practice/english-vocab.html?mode=mixed&unit=all',CROSS='https://gordan928.github.io/practice/cross-reading.html',PAST='https://gordan928.github.io/past-exam/past-exam.html';
+const LEARN='https://gordan928.github.io/learning/learning.html',PRAC_BASE='https://gordan928.github.io/practice/',OLD_PRAC_INDEX=PRAC_BASE+'practice-index.html',VOCAB='https://gordan928.github.io/practice/english-vocab.html?mode=mixed&unit=all',CROSS='https://gordan928.github.io/practice/cross-reading.html',PAST='https://gordan928.github.io/past-exam/past-exam.html',ISLAND='https://jh-islands.web.app/jh-islands/';
 // 英文聽力（基礎版）每日10分鐘（使用者2026-12-27核准）：休息時段撥10分鐘，優先20:30–20:40；
 // 該時段已有格（跨單元/數學/國文/生物/鴻安等）時接在20:30–21:30間第一個10分鐘空檔，不覆蓋既有格；無空檔（如12/27生物合併格佔滿）當天不排。
 // 只排2026-12-28起至段考前（第3週週一起至第5週），段考週/段考日不排；集數從第1集起每天一集依序排（12/28第1集…1/17第21集），範圍不寫最新一集（使用者2026-12-28指定）。
@@ -279,6 +279,11 @@ function genWeek(wi){const W=WEEK_UNITS[wi],prev=WEEK_UNITS[wi-1];
   if(wi===2&&i===6){const lis=items.find(t=>t.id==='w2_6lis');if(lis){lis.a='21:00';lis.b='21:10'}}
   // 每日英文閱讀素養題：英聽後接10分鐘（1/2起、段考週停，見 dailyEngItem）
   if(dailyEngEligible(wi,i)){const de=dailyEngItem(wi,i,items);if(de)items.push(de)}
+  // 1/3週日看完歷史影片後先完成社會學習島（使用者2027-01-02指定）：20:00–20:30先做學習島，
+  // 原20:00歷史單元練習順延20:30–21:00（原自然格已移除的空檔）；英聽21:00、每日英文21:10、單字21:30不動。
+  if(wi===2&&i===6){const b=items.find(t=>t.id===idp+'b');
+   if(b&&b.s==='歷史'&&b.a==='20:00'&&b.b==='20:30'){b.a='20:30';b.b='21:00';
+    items.push({id:idp+'island',s:'社會',n:'完成社會學習島',a:'20:00',b:'20:30',u:'看完歷史影片後先完成，再做歷史練習',l:ISLAND})}}
   return items.sort((x,y)=>x.a.localeCompare(y.a))})}
 let WEEKS={};WEEK_UNITS.forEach((W,wi)=>WEEKS[W.start]=genWeek(wi));
 // 預載週結構驗證：必須是 7 天的陣列。截斷/損壞的週（例如只剩週一）不可直接蓋掉完整預載，
@@ -608,6 +613,16 @@ Object.values(WEEKS).forEach(pl=>pl.forEach(ts=>ts.forEach(t=>{
  if(Array.isArray(ts)){const before=ts.length;
   WEEKS['2026-12-28'][6]=ts.filter(t=>t.id!=='w2_6bio');
   if(WEEKS['2026-12-28'][6].length!==before)migDirty=true}}
+// 1/3週日社會學習島遷移（2027-01-02使用者指定）：舊雲端/本機計劃看完歷史影片（19:00–20:00）後
+// 20:00–20:30先完成社會學習島，原20:00歷史單元練習順延20:30–21:00；只認舊預設歷史練習格、
+// 20:30已有其他格時不硬加不搬動，保留id與勾選，英聽/每日英文/單字不動；標migDirty同步。
+{const ts=WEEKS['2026-12-28']&&WEEKS['2026-12-28'][6];
+ if(Array.isArray(ts)&&!ts.some(t=>t.id==='w2_6island')){
+  const b=ts.find(t=>t.id==='w2_6b');
+  if(b&&b.s==='歷史'&&b.n===UNIT_PRACTICE&&b.a==='20:00'&&b.b==='20:30'&&!ts.some(t=>t!==b&&t.a==='20:30')){
+   b.a='20:30';b.b='21:00';
+   ts.push({id:'w2_6island',s:'社會',n:'完成社會學習島',a:'20:00',b:'20:30',u:'看完歷史影片後先完成，再做歷史練習',l:ISLAND});
+   ts.sort((x,y)=>String(x.a||'').localeCompare(String(y.a||'')));migDirty=true}}}
 }
 applyMigrations();
 const weekKey=()=>iso(mon(off));
